@@ -1,0 +1,256 @@
+# PLAN — Hydrogel-Network-Simulation
+
+Arbeitsplan für den nächsten Agenten in diesem Repo. Zuerst lesen: `AGENTS.md` (Regeln), dann diesen
+Plan, dann `docs/task_sem_rod_renderer_iteration1.md` (wörtlicher Auftrag der aktiven Aufgabe).
+Stand: 2026-10-12. Sprache mit dem Nutzer: Deutsch.
+
+---
+
+## A. Aktive Aufgabe: SEM-Renderer für Stäbchen, Iteration 1
+
+### A.0 Schritt 0, erledigt (Befund)
+
+Ordner `E:\Daten Promotion Sicherung\SEM\CPT\Ausschnitte_Segmentiert` (nur lesen):
+
+| Datei | Größe (B × H) | Lage im Original (x, y) | Polylinien |
+|---|---|---|---|
+| `20mg_50nm_500kx_013-1.tif` | 124 × 66 | (1137, 223) | 2 Stäbchen + 3 kurze Randstücke |
+| `20mg_50nm_500kx_013-2.tif` | 76 × 76 | (1029, 30) | 1 Stäbchen |
+| `20mg_50nm_500kx_013-3.tif` | 66 × 162 | (1404, 816) | 2 Stäbchen + 1 Randstück |
+| `20mg_50nm_500kx_013-4.tif` | 144 × 168 | (768, 180) | **ca. 10 Stäbchen** (12 Polylinien) |
+
+- 4 TIFF, uint16, einkanalig, ImageJ 1.54p. Keine Maskenbilder. Die Segmentierung liegt als
+  ImageJ-Overlay-Polylinien in den Dateien (lesen mit `roifile.roiread`). Die letzte ROI ist jeweils
+  die aktive ROI und doppelt (Farbe `00000000`): deduplizieren.
+- Koordinaten: ImageJ-Polylinien in Pixel-Ecken-Koordinaten; Pixelzentrum von Index i liegt bei
+  i + 0.5, also Array-Koordinate = ROI-Koordinate − 0.5.
+- Keine Kalibrierung in den Ausschnitten („192 px/inch“ ist Bildschirm-DPI). Kalibrierung aus dem
+  Original `E:\Daten Promotion Sicherung\SEM\Auswertungsbilder\CPT\20mg_50nm_500kx_013.tif` (FEI):
+  Pixel 0.539583 nm, 2 kV, Detektor T1 (Modus A+B), WD 4.17 mm, 12.5 pA, Dwell 5 µs.
+- Alle Ausschnitte sind pixelgenaue Kopien des Originals (Lage per Template-Matching, NCC = 1.0).
+  Ausnahme Ausschnitt 1: 189 Pixel = 63406 sind eine eingebrannte ROI-Linie; diese Pixel im Fit
+  maskieren (Datei nicht verändern).
+- Weil alle Ausschnitte aus demselben Bild stammen (gleiche Aufnahme, gleicher Detektor), teilen sie
+  einen globalen Renderer. Die z-Werte lassen sich über Ausschnitte hinweg auf eine gemeinsame
+  Referenz beziehen (Wunsch des Nutzers: „ein Ausschnitt liegt weiter vorne als ein anderer“).
+- XY-Mittellinie: Polylinien-Stützpunkte → Bogenlängen-Parametrisierung → Resampling alle 0.5 px
+  (linear; optional später Glättungsspline). Randstücke mit 2–3 Punkten sind Stäbchen, die nur
+  angeschnitten im Ausschnitt liegen.
+
+### A.1 OFFEN: Rückfrage an den Nutzer (Stop-Bedingung „mehr als 2 Stäbchen“)
+
+Ausschnitt 4 enthält ca. 10 Stäbchen; Ausschnitte 1 und 3 enthalten neben 2 Stäbchen kurze
+Randstücke. Laut Auftrag stoppen und fragen. Die Antwort des Nutzers hier eintragen, bevor gefittet
+wird:
+
+- Ausschnitt 4: (a) auslassen, (b) nur als Test-Ausschnitt nach der Kalibrierung, (c) alle Stäbchen
+  fitten (der Renderer kann N Stäbchen), (d) nur 2 ausgewählte fitten, Rest maskieren.
+- Randstücke in 1 und 3: (a) als eigene Stäbchen mit z-Profil mitfitten, (b) mit konstantem z
+  mitrendern, (c) Umgebung maskieren.
+- Antwort des Nutzers (2026-10-12, wörtlich):
+  - Ausschnitt 4: „(a) weglassen, erstmal – aber dann hinzunehmen – nicht von den weiteren
+    Graustufen ablenken lassen; (b) nur nach der Kalibrierung als Test verwenden, ja gute Idee;
+    (c) alle Stäbchen mitfitten (der Renderer schafft beliebig viele), ja tu das; (d) nur 2
+    ausgewählte fitten und den Rest maskieren. erste Iteration dann weiter“
+  - Randstücke in 1 und 3: „(a) als eigene Stäbchen mitfitten, ja; (b) nein; (c) nein“
+- Umsetzung (Lesart des Agenten, gestuft):
+  1. Kalibrierung (Wechselschleife, Kreuzvalidierung) nur auf Ausschnitten 1–3; Ausschnitt 4 bleibt
+     dabei draußen.
+  2. Danach Ausschnitt 4 als Test bei festem Renderer, Stufe 4a: 2 ausgewählte Stäbchen fitten, Rest
+     maskieren.
+  3. Stufe 4b: alle Stäbchen in Ausschnitt 4 fitten (Renderer weiter fest), Test-Score berichten.
+  4. Randstücke in 1 und 3 sind eigene Stäbchen mit z-Profil; wegen ihrer Kürze nur Offset und
+     Neigung (2 Knoten) statt 3–4 Knoten.
+
+### A.2 Design (umgesetzt, Abweichungen vom ersten Vorschlag begründet)
+
+Code in `hydrosim/recon/` (data, model, renderer, score, optimize, report, report_text), Hauptskript
+`scripts/sem_rod_calibration_iter1.py` (Stufen gecacht in `<RECON_OUT>/cache`, Cache löschen = neu
+rechnen). Parameter in `config.py`, Abschnitt „SEM rod renderer, iteration 1“. Ausgaben nur nach
+`E:\Daten Promotion Sicherung\SEM\CPT\Rekonstruktion_Iteration1`.
+
+Befunde, die das Design geändert haben:
+- Pixelwerte kommen aus dem Original; die 189 eingebrannten Pixel in Ausschnitt 1 sind dort normal,
+  also keine Maske nötig.
+- Detektor T1 steht laut FEI-Metadaten auf Signal „BSE“.
+- Zylinder-Querschnitt (Radius r, Profil (1 − (t/r)²)^(β/2), Flanken mit eigener Tiefe gedämpft)
+  verworfen: β lief gegen ∞ (Gauß-Linie), bei festem β fiel λ auf 0.2–1.8 nm, weil Tiefe und
+  Profilform vermischt wurden. Jetzt Gauß-Strich (Startidee des Auftrags): Deckkraft
+  α = exp(−d²/2σ²), Emission A(z)·α, σ² = σ0² + (k z)², „over“-Komposition nach Tiefe, Hintergrund b
+  pro Ausschnitt, zensierter Mittelwert (Detektor schneidet bei 0 ab).
+- **Exakte Symmetrie** (z, λ, k) → (c z, c λ, k/c): Helligkeit und Breite legen nur τ = z/λ fest.
+  Mit freiem γ ist auch das Potenzgesetz bei festem D praktisch entartet (Skala im Test um 0.4–1.7×
+  daneben). Deshalb ist die Skala fest: „exp“ mit λ = 33/ln 10 = 14.33 nm (PROPOSED), „lin“ = sem.py-Gesetz
+  (D = 33 nm, γ = 1). Gewählt wird per Kreuzvalidierung. z in nm ist bedingt auf die Skala.
+- Die reine Wechselschleife konvergiert im fast entarteten Tal sehr langsam, daher endet jede Runde
+  mit einem gemeinsamen Polierschritt.
+- CPU statt GPU (kleine Bilder; auf der GPU dominieren die Kernel-Starts).
+- Score: Querprofil-χ² (4-nm-Abschnitte × 1 px, Detektorrauschen) + 10·(1 − NCC) + 5·(1 − G) +
+  WLC-Prior (Lp/2)∫z''² (Lp = 500 nm). Unsicherheiten: Hessian × reduziertes χ², Profil-Likelihoods,
+  Renderer-Ziehungen für Ausschnitt 4. Sterische Untergrenze der Skala an Kreuzungen.
+- Stufe 4a: Stäbchen 4-R6 und 4-R0 (größte nicht überlappte Länge unter den Stäbchen ≥ 25 nm); Pixel
+  näher als 9 nm an anderen Stäbchen sind maskiert (71 % der Pixel).
+
+### A.3 Schritte
+
+- [x] Schritt 0: Ordner analysiert (siehe A.0)
+- [x] Antwort auf A.1 eingetragen (2026-10-12)
+- [x] `recon/data.py` (Overlay-Abbildung erzeugt das Hauptskript)
+- [x] `recon/model.py`, `recon/renderer.py` + Tests mit synthetischen Stäbchen bekannter Tiefe
+      (19/19 Tests bestanden, 2026-10-12)
+- [x] `recon/score.py`, `recon/optimize.py`, `recon/report.py`, Hauptskript
+- [x] Hauptlauf 2026-10-12 (ca. 30 min CPU), Ausgaben in `Rekonstruktion_Iteration1`: report.md,
+      crop_1/2/3/4a/4b.png|pdf|json, profiles_*.png, cross_validation.pdf, profile_likelihood.pdf,
+      model3d.json, viewer_3d.html, run_log.txt, code/
+- [x] Abschluss-Ansicht als Artifact: https://claude.ai/artifact/Br67CvjDEH7f7bbyZhCKAy
+      (Kopie `viewer_3d.html` im Ausgabeordner; Erzeugung: Daten-Bündel + Vorlage, siehe Sitzung)
+- [ ] Antworten des Nutzers auf die offenen Punkte (A.4) abwarten, dann Iteration 2
+
+### A.4 Ergebnis Iteration 1 (Kurzfassung, Details in report.md)
+
+- Gauß-Strich, Gesetz „lin“ (sem.py, D = 33 nm) per Kreuzvalidierung knapp vor „exp“ (Test-S 13.6
+  vs. 14.1). Renderer: A0 = 48 800 counts, σ0 = 4.22 ± 0.05 nm, k ≈ 0 (≤ 0.016): Breite wächst nicht
+  mit der Tiefe, das z-Signal ist nur die Helligkeit.
+- Scores S (≈ 1 bei perfektem Modell): Training 10.1 / 10.7 / 14.8, LOCO-Test 13.9 / 11.6 / 15.3,
+  4a 6.1, 4b 23.1. Reduziertes χ² 11: systematische Modellfehler dominieren.
+- Tiefenskala nicht bestimmbar (exakte Symmetrie; Profil mit mitskaliertem τ = reiner Prior).
+  Sterische Prüfung an echten Kreuzungen verlangt Skala ≥ 50–140 nm, falls die Kreuzungen frei sind.
+- Robust: Ausschnitte 2, 3 (LOCO-Δz ≤ 0.2 nm), 4a ↔ 4b (≤ 0.4 nm). Nicht robust: Ausschnitt 1
+  (nicht segmentierte helle Struktur links; LOCO-Δz bis 31 nm; Referenz z = 0 liegt dort auf 1-R4).
+- Seitliche Verschiebung der Mittellinien (Sensitivität): bis 2 nm, Δz bis 3.7 nm, S in 1: 10.1 → 8.2.
+
+Offene Entscheidungen (an den Nutzer gestellt):
+1. Tiefenskala: D = 33 nm als Konvention, aus Kreuzungen eichen, oder Kippserienpaar aufnehmen?
+2. Helligkeitsgesetz lin (gewählt) vs. exp.
+3. Ausschnitt 1 behalten, nachsegmentieren oder ersetzen?
+4. Referenz z = 0: hellstes Stäbchen oder ein festes, isoliertes Stäbchen (z. B. 2-R0)?
+5. Score-Gewichte 10 / 5 und Lp = 500 nm (VORSCHLÄGE).
+6. Iteration 2: Reihenfolge von XY-Freigabe, Breite pro Stäbchen, Behandlung heller Nachbarstrukturen.
+
+Pakete: `roifile` (ROIs lesen, bereits installiert). Weitere nur bei Bedarf, im Report nennen.
+
+---
+
+## A2. Aktive Aufgabe: Gesamtbild (Auftrag `docs/task_sem_rod_full_image.md`, 2026-10-12)
+
+Erledigt (2026-10-12), Ausgaben in `E:\Daten Promotion Sicherung\SEM\CPT\Rekonstruktion_Gesamtbild`
+(report.md, centrelines.png, depth_map.png, measured_simulated_residual.png, depth_distribution.pdf,
+compare_iteration1.pdf|json, rods.json|csv, viewer_3d.html), Übersicht als Artifact:
+https://claude.ai/artifact/HjQSsTCvdRDSiGQP36dnEQ
+
+- Mittellinien automatisch (`recon/centerlines.py`): Hessian-Grat, Rausch-Schwelle, Steger-NMS, Skelett,
+  Knoten zusammenfassen, geradeaus über Kreuzungen verbinden, an Knicken trennen, Lücken unter hellen
+  Fasern überbrücken. 775 Stäbchen, 33.8 µm, Median 30 nm; 75 % deiner manuellen Linien abgedeckt.
+- Sparse-Renderer (`recon/sparse.py`, GPU) = dichter Renderer (Test), Renderer aus Iteration 1 fest, glattes
+  Hintergrundgitter (52 nm). S = 26.1 (Ausschnitt 4b: 23.1), reduziertes χ² 25.
+- Vergleich mit Iteration 1 entlang der manuellen Stäbe: RMS 0.3–2.4 nm je Ausschnitt.
+- Tiefenkonvention: unter der obersten Faserlage (1-%-Quantil), D = 33 nm ab dort (exakte Umrechnung).
+  50 % der Faserlänge in den obersten ~16 nm, 90 % in ~28 nm. 17 % der Länge heller als die Kalibrierung
+  (extrapoliert). 7 Stäbchen an der Sichtbarkeitsgrenze (Modellschwäche: Deckkraft ohne Signal).
+- Kacheln (Nutzer: „25 oder 40 Kacheln“ → 24 × 256 px + 64 px Rand, `recon/tiles.py`): z wie global
+  (|Δz| Median 0.02 nm), aber nur 1.4× schneller (935 vs. 1289 s); CPU-parallel langsamer. Kosten liegen in
+  den L-BFGS-Iterationen und Überlappungspaaren (jetzt bis 15 nm, Fehler ≤ 83 counts, getestet).
+
+Offen (an den Nutzer gestellt): Modellkorrektur z ≤ D ohne Deckkraft; Renderer am Gesamtbild nachkalibrieren
+(Kreuzvalidierung über Kacheln); Tiefenkonvention; längere Fibrillen (Verbinden nach Persistenz);
+Anbindung an die Netzwerksimulation (Tiefenverteilung als Messgröße). Speed: Hintergrund der Kacheln
+übernehmen, bessere Startwerte, Kacheln gebündelt auf der GPU.
+
+## A3. Gesamtbild nachkalibriert + alle CPT-Bilder (2026-10-12)
+
+Antworten des Nutzers: `docs/task_sem_rod_full_image.md` (Ende), Batch-Auftrag `docs/task_sem_rod_batch.md`.
+Entscheidungen: Modellkorrektur (unter D keine Deckkraft, dunkle Grate verwerfen); Renderer am Gesamtbild
+nachkalibrieren; Kacheln ~25–40 pro Bild (24 × 256 px); **echte Faserdicke 9 nm** für die Tiefenskala
+(`RECON_FIBRIL_THICKNESS_NM`, die scheinbare Breite 14–23 nm enthält Unschärfe).
+
+013 ausführlich (`scripts/sem_rod_full_recalibration.py`, Ausgaben `Rekonstruktion_Gesamtbild/recalibration`):
+- Schachbrett-Kreuzvalidierung: neuer Renderer besser als Iteration 1 (Test-S 13.31 vs 13.72, 12.53 vs 12.99),
+  beide Hälften gleich (A0 45.1k/45.0k, σ0 5.45/5.30 nm). Final S = 14.3 (vorher 26.1), 704 Stäbchen.
+- Breite pro Stäbchen (begrenzt auf ×0.5–×2), Sichtbarkeitsgrenze, Aussortieren.
+- Tiefenskala aus 168 X-Kreuzungen (Mischmodell `recon/scale.py`): mit 9 nm D_vis = 85 nm (73–110).
+- Fibrillen (`recon/fibrils.py`): Verbinden nach Richtung + Tiefe, wenige Verbindungen (Enden meist an
+  Kontakten in anderer Tiefe); Persistenzlänge mit Achsenabschnitt-Fit 56 nm (3D), 76 nm (2D).
+
+Batch (`scripts/sem_rod_batch.py`, `recon/pipeline.py`, Ausgaben `Rekonstruktion_Batch`): 16 TIFF; Pixel-Parameter
+aus nm; Renderer pro Bild; Übersicht `report.md`, `summary.csv`, `depth_occupancy_and_tilt.png`,
+`network_statistics_20mg.json`; Seite https://claude.ai/artifact/RudZsuAtT2LQ7CjFd49ks2.
+- 20 mg/mL, BSE, Pixel ≤ 0.77 nm (7 Bilder), Mittel ± SD: Faser 1.26 ± 0.30 µm/µm³ im Kern (φ 8.0 ± 1.9 %),
+  Maschenweite 29 ± 4 nm, Abschnittslänge 32 ± 1 nm, Fibrillen-Median 63 nm, Lp 54 ± 4 nm (3D) / 75 ± 6 (2D),
+  76 % der Enden verknüpft, Koordination 3.2, 15 ± 1 Kontakte/µm Faser, 40 % der X-Kreuzungen berühren sich.
+  D_vis 55–117 nm. Neigung der Stäbchen Median 11–22°, Tiefenbesetzung glockenförmig (Max bei 0.4–0.5 D_vis).
+- 42 mg/mL nur grobe Pixel/SE: Dichte unterschätzt (Erkennung), nicht vergleichbar. SE-Bilder: Gesetz ungeprüft.
+- Behobene Fehler: O(n²) Lückensuche (KD-Baum), Stern-Artefakte (Knoten-Merge begrenzt), negative Varianz
+  (Untergrenze), NaN im Fit (Schutz), NaN-Startwerte bei groben Pixeln.
+
+Offen (an den Nutzer gestellt):
+- Neigung begrenzen (Prior gegen steile z-Steigung)? Helligkeitsschwankungen werden teils als Neigung gelesen.
+- 3D-Würfel: Netzwerkgenerator auf die 20-mg-Statistik kalibrieren, SEM-Rückprobe; Mechanik als Balkennetz
+  in Python (nicht Fusion; Fusion nur für das gedruckte Makromodell). Entscheidungen: Zustand (trocken /
+  zurückgequollen auf 1.48 %), Steifigkeit vs. Bruch, Fibrillen-E-Modul und Knotenart, Rheologiedaten?
+- Bestätigung, dass die 3D-Ansicht der Serienseite lädt.
+
+## A4. Aktiv: Netzwerk aus den SEM-Kennzahlen, dann ursprünglicher Plan (2026-10-12)
+
+Auftrag: `docs/task_network_from_sem.md`. Annahme des Nutzers: kein Quellen, kein Schrumpfen (SEM-Netz = Gel-Netz).
+HTML-Seiten: Serie https://claude.ai/artifact/RudZsuAtT2LQ7CjFd49ks2, Netzwerk 20 mg
+https://claude.ai/artifact/4XcKBMJTyZN5pr2Q8RpiU8 (3D-Poren: `scripts/sem_rod_pores3d.py`, Mittel 37 ± 7 nm,
+HyPoPy lose 33 ± 5, restriktiv 18 ± 3 nm).
+
+Schritte:
+- [x] Synthetisches SEM eines Generator-Netzes mit dem kalibrierten Renderer → Rekonstruktion → Vergleich
+      mit der Wahrheit (`scripts/sem_synthetic_check.py`, `hydrosim/recon/synthetic.py`, `truthcheck.py`).
+      Tiefenskala stimmt (D_vis 81 statt 83 nm); Lp-Schätzer liefert ~55 nm unabhängig von der Wahrheit.
+- [x] Würfel auf Wunsch des Nutzers (statt Kalibrier-Sweeps): `scripts/cube_measured.py`, φ 8 %, d 9 nm,
+      Lp 300 nm (PROPOSED), Kante 300 nm, isotrop. Ganzer Ablauf: Poren 3D (Mittel 46 nm, Engstelle 43 nm),
+      Druckprüfung (48 Teile, 93,9 % zusammenhängend, 47 lose = 6,1 % = abgeschnittene Enden; STL „connected“),
+      BD-Diffusion (D/D0 0,64 bei 5 nm, 0,43 bei 10, 0,19 bei 20, 0,013 bei 40, ~0 ab 50 nm),
+      simuliertes SEM + Rekonstruktion: Abschnittslänge, Koordination, Lp wie gemessen; Dichte, Kontakte,
+      verknüpfte Enden, X-Berührungen zu niedrig. Recall der Rekonstruktion 47 %.
+      HTML: https://claude.ai/artifact/Vis4eZ7qCQt17Gg3kbKj3Y (Kopie in `OUTPUT_ROOT/measured_20mg/`).
+- [ ] Generator kalibrieren (freigegeben 2026-10-12, Antworten in `docs/task_network_from_sem.md`):
+      `scripts/cube_calibration.py`, Punkte (φ, Haftabstand, Lp, Konturlänge) in `CUBE_CAL_POINTS`, Score über
+      `CUBE_CAL_TARGETS`; HyPoPy nach der Regel des Nutzers (`segmentation.hypopy_by_rule`) auf beiden Seiten.
+      Danach `cube_measured.py` mit dem besten Punkt (neuer CUBE_STATE) und HTML-Seite aktualisieren.
+- [ ] Offen: größerer SEM-Block gegen die sichtbare Kachelung (Frage 4 unbeantwortet).
+- [ ] Ursprünglicher Plan: Abbildungen (`figures.py`), README.
+- Entschieden 2026-10-12: φ wie die trocken gemessene Probe; Kontaktregeln dürfen sich ändern; Schwellenregel
+  (restriktiv = Durchstichporen, locker = nur erste Faserschicht fest); sichtbare Tiefe 85 nm.
+- Offen (Nutzer): Lp (Rückfrage beantwortet, Wahl offen); erste Faserschicht = Achse ≤ 9 nm (Lesart).
+
+## B. Pausierte Aufgabe: Gesamtsimulation (Netzwerk → SEM → HyPoPy → Diffusion)
+
+Auf Wunsch des Nutzers am 2026-10-12 pausiert. Nicht ohne Auftrag fortsetzen.
+
+Erledigt:
+- Netzwerkgenerator (Port von `3D_Print_Hydrogel`, periodisch), SEM-Modell (`hydrosim/sem.py`),
+  HyPoPy-Brücke, Referenz (11 CPT-Bilder, Lauf 20261008_205336, Werte reproduzieren den Lauf exakt),
+  GPU-Abstandsfeld (Fehler ≤ 0.006 nm), 3D-Geometrie, BD-Diffusion (1.7·10⁹ Schritte/s),
+  10 Validierungstests bestanden (`tests/test_validation.py`).
+- Parameterstudie `scripts/sem_parameter_fit.py` (Cache `sem_sweep.pkl`) und Verfeinerung
+  `scripts/sem_parameter_refine.py` (Cache `sem_refine.pkl`); Figuren
+  `sem_fit_measures_vs_densification.pdf`, `sem_fit_score.pdf`, `sem_fit_refinement_score.pdf`.
+
+Befunde:
+- Bei 20 mg/mL (φ = 1.48 %) bedecken Fibrillen in 33 nm Tiefe nur ~4 % des Bildes; gemessen ~85 %.
+  Passend ist eine Verdichtung q = φ_SEM/φ_nass ≈ 30 (φ_SEM ≈ 0.45), z. B. durch CPT-Schrumpfung.
+- Lose Kategorie passt bei q ≈ 20, restriktive bei q ≈ 30: kein einzelnes q trifft beide.
+- Formabweichung (Zirkularität, Solidität) verschwindet weitgehend, wenn die simulierten Bilder
+  wie die Referenz vorverarbeitet werden (Median: Blur 3.1 px, Sharpen 1.9, CLAHE 0.04).
+- Gewählt (PROPOSED, offen): q = 30, Lp = 500 nm, oberste Lage 5.5 nm (Rand des getesteten Bereichs).
+
+Offen / nächster Schritt:
+- `scripts/network_states.py` (beide Zustände: nass, sem_fit) ist geschrieben; ein verkleinerter
+  Rauchtest lief bis zum HyPoPy-Batch und wurde dann pausiert. Danach `scripts/figures.py`
+  (fig_sem, fig_pores, fig_diffusion, fig_ratio, fig_network noch nicht an echten Daten getestet).
+- README.md mit Methode, Validierung und Ergebnissen fehlt.
+- Offene Entscheidungen für den Nutzer: Zielgrößen und Gewichte des Fits; Vorverarbeitung ja/nein
+  für den Vergleich; Wahl q / Lp / Tiefe der obersten Lage; Brinkman-Modell ist für φ > 0.394
+  undefiniert (betrifft sem_fit); Durchmesserverteilung 12.5 ± 0.75 nm (erster Start).
+
+## Hinweise für die Umgebung
+- `.venv` (Python 3.12): numba-cuda (GPU-Kernel), torch 2.11 cu128, HyPoPy wird nur gelesen
+  (`../HyPoPy/software`), Hydrogel-Data-Analysis nur gelesen (DLS-Labels, SIZE_COLORS, Stil).
+- Windows-GPU-Watchdog: CUDA-Kernel unter ~1 s pro Aufruf halten (siehe `diffusion.py`, `max_iter`).
+- Der PC ging während langer Läufe in den Ruhezustand (02:58–09:44); lange Läufe im Hintergrund
+  starten und den Fortschritt im Log prüfen.
+- Ergebnisse nie ins Repo schreiben; die SEM-Rohdaten bleiben unverändert.
