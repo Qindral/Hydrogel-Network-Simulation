@@ -43,9 +43,9 @@ measured SEM pore analysis.
 ```
 hydrosim/
   config.py         parameters with origin
-  network.py        periodic fibril network (port of 3D_Print_Hydrogel)
+  network.py        periodic fibril network (port of 3D_Print_Hydrogel), optional adhesion at crossings
   sem.py            SEM cross-section: exact ray cast, SE signal, detector model, truth masks
-  segmentation.py   geometry-informed loose/restrictive thresholds (max IoU)
+  segmentation.py   loose/restrictive thresholds (max IoU) and the user's threshold rule from fibril axes
   hypopy_bridge.py  HyPoPy functions (read-only import), calibrated OME-TIFF writer
   reference.py      measured reference (HyPoPy run 20261008_205336), appearance statistics
   field.py          exact distance-to-surface field (GPU near field + exact kNN far field)
@@ -53,7 +53,9 @@ hydrosim/
   diffusion.py      Brownian dynamics on the GPU, Phillips/Brinkman hydrodynamic factor
   plotting.py       style-guide helpers
   recon/            SEM rod renderer: data, model, renderer, score, optimize, report (iteration 1);
-                    centerlines, sparse, tiles, report_full (whole image)
+                    centerlines, sparse, tiles, report_full (whole image); scale, fibrils, report_recal
+                    (depth scale, fibrils); pipeline, report_batch (all CPT images); pores3d (3D pores of
+                    the visible layer); synthetic, truthcheck (synthetic SEM of a network, check vs truth)
 scripts/
   sem_parameter_fit.py   sweep of densification q and persistence length vs the measured SEM
   network_states.py      full pipeline for the hydrated and the SEM-fitted network
@@ -61,6 +63,13 @@ scripts/
   sem_parameter_refine.py finer fit: top-layer depth, preprocessing sensitivity, two scores
   sem_rod_calibration_iter1.py  rod renderer calibration on segmented crops (output: RECON_OUT)
   sem_rod_full_image.py  automatic centre lines + depth fit of the whole image (output: RECON_FULL_OUT)
+  sem_rod_full_recalibration.py  renderer recalibration and depth scale on the whole image
+  sem_rod_batch.py       reconstruction of all CPT images (output: RECON_BATCH_OUT)
+  sem_rod_pores3d.py     3D pore sizes of the reconstructed visible layers
+  sem_synthetic_check.py synthetic SEM of a network -> reconstruction -> comparison with the truth
+  cube_calibration.py    generator calibration against the reconstruction statistics (CUBE_CAL_POINTS)
+  threshold_rule_sensitivity.py  loose threshold vs depth of the 'first fibril layer'
+  cube_measured.py       3D cube with the calibrated network: geometry, print check/STL, diffusion, SEM
 tests/test_validation.py known-answer tests
 docs/                    verbatim task descriptions of the user
 PLAN.md                  current state and next steps

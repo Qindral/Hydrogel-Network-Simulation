@@ -195,22 +195,23 @@ def main():
     def sem_stage():
         from hydrosim.recon import pipeline, synthetic as SY
         from hydrosim.recon.report_batch import rod_depth_lines
-        from hydrosim.segmentation import hypopy_by_rule
+        from hydrosim.segmentation import hypopy_by_rule, reconstructed_rule_depths
         sc = SY.scene(net, "20mg_50nm_500kx_013", seed=C.CUBE_SEED)
         img, truth, px = sc["image"], sc["truth"], sc["pixel_nm"]
         pipeline.set_pixel_size(px)
-        np.save(OUT / "synthetic_sem.npy", img.astype(np.float32))
-        rec_dir = OUT / "reconstruction"
+        np.save(OUT / f"synthetic_sem_D{C.SEM_VISIBLE_DEPTH_NM:g}.npy", img.astype(np.float32))
+        rec_dir = OUT / f"reconstruction_D{C.SEM_VISIBLE_DEPTH_NM:g}"
         rec_dir.mkdir(parents=True, exist_ok=True)
         pickle.dump({"truth": truth, "c": sc["c"], "z_top": sc["z_top"], "D_vis": sc["D_vis"],
                      "net": {"Lp_nm": C.CUBE_PERSISTENCE_NM}}, open(rec_dir / "truth.pkl", "wb"))
         summ = pipeline.run_array(img, dict(sc["meta"], file=f"synthetic_{NAME}"), rec_dir, log=lambda m: log("    " + m))
         # HyPoPy with the user's threshold rule: reconstructed axes (as for the measured images) and true axes
-        rl, _ = rod_depth_lines(rec_dir)
-        hp = hypopy_by_rule(img, [(v, d) for v, d, _ in rl], px)
+        rl, srec = rod_depth_lines(rec_dir)
+        thr, first = reconstructed_rule_depths(srec)
+        hp = hypopy_by_rule(img, [(v, d) for v, d, _ in rl], px, through_nm=thr, first_nm=first)
         hp_true = hypopy_by_rule(img, [(t["xy_px"], t["depth"]) for t in truth], px)
         return {"hypopy": hp, "hypopy_truth": hp_true, "n_pieces": sc["n_pieces"], "reconstruction": summ}
-    sem = cached("sem", sem_stage)
+    sem = cached(f"sem_D{C.SEM_VISIBLE_DEPTH_NM:g}", sem_stage)
     hp = sem["hypopy"]
     done(f"SEM-Simulation: HyPoPy lose {hp['lt_mean_lose_nm']:.1f} nm (Porenanteil {hp['Porenanteil_lose']:.2f}), "
          f"restriktiv {hp['lt_mean_restriktiv_nm']:.1f} nm ({hp['Porenanteil_restriktiv']:.2f}); "

@@ -39,3 +39,21 @@ Lesart des Agenten:
   gemessenen Bildern aus den rekonstruierten Achsen, beim simulierten aus beiden.
 - Sichtbare Tiefe 85 nm: SEM_VISIBLE_DEPTH_NM = 85; der interne Rahmen der Renderer-Fits heißt jetzt
   RECON_FIT_DEPTH_NM = 33 (keine physikalische Tiefe, alle Fits bleiben gültig).
+
+## Antworten des Nutzers nach der Kalibrierung (2026-10-13)
+
+Fragen waren: 1 Dicke der „ersten Faserschicht“ (9/18/27/36 nm)?, 2 sichtbare Tiefe 85 nm oder ~105 nm
+(Rekonstruktion unterschätzt bei φ 0,10)?, 3 Lp 450 nm übernehmen?, 4 größerer Würfel für den Druck?
+
+> 1. aus dem Würfel werden ca 3 Faserschichten herausgenommen - ich denke das bei 60 nm ein guter Wert ist - dann das thresholding wie oben beschrieben gemacht.
+> 2. die sichtbare Tiefe entsprechend anpassen. der z faktor ist sehr bilderstellalgorithmus gebunden
+> 3. ja gerne übernehmen
+> 4. super den Würfel für den Druck auf rod durchmesser 4mm und würfel kante 20 x 20 x 20 cm skalieren/ausschneiden als STL speichern
+
+Lesart des Agenten (dem Nutzer mitgeteilt):
+- Das SEM-Bild zeigt eine Schicht von 60 nm (~3 Faserschichten): SEM_VISIBLE_DEPTH_NM = 60. Restriktiv: keine
+  Faser in diesen 60 nm; locker: nur die erste der drei Schichten (oberste 20 nm) ist fest.
+- Die Tiefenskala der Rekonstruktion ist an das Bildmodell gebunden: Für rekonstruierte Achsen (echte und
+  simulierte Bilder) werden die Regeltiefen deshalb als Anteil der rekonstruierten sichtbaren Tiefe gesetzt
+  (restriktiv: alle sichtbaren Fasern, locker: oberstes Drittel), für wahre Achsen in nm (60 / 20 nm).
+- Druck: Faser 9 nm → 4 mm (0,444 mm/nm), Kante 200 mm → 450 nm Netz, aus dem periodischen Netz geschnitten.

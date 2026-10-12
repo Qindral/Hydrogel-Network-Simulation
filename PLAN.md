@@ -199,7 +199,7 @@ HyPoPy lose 33 ± 5, restriktiv 18 ± 3 nm).
 Schritte:
 - [x] Synthetisches SEM eines Generator-Netzes mit dem kalibrierten Renderer → Rekonstruktion → Vergleich
       mit der Wahrheit (`scripts/sem_synthetic_check.py`, `hydrosim/recon/synthetic.py`, `truthcheck.py`).
-      Tiefenskala stimmt (D_vis 81 statt 83 nm); Lp-Schätzer liefert ~55 nm unabhängig von der Wahrheit.
+      Tiefenskala stimmt (D_vis 81 statt 83 nm). Lp-Schätzer stark gestaucht, aber monoton (siehe Kalibrierung).
 - [x] Würfel auf Wunsch des Nutzers (statt Kalibrier-Sweeps): `scripts/cube_measured.py`, φ 8 %, d 9 nm,
       Lp 300 nm (PROPOSED), Kante 300 nm, isotrop. Ganzer Ablauf: Poren 3D (Mittel 46 nm, Engstelle 43 nm),
       Druckprüfung (48 Teile, 93,9 % zusammenhängend, 47 lose = 6,1 % = abgeschnittene Enden; STL „connected“),
@@ -207,15 +207,29 @@ Schritte:
       simuliertes SEM + Rekonstruktion: Abschnittslänge, Koordination, Lp wie gemessen; Dichte, Kontakte,
       verknüpfte Enden, X-Berührungen zu niedrig. Recall der Rekonstruktion 47 %.
       HTML: https://claude.ai/artifact/Vis4eZ7qCQt17Gg3kbKj3Y (Kopie in `OUTPUT_ROOT/measured_20mg/`).
-- [ ] Generator kalibrieren (freigegeben 2026-10-12, Antworten in `docs/task_network_from_sem.md`):
-      `scripts/cube_calibration.py`, Punkte (φ, Haftabstand, Lp, Konturlänge) in `CUBE_CAL_POINTS`, Score über
-      `CUBE_CAL_TARGETS`; HyPoPy nach der Regel des Nutzers (`segmentation.hypopy_by_rule`) auf beiden Seiten.
-      Danach `cube_measured.py` mit dem besten Punkt (neuer CUBE_STATE) und HTML-Seite aktualisieren.
-- [ ] Offen: größerer SEM-Block gegen die sichtbare Kachelung (Frage 4 unbeantwortet).
+- [x] Generator kalibriert (2026-10-12/13, `scripts/cube_calibration.py`, Ergebnisse `OUTPUT_ROOT/cube_calibration`):
+      5 Punkte im 300-nm-Würfel (Bild 3 × 2 gekachelt), 3 im Block 900 × 600 × 300 nm (`CUBE_CAL_BOX_NM`, keine
+      Wiederholung). φ ≈ 0,10 (gemessene Kerndichte / mittlere Dichte pro φ). Haftung an Kreuzungen
+      (`network.adhere_crossings`, getestet) bei 5 nm ohne Nutzen, bei 10 nm schlechter (Fasern verschmelzen im
+      Bild) → aus. Lp: rekonstruierte Lp3d 53/59/67 nm bei wahr 300/600/1000 → gemessen 57 ≈ 450 nm (PROPOSED).
+      Sichtbare Faserlänge ~50 nm in allen Netzen (Konturlänge 600 nm): Schicht/Erkennung, nicht echte Länge.
+      Streuung einzelner simulierter Bilder ≈ Streuung der echten Bilder.
+- [x] Schwellenregel des Nutzers (`segmentation.rule_mask`/`hypopy_by_rule`, getestet), gemessen mit
+      rekonstruierten Achsen: restriktiv 40 ± 6 nm (Porenanteil 0,54), locker 267 ± 126 nm (0,96) bei erster
+      Schicht 9 nm; Empfindlichkeit (`scripts/threshold_rule_sensitivity.py`): 18 nm → 123, 27 → 72, 36 → 53 nm.
+- [x] Würfel `measured_20mg_cal` (φ 0,10, Lp 450 PROPOSED, ohne Haftung, D_vis 85): Poren 3D 41 nm (Engstelle 40),
+      Druck 97,9 % zusammenhängend, 26 lose Teile (2,1 %), D/D0 0,59 (5 nm), 0,37 (10), 0,12 (20), 0,005 (40).
+      SEM → Rekonstruktion: alle Kennzahlen innerhalb 2 sd außer Abschnittslänge 35 (32 ± 1) und Arme/Knoten
+      3,05 (3,24 ± 0,08). HyPoPy nach Regel: restriktiv 40,8 nm (gemessen 40 ± 6), Porenanteil 0,63 (0,54).
+      HTML Version 2: https://claude.ai/artifact/Vis4eZ7qCQt17Gg3kbKj3Y (Kopie in `OUTPUT_ROOT/measured_20mg_cal/`).
+- Befund: Bei wahrer D_vis 85 nm schätzt die Rekonstruktion bei φ ≈ 0,10 nur ~65 nm (55–81); gemessen 81 ± 21 →
+  echte sichtbare Tiefe eher ~105 nm. Frage an den Nutzer.
+- [ ] Offen: Frage 4 (größerer SEM-Block) unbeantwortet; für die Kalibrierung wurde der Block benutzt.
 - [ ] Ursprünglicher Plan: Abbildungen (`figures.py`), README.
 - Entschieden 2026-10-12: φ wie die trocken gemessene Probe; Kontaktregeln dürfen sich ändern; Schwellenregel
   (restriktiv = Durchstichporen, locker = nur erste Faserschicht fest); sichtbare Tiefe 85 nm.
-- Offen (Nutzer): Lp (Rückfrage beantwortet, Wahl offen); erste Faserschicht = Achse ≤ 9 nm (Lesart).
+- Offen (Nutzer): Lp 450 nm übernehmen?; erste Faserschicht 9 nm oder dicker (18–36 nm)?; sichtbare Tiefe
+  85 nm oder ~105 nm?; größerer Würfel für den Druck?
 
 ## B. Pausierte Aufgabe: Gesamtsimulation (Netzwerk → SEM → HyPoPy → Diffusion)
 

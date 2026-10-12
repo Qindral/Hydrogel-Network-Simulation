@@ -74,8 +74,8 @@ ADHESION_WIDTH_NM = 9.0                      # PROPOSED, bending length ~ one fi
 # ── SEM model (CPT, 350k x class) ──
 SEM_PIXEL_NM = REFERENCE_PIXEL_NM            # from the reference images
 SEM_SHAPE = (1024, 1536)                     # from the reference images (FEI data bar removed)
-SEM_VISIBLE_DEPTH_NM = 85.0                  # decided by user, 2026-10-12 (visible depth measured with the 9 nm fibril, adopted;
-                                             # was 33 nm = 3 fibril layers; 20 mg BSE images 81 +- 21 nm)
+SEM_VISIBLE_DEPTH_NM = 60.0                  # decided by user, 2026-10-13 ("ca 3 Faserschichten ... 60 nm"; before: 85 nm on
+                                             # 2026-10-12, 33 nm earlier; the reconstructed depth scale is tied to the image model)
 SEM_TOP_LAYER_DEPTH_NM = 5.5                 # PROPOSED, best of 5.5 / 8 / 11 nm in sem_parameter_refine.py (grid edge)
 SEM_DEPTH_EXPONENT = 1.0                     # PROPOSED, brightness (1 - depth / visible depth)^exponent
 SEM_EDGE_SEC_MAX = 3.0                       # PROPOSED, cap of the 1/cos(tilt) edge (topography) contrast
@@ -223,16 +223,21 @@ RECON_PORES_CORE_MARGIN_NM = 40.0            # PROPOSED, the 3D pore analysis ig
 RECON_PORES_WINDOW_NM = 600.0                # PROPOSED, central window of every image for the 3D pore analysis
 
 # ── 3D cube with the measured 20 mg/mL network (docs/task_network_from_sem.md; user: no swelling or shrinking) ──
-CUBE_STATE = "measured_20mg"
-CUBE_PHI = 0.08                              # from measurement: fibre volume fraction in the core of the visible slab (9 nm)
+CUBE_STATE = "measured_20mg_cal"             # second cube, after the calibration (first: "measured_20mg", phi 0.08, Lp 300)
+CUBE_PHI = 0.10                              # from calibration (user 2026-10-12: as the dry measured sample): measured core density 1259 um/um3
+                                             # / mean core density per phi of 8 synthetic images (12 650 um/um3) = 0.0995
 CUBE_D_MEAN_NM = RECON_FIBRIL_THICKNESS_NM   # decided by user, 2026-10-12 (9 nm)
 CUBE_D_SD_NM = 0.75                          # PROPOSED (sd of the wet diameter decided earlier, kept)
-CUBE_PERSISTENCE_NM = PERSISTENCE_LENGTH_NM  # PROPOSED, not approved: 300 nm; the reconstructed 54 nm proved unreliable (synthetic check)
+CUBE_PERSISTENCE_NM = 450.0                  # decided by user, 2026-10-13 (calibration: reconstructed Lp3d 53 / 59 / 67 nm at true 300 / 600 / 1000 nm
+                                             # (block calibration), measured 57.5 nm -> ~450 nm (range ~200-900 nm)
 CUBE_CONTOUR_NM = FIBRIL_CONTOUR_LENGTH_NM    # PROPOSED, 600 nm
 CUBE_ADHESION_GAP_NM = 0.0                   # PROPOSED, adhesion at crossings off in the first cube
 CUBE_L_NM = 300.0                            # PROPOSED, cube edge (~10 mesh sizes of ~30 nm)
 CUBE_SEED = 21                               # PROPOSED
 CUBE_PRINT_MM = 120.0                        # from 3D_Print_Hydrogel (BOX_MM = 120 mm printed block)
+PRINT_ROD_DIAMETER_MM = 4.0                  # decided by user, 2026-10-13 (rod diameter of the printed model)
+PRINT_EDGE_MM = 200.0                        # decided by user, 2026-10-13 (printed cube 20 x 20 x 20 cm)
+PRINT_SEED = 31                              # PROPOSED, network realisation of the printed cube
 CUBE_BD_DIAMETERS_NM = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40)   # PROPOSED (as sem_fit)
 CUBE_BD_STEPS = 1_500_000                    # PROPOSED (as sem_fit)
 CUBE_BD_PARTICLES = 32768                    # PROPOSED
@@ -241,19 +246,27 @@ CUBE_BD_PARTICLES = 32768                    # PROPOSED
 # restrictive: through pores, no fibril within the visible layer; loose: only the first fibril layer is solid.
 # Each threshold maximises the IoU of HyPoPy's mask with the rule mask (segmentation.py); the rule mask is drawn
 # from the fibril axes (true ones for synthetic images, reconstructed ones for both measured and synthetic).
-THRESH_THROUGH_DEPTH_NM = SEM_VISIBLE_DEPTH_NM   # decided by user, 2026-10-12 (the visible layer)
-THRESH_FIRST_LAYER_DEPTH_NM = RECON_FIBRIL_THICKNESS_NM   # PROPOSED: 'erste Faserschicht' read as axis depth <= one thickness
+THRESH_THROUGH_DEPTH_NM = SEM_VISIBLE_DEPTH_NM   # decided by user, 2026-10-12/13 (the visible layer, 60 nm)
+THRESH_LAYERS = 3                            # decided by user, 2026-10-13 ("ca 3 Faserschichten")
+THRESH_FIRST_LAYER_DEPTH_NM = THRESH_THROUGH_DEPTH_NM / THRESH_LAYERS   # PROPOSED reading: first of the 3 layers = top 20 nm
+# Reconstructed axes (measured and synthetic images) carry the depth scale of the reconstruction, which depends on the
+# image model (user, 2026-10-13); for them the rule depths are fractions of the reconstructed visible depth:
+# restrictive = every visible fibril, loose = the top 1 / THRESH_LAYERS of the visible depth. PROPOSED.
 THRESH_FIRST_LAYER_SENSITIVITY_NM = (9.0, 18.0, 27.0, 36.0)   # PROPOSED, check of that reading (1-4 thicknesses)
 
 # ── Calibration of the generator against the reconstruction statistics (user, 2026-10-12: volume fraction as the
 # dry measured sample, contact rules may change). Every point: network -> synthetic SEM -> same reconstruction. ──
 CUBE_CAL_OUT = OUTPUT_ROOT / "cube_calibration"
+CUBE_CAL_BOX_NM = (900.0, 600.0, 300.0)      # PROPOSED, block of the synthetic SEM: covers the field of view of 013
+                                             # (829 x 553 nm) without repetition (300 nm cube: scatter between seeds > effects)
 CUBE_CAL_TARGETS = ("rho_L_core", "segment_length_median_nm", "node_degree_mean", "contacts_per_um_fibre",
                     "ends_connected_fraction", "x_touching_fraction", "fibril_length_median_nm", "Lp3d_nm",
                     "Lp2d_nm")      # PROPOSED, equal weights, z = (sim - mean) / sd over the 7 BSE 20 mg images
 # (phi, adhesion gap nm, Lp nm, contour length nm); PROPOSED, extended step by step
-CUBE_CAL_POINTS = [(0.108, 0.0, 300.0, 600.0), (0.108, 5.0, 300.0, 600.0), (0.108, 10.0, 300.0, 600.0),
-                   (0.108, 0.0, 1000.0, 600.0), (0.100, 0.0, 1000.0, 600.0), (0.100, 0.0, 300.0, 600.0)]
+# first round in the 300 nm cube (tiled 3 x 2 in the image), kept for the record; second round in CUBE_CAL_BOX_NM
+CUBE_CAL_POINTS_CUBE300 = [(0.108, 0.0, 300.0, 600.0), (0.108, 5.0, 300.0, 600.0), (0.108, 10.0, 300.0, 600.0),
+                          (0.108, 0.0, 1000.0, 600.0), (0.100, 0.0, 1000.0, 600.0)]
+CUBE_CAL_POINTS = [(0.104, 0.0, 300.0, 600.0), (0.104, 0.0, 600.0, 600.0), (0.104, 0.0, 1000.0, 600.0)]
 
 
 def stokes_einstein_nm2_per_s(diameter_nm: float) -> float:

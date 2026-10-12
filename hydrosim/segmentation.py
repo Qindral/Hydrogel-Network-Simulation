@@ -75,3 +75,11 @@ def hypopy_by_rule(image, lines, pixel_nm, radius_nm=None, through_nm=None, firs
     out.update({"iou_lose": iou_low, "iou_restriktiv": iou_high, "rule_pore_fraction_lose": float(first.mean()),
                 "rule_pore_fraction_restriktiv": float(through.mean())})
     return out
+
+
+def reconstructed_rule_depths(summary):
+    """Rule depths for reconstructed axes (user, 2026-10-13: the reconstructed depth scale is tied to the image
+    model): restrictive = every visible fibril (inf), loose = top 1 / THRESH_LAYERS of the reconstructed visible
+    depth (depths in the scale of the user's fibril thickness, as recon/report_batch.rod_depth_lines)."""
+    f = C.RECON_FIBRIL_THICKNESS_NM / (summary.get("thickness_assumed_nm") or summary["thickness_nm"])
+    return np.inf, summary["visible_depth_nm"] * f / C.THRESH_LAYERS

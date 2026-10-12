@@ -106,8 +106,10 @@ def scene(net: Network, ref_name, seed, D_vis=None, z0=None):
     px, shape = s["pixel_nm"], tuple(s["shape"])
     D_vis = C.SEM_VISIBLE_DEPTH_NM if D_vis is None else D_vis
     z0 = 0.5 * net.box[2] if z0 is None else z0
-    c = s["scale_c"]
-    z_top = C.RECON_FIT_DEPTH_NM - D_vis / c
+    # top fibril as bright as in the reference (its z_top in the fit frame), signal zero at depth D_vis:
+    # the depth range [0, D_vis] is stretched onto the reference range [z_top, D_fit]
+    z_top = C.RECON_FIT_DEPTH_NM - s["visible_depth_nm"] / s["scale_c"]
+    c = D_vis / (C.RECON_FIT_DEPTH_NM - z_top)
     pieces = network_pieces(net, z0=z0, D_vis=D_vis, fov_nm=(shape[1] * px, shape[0] * px))
     rods, truth = rods_from_pieces(pieces, shape, px)
     rng = np.random.default_rng(seed)
