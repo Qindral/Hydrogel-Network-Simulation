@@ -109,8 +109,10 @@ def _place(pos, F, h, L, a, states, max_try, ok):
 
 def simulate(F, h, box, diameter_nm, n_particles=C.BD_N_PARTICLES, total_steps=3_000_000, n_records=40,
              sigma=C.BD_SIGMA_NM, safety=C.BD_SAFETY, max_sub=C.BD_MAX_FREE_SUBSTEPS, seed=1,
-             max_iter=4000, verbose=False):
-    """Run BD; returns elementary-step record times, MSD (nm^2) and per-particle displacements."""
+             max_iter=4000, verbose=False, records=None):
+    """Run BD; returns elementary-step record times, MSD (nm^2) and per-particle displacements.
+    records: explicit record times in elementary steps (e.g. the frames of an SPT movie); default
+    n_records log-spaced times up to total_steps."""
     a = 0.5 * diameter_nm
     if F.max() <= a + 2 * sigma:
         raise ValueError(f"field capped at {F.max()} nm, below particle radius {a} nm + margin")
@@ -130,7 +132,10 @@ def simulate(F, h, box, diameter_nm, n_particles=C.BD_N_PARTICLES, total_steps=3
     rejected = cuda.to_device(np.zeros(n_particles, dtype=np.int64))
     start = pos.copy_to_host().astype(np.float64)
     boxv = np.asarray(box, dtype=np.float64)
-    records = np.unique(np.round(np.geomspace(10, total_steps, n_records)).astype(np.int64))
+    if records is None:
+        records = np.unique(np.round(np.geomspace(10, total_steps, n_records)).astype(np.int64))
+    else:
+        records = np.unique(np.asarray(records, dtype=np.int64))
     msd, disp = [], []
     for target in records:
         while True:

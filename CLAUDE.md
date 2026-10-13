@@ -51,6 +51,8 @@ hydrosim/
   field.py          exact distance-to-surface field (GPU near field + exact kNN far field)
   geometry.py       3D pore sizes: local thickness, throat (percolation), accessible volume
   diffusion.py      Brownian dynamics on the GPU, Phillips/Brinkman hydrodynamic factor
+  spt.py            simulated SPT tracks evaluated with the user's MSD pipeline (D, anomalous exponent)
+  dynamic.py        Monte Carlo of a jittering network with dynamic bonds and hard spheres (numba)
   plotting.py       style-guide helpers
   recon/            SEM rod renderer: data, model, renderer, score, optimize, report (iteration 1);
                     centerlines, sparse, tiles, report_full (whole image); scale, fibrils, report_recal
@@ -69,8 +71,20 @@ scripts/
   sem_synthetic_check.py synthetic SEM of a network -> reconstruction -> comparison with the truth
   cube_calibration.py    generator calibration against the reconstruction statistics (CUBE_CAL_POINTS)
   threshold_rule_sensitivity.py  loose threshold vs depth of the 'first fibril layer'
+  threshold_user_rule.py HyPoPy with the rule derived from the user's own thresholds, all images
+  cube_complete_run.py   complete run on the cube: cross-sections -> HyPoPy, 3D pores, SPT-like diffusion (6 sizes)
+  figures_complete_run.py figures of the complete run (consumer)
+  amsden_fit.py          normalised D/D0, exponent n and Amsden fit, simulated cube and measured SPT
+  dynamic_scan.py        dynamic network scan (jitter x bond-opening probability) vs rigid scaffold
+  diffusion_match.py     network (phi, fibril length) matched to the measured SPT diffusion
+  diffusion_match_loc.py the same with the measured localisation error
   cube_measured.py       3D cube with the calibrated network: geometry, print check/STL, diffusion, SEM
+  cube_print.py          printable cube (rod 4 mm, edge 200 mm) cut from the calibrated network, STL
+  cube_uncertainty.py    pores and diffusion over seeds and the calibration ranges of phi and Lp
+  spt_comparison.py      simulated D/D0 vs the measured SPT diffusion; phi scan as swelling diagnostic
+  figures_cube.py        figures and workbook of the calibrated network (consumer)
 tests/test_validation.py known-answer tests
 docs/                    verbatim task descriptions of the user
 PLAN.md                  current state and next steps
+README.md                pipeline, decisions, order to reproduce
 ```

@@ -226,10 +226,78 @@ Schritte:
   echte sichtbare Tiefe eher ~105 nm. Frage an den Nutzer.
 - [ ] Offen: Frage 4 (größerer SEM-Block) unbeantwortet; für die Kalibrierung wurde der Block benutzt.
 - [ ] Ursprünglicher Plan: Abbildungen (`figures.py`), README.
+- Nicht weiter verfolgen (Nutzer, 2026-10-13): 42 mg/mL („uninteressant“). Nur 20 mg/mL.
+- Danach (Vorschlag, nicht freigegeben): Vergleich D/D0 mit den SPT-Messungen (Speicherort und Teilchengrößen
+  vom Nutzer nötig); Unsicherheit über φ, Lp und mehrere Netze; Steifigkeit grob hier, Festigkeit in Fusion.
 - Entschieden 2026-10-12: φ wie die trocken gemessene Probe; Kontaktregeln dürfen sich ändern; Schwellenregel
   (restriktiv = Durchstichporen, locker = nur erste Faserschicht fest); sichtbare Tiefe 85 nm.
-- Offen (Nutzer): Lp 450 nm übernehmen?; erste Faserschicht 9 nm oder dicker (18–36 nm)?; sichtbare Tiefe
-  85 nm oder ~105 nm?; größerer Würfel für den Druck?
+- Entschieden 2026-10-13 (`docs/task_network_from_sem.md`): Lp 450 nm; SEM-Schicht 60 nm (~3 Faserschichten),
+  sichtbare Tiefe 60 nm; Schwellen: restriktiv keine Faser in 60 nm, locker nur erste der 3 Schichten (20 nm,
+  Lesart); rekonstruierte Achsen: Regeltiefen relativ zur rekonstruierten sichtbaren Tiefe (alle / oberes Drittel).
+- [x] Kalibrierung bei 60 nm (Block): φ 0,10 / 0,12 / 0,115 → Kerndichte 946 / 1380 / 1540 (gemessen 1259 ± 298);
+      φ 0,115 Score 0,78, alle Kennzahlen innerhalb 1,6 sd. Gemessen nach der Regel (relative Tiefen):
+      HyPoPy restriktiv 41 ± 8 nm (Porenanteil 0,55), locker 65 ± 12 nm (0,77). Block φ 0,115: 35 / 46 nm.
+- [x] Würfel `measured_20mg_D60` (φ 0,115, Lp 450, D 60): Poren 3D 37 nm (gemessene sichtbare Schicht 37 ± 7),
+      Engstelle 35 nm; D/D0 0,54 (5 nm), 0,31 (10), 0,09 (20), 0,001 (40); HyPoPy-Regel 38 / 53 nm.
+      Rekonstruierte sichtbare Tiefe 79 nm bei wahren 60 (bei wahren 85: ~65) → Tiefenskala bildmodellgebunden.
+- [x] Druckwürfel φ 0,115 (`cube_print.py`): 200 mm, Faser 4 ± 0,33 mm, 99,3 % zusammenhängend, 55 lose Randstücke,
+      je ~12,4 Mio. Dreiecke; `OUTPUT_ROOT/print_200mm/*phi0.115*`, Vorversion φ 0,10 in `phi0.10_vorversion/`.
+- [x] SPT-Vergleich (`scripts/spt_comparison.py`, Messung read-only): gemessen D/D0 0,178 ± 0,032 (35 nm) und
+      0,095 ± 0,015 (50 nm); Simulation bei φ 11,5 %: ~0,005 / 0. φ-Scan: passend φ 3,9 % (35 nm) / 3,1 % (50 nm).
+      → Widerspruch zu „kein Quellen/Schrumpfen“: SEM-Netz ~3,3× dichter (Volumen), Faser nass ~40 % Protein.
+      Entscheidung beim Nutzer.
+- [x] Abbildungen + Arbeitsmappe (`scripts/figures_cube.py`, `OUTPUT_ROOT/figures_cube`, `hydrogel_cube_results.xlsx`), README.
+- [x] Unsicherheit (`scripts/cube_uncertainty.py`): 3 Seeds → Poren 37,0 ± 0,2 nm, Engstelle 34,5 ± 0,5 nm,
+      D/D0(10 nm) 0,313 ± 0,004; mit φ 0,105–0,125 und Lp 250–900: Poren 34–39 nm, D/D0(35 nm) ≤ 0,006.
+      Der Widerspruch zur SPT-Messung (0,18) ist also robust. Lose Druckteile: alle 55 berühren eine Fläche (geprüft).
+- [x] HTML Version 3: https://claude.ai/artifact/Vis4eZ7qCQt17Gg3kbKj3Y (Kopie `OUTPUT_ROOT/measured_20mg_D60/`).
+- Entschieden 2026-10-13: kein nasses Modell, Diffusion im simulierten Netz (SPT-Abweichung bleibt Befund;
+  Quellen/Schrumpfen nur mit beweglichen Fasern). Druck ruht, erst Struktur ansehen.
+- [x] Schwellen-Prüfseite https://claude.ai/artifact/HWzXD26W8HxEi2LSX4mntw (simuliert φ 0,115 Block: locker 42 781,
+      restriktiv 30 313 Counts; Bild 013: 39 027 / 26 308).
+- [x] Nutzer-Schwellen (simuliert 26 863 / 6 786, 013: 32 573 / 7 888) → übertragbare Regel (Saum 8 nm; obere 45 %),
+      `scripts/threshold_user_rule.py`: gemessen 7 Bilder LT locker 42 ± 8, restriktiv 22 ± 3 nm (Pore 0,56 / 0,19);
+      simuliertes Bild 36 / 27 nm (wahre Achsen 35 / 25). Prüfseite Version 2 (alle 7 Bilder).
+- Klarstellung des Nutzers (2026-10-13): Ziel ist der Komplettablauf am simulierten Würfel, nicht das Neu-Auswerten
+  der gemessenen SEM-Bilder. 2D-Bilder = geometrische Querschnitte (keine Schwellen). Übertragene Schwellenregel ruht.
+- [x] Komplettablauf (`scripts/cube_complete_run.py`, `hydrosim/spt.py` mit Test, `scripts/figures_complete_run.py`):
+      15 Querschnitte x/y/z → HyPoPy LT 51 ± 5 nm (EDM 70), Volumen 37 nm, Engstelle 35 nm, keine Vorzugsrichtung.
+      SPT-artig (60 fps, 15 Bilder, perform_msd_analysis des Nutzers): 35 nm D 0,028 µm²/s α 0,68 (gemessen 2,19 / 0,89);
+      50 nm eingesperrt (gemessen 0,80 / 0,62); 100–1370 nm passen nicht (größte Kugel 80 nm).
+      Seite https://claude.ai/artifact/2wMd1DNXy5SiSapuhhAqux; Spiel https://claude.ai/artifact/6NB1autCuK5hf9WwjxaMFr.
+- [x] Alle HTML-Seiten als lokale Kopien in `OUTPUT_ROOT/HTML_Seiten` (01–08 + Inhaltsverzeichnis).
+- [x] Normiertes D/D0, n und Amsden-Fit (`scripts/amsden_fit.py`, wie MSD_Normalize_Hydrogel_vs_Water.py, r_f 4 nm):
+      Würfel ξ = 11,7 ± 0,2 nm (mit Lok.-Fehler 11,1), gemessen ξ = 28,9 ± 1,5 nm; n Würfel 0,67 / 0 (35 / 50 nm),
+      gemessen 0,88 / 0,67. 2048 Bahnen je Größe in 12 Gruppen; Wasser = freie Diffusion, gleiche Auswertung.
+- [x] Anomaler Exponent wie MSD_AnomalousExponent_SaxtonFit.py (n = 1 − c(r/ξ)², Mehrfachstart): n = 0 bei
+      d = 51 nm (Würfel) gegen 85 nm (gemessen, gewichtete Mittel 0,89 / 0,62); c, ξ einzeln bei 2 Größen unbestimmt.
+      Abbildung complete_run/amsden/deff_d0_and_exponent_amsden.pdf, Seite 08 mit n-Diagramm.
+
+## A5. Aktiv: dynamisches Netz (Auftrag `docs/task_dynamic_network.md`, 2026-10-13)
+
+Monte Carlo: Fasern als Perlenketten (3 nm, Biegung aus Lp 450 nm, Tether), harte Abstoßung Faser/Kugel/Kugel,
+Kontakte = Bindungen (öffnen mit p pro Bewegung, jede neue Berührung bindet), Kugeln 35/50 nm.
+- [x] `hydrosim/dynamic.py` mit Tests (freie Kugel D/D0 = 1, Biegewinkel, Bindungen bei p = 0 dicht).
+- [x] Scan `scripts/dynamic_scan.py` (starr + 3 Zittern × 3 p, je 3 Starts, 20 000 Schritte, ~15 min auf 15 Kernen):
+      D/D0 (TAMSD, Lags 1 000–5 000 Schritte) 35 nm: starr 0,157 (n 0,63), dynamisch 0,09–0,23; 50 nm: starr 0,033,
+      dynamisch 0,03–0,07. Streuung zwischen Starts bis ±0,12 → Unterschiede kaum gesichert. Perlen-MSD sinkt mit
+      größerem Zittern (Biegesteifigkeit lehnt ab: 0,25 nm → 38–42 nm², 1 nm → 5–10 nm²). Bindungen: p 0,01 → 18 000 → 38 000.
+- [x] Seite https://claude.ai/artifact/H2Yeuz8Hh8zEQeYNR8sSA7, lokal HTML_Seiten/09.
+- [ ] Offen: mehr Starts/längere Läufe; Zeitskala Faser vs. Kugel; ggf. Animation; Temperatur als Parameter.
+- Hinweis: Eine Kreuzung besteht aus mehreren Perlenpaar-Bindungen (~18 000 Bindungen bei 15 900 Perlen); p wirkt pro Paar.
+
+## A6. Netz an die gemessene Diffusion angepasst (Nutzer, 2026-10-13: „Netz z.B. durch Fibrillenlänge und Dichte
+verändern, bis die Ergebnisse mit den gemessenen übereinstimmen“)
+
+- [x] `scripts/diffusion_match.py` (starres Netz, BD + SPT-Auswertung wie amsden_fit.py): φ 3/4/5 % × Fibrillen
+      200/600/2000 nm, dann φ 2,5 / 2,75 % (200 nm). `scripts/diffusion_match_loc.py`: mit gemessenem Lokalisierungsfehler.
+- Ergebnis: φ ≈ 2,5–3 % trifft D/D0 (35 nm 0,20–0,25; 50 nm 0,05–0,09; gemessen 0,20 / 0,093) und – mit Lok.-Fehler –
+  n (0,91–0,92 / 0,46–0,56; gemessen 0,88 / 0,67); 100 nm eingesperrt. Fibrillenlänge praktisch ohne Einfluss.
+  Gemessene Subdiffusion weitgehend durch Lokalisierungsfehler erklärt. Amsden-ξ 29–32 nm (gemessen 28,9).
+- Gegen SEM-Netz (11,5 %): ~4,6× dichter → Volumenschrumpfung beim CPT (linear ~1,66×), nasse Faser ~59 % Protein.
+- Seite: HTML_Seiten/10. Offen: Entscheidung des Nutzers, welches Netz (SEM oder Diffusion) maßgeblich ist.
+- [x] Vergleich SEM-Würfel / Diffusions-Würfel in 3D (HTML_Seiten/11). Übersicht Diffusions-Würfel (HTML_Seiten/12):
+      Spiel + Amsden + Exponent; mit Lok.-Fehler ξ 29,0 nm (gemessen 28,9), n = 0 bei 80 nm (gemessen 85).
 
 ## B. Pausierte Aufgabe: Gesamtsimulation (Netzwerk → SEM → HyPoPy → Diffusion)
 

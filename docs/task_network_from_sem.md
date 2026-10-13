@@ -57,3 +57,29 @@ Lesart des Agenten (dem Nutzer mitgeteilt):
   simulierte Bilder) werden die Regeltiefen deshalb als Anteil der rekonstruierten sichtbaren Tiefe gesetzt
   (restriktiv: alle sichtbaren Fasern, locker: oberstes Drittel), für wahre Achsen in nm (60 / 20 nm).
 - Druck: Faser 9 nm → 4 mm (0,444 mm/nm), Kante 200 mm → 450 nm Netz, aus dem periodischen Netz geschnitten.
+
+## Antworten des Nutzers nach dem Bericht vom 2026-10-13 (Morgen)
+
+Fragen waren: 1 nasses Netz (φ ≈ 3,5 %) für die Diffusion?, 2 Lesart lockere Schwelle (oberes Drittel)?, 3 STL gröber?
+
+> es gibt kein Nassen Modell - nur das was simuliert wurde.
+> dementsprechend, soll darin die Diffusion stattfinden.
+>
+> wenn man Schrumpfen und Quellen berücksichtigen würde, müsste man auch die Bewegung der Rods verwenden, da sie dynamisch sind und nciht starr
+>
+> 2. ja, aber gebe doch einfach eine simmulierte 2D bild und lasse es darstellen, gebe deine Schwellen - und ich kontrolliere oder gebe neue Vorschläge ist denke ich einfacher, da es eigentlich ein rein qualitative Bewertung ist.
+>
+> 3. bevor es zum druck geht, sollten wir nochmal die struktur uns anschauen - jetzt erstmal ohne den Druck weiter
+
+Folgerungen: Diffusion im simulierten (kalibrierten) Netz bleibt das Ergebnis; kein aufgeweitetes Netz. Schrumpfen/
+Quellen nur zusammen mit beweglichen Fasern (nicht jetzt). Schwellen: HTML-Seite mit simuliertem (und gemessenem)
+Bild, Schwellen der Regel als Startwerte, Nutzer prüft qualitativ. Druck ruht.
+
+## Schwellen des Nutzers (2026-10-13), von der Prüfseite kopiert
+
+> Simuliert: kalibriertes Netz: locker 26863, restriktiv 6786 Counts (geändert)
+> Gemessen: Bild 013: locker 32573, restriktiv 7888 Counts (geändert)
+
+Daraus abgeleitete, übertragbare Regel (PROPOSED, `THRESH_STRICT_RADIUS_NM`, `THRESH_LOOSE_*`): restriktiv = keine
+sichtbare Faser inkl. 8-nm-Unschärfesaum; locker = Fasern der oberen 45 % der sichtbaren Schicht fest (Radius 6 nm).
+Angewandt mit `scripts/threshold_user_rule.py`, zur Kontrolle auf der Prüfseite (Version 2).

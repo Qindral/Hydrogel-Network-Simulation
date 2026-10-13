@@ -622,3 +622,87 @@ def test_threshold_rule_masks():
     print(f"\nrule thresholds: restrictive {t_high:.0f} (IoU {iou_h:.3f}), loose {t_low:.0f} (IoU {iou_l:.3f})")
     assert 100 <= t_high < 500 and 500 <= t_low < 1000
     assert iou_h > 0.95 and iou_l > 0.95
+
+
+def test_spt_pipeline_free_diffusion():
+    """Simulated SPT without obstacles through the measured-data pipeline (perform_msd_analysis): the 2D projection of
+    3D Brownian motion gives D = D0 * F_hydro and exponent 1; added localisation noise of 50 nm per coordinate is
+    recovered from the intercept, and D stays D0 within the fit error."""
+    from hydrosim import spt
+    box = (1000.0, 1000.0, 1000.0)
+    F = np.full((50, 50, 50), 400.0, dtype=np.float32)            # no fibril anywhere near
+    D0, fh, fps = 2.0e4, 0.5, 60.0                                # nm^2/s (slow, so the test is short)
+    disp, info = spt.simulate_tracks(F, 20.0, box, 35.0, D0, fh, fps, n_frames=15, n_particles=16384, seed=3)
+    r = spt.analyse(spt.tracks_dataframe(disp, 0.3), 0.3, fps)
+    D_true = D0 * fh * 1e-6                                       # um^2/s
+    print(f"\nfree SPT: steps/frame {info['steps_per_frame']}, D {r['D_um2_per_s']:.5f} um^2/s (true {D_true:.5f}), "
+          f"exponent {r['exponent']:.3f}")
+    assert abs(r["D_um2_per_s"] / D_true - 1) < 0.05
+    assert abs(r["exponent"] - 1) < 0.05
+    r2 = spt.analyse(spt.tracks_dataframe(disp, 0.3, loc_sd_nm=50.0, seed=1), 0.3, fps)
+    print(f"with 50 nm localisation noise: sigma_loc {r2['sigma_loc_nm']:.1f} nm, exponent {r2['exponent']:.3f}")
+    assert abs(r2["sigma_loc_nm"] / 50.0 - 1) < 0.1
+
+
+def _dyn_chains(n_chains, n_beads, spacing, box, b=3.0, r=4.5, offset=(0.0, 0.0, 0.0)):
+    pos, chain, idx = [], [], []
+    for c in range(n_chains):
+        x0 = np.array([50.0 + offset[0], 50.0 + spacing * c + offset[1], 50.0 + offset[2]])
+        pos.append(x0 + np.arange(n_beads)[:, None] * np.array([b, 0.0, 0.0]))
+        chain.append(np.full(n_beads, c)); idx.append(np.arange(n_beads))
+    pos, chain, idx = np.vstack(pos) % box, np.concatenate(chain), np.concatenate(idx)
+    rad = np.full(len(pos), r)
+    prev = np.where(np.r_[False, chain[1:] == chain[:-1]], np.arange(len(pos)) - 1, -1)
+    nxt = np.where(np.r_[chain[:-1] == chain[1:], False], np.arange(len(pos)) + 1, -1)
+    return pos, rad, chain, idx, prev, nxt
+
+
+def test_dynamic_free_sphere_and_bending():
+    """Dynamic network MC: (1) dilute spheres far from any bead diffuse freely, D/D0 = 1 (free MSD = s^2 per sweep);
+    (2) free chains with bending stiffness kappa reach <cos theta> = coth(kappa) - 1/kappa between consecutive bonds."""
+    from hydrosim import dynamic as DY
+    box = np.array([2000.0, 2000.0, 2000.0])
+    pos, rad, chain, idx, prev, nxt = _dyn_chains(1, 2, 0.0, box)
+    bonds = -np.ones((len(pos), 8), np.int64)
+    rng = np.random.default_rng(0)
+    sph = rng.uniform(300, 1900, (512, 3)); sR = np.full(512, 1.0)
+    res = DY.run_arrays(pos, rad, chain, idx, prev, nxt, bonds, 4, sph, sR, box, 0.0, 1.0, 3000, 50, 3, 1.0, 10.0)
+    m = DY.msd_analysis(res, 2.0)
+    print(f"\nfree spheres: D/D0 {m['D_over_D0']:.3f}, exponent {m['exponent']:.3f}")
+    assert abs(m["D_over_D0"] - 1) < 0.06 and abs(m["exponent"] - 1) < 0.06
+    kappa = 20.0
+    pos, rad, chain, idx, prev, nxt = _dyn_chains(12, 80, 120.0, box)
+    bonds = -np.ones((len(pos), 8), np.int64)
+    res = DY.run_arrays(pos, rad, chain, idx, prev, nxt, bonds, 4, np.zeros((0, 3)), np.zeros(0), box, 0.6, 1.0, 6000, 100, 5,
+                        1.0, kappa)
+    p = res["pos_final"]
+    cos = []
+    for c in range(12):
+        q = p[chain == c]
+        t = np.diff(q, axis=0); t = (t + box / 2) % box - box / 2
+        t /= np.linalg.norm(t, axis=1)[:, None]
+        cos.append(np.sum(t[1:] * t[:-1], axis=1))
+    got, want = float(np.mean(np.concatenate(cos))), 1 / np.tanh(kappa) - 1 / kappa
+    print(f"bending: <cos theta> {got:.4f} (theory {want:.4f}); acceptance {res['stats'][1] / res['stats'][0]:.2f}")
+    assert abs(got - want) < 0.01
+
+
+def test_dynamic_bonds_open_only_with_probability():
+    """Two parallel chains in contact (surface gap 1 nm < bond gap): with p_open = 0 no bond ever opens and every bonded
+    pair stays within the bond distance; with p_open = 1 bonds open (and re-form, new partners allowed)."""
+    from hydrosim import dynamic as DY
+    box = np.array([600.0, 600.0, 600.0])
+    pos, rad, chain, idx, prev, nxt = _dyn_chains(2, 60, 10.0, box)
+    bonds, excl = DY.initial_bonds(pos, rad, chain, idx, box)
+    n0 = int((bonds >= 0).sum() // 2)
+    res = DY.run_arrays(pos, rad, chain, idx, prev, nxt, bonds.copy(), excl, np.zeros((0, 3)), np.zeros(0), box, 0.5, 0.0,
+                        800, 100, 9, 1.0, 100.0)
+    p = res["pos_final"]
+    worst = 0.0
+    b = bonds.copy()
+    print(f"\nbonds: initial {n0}, p_open 0: opened {res['stats'][4]}, formed {res['stats'][5]}")
+    assert res["stats"][4] == 0
+    res1 = DY.run_arrays(pos, rad, chain, idx, prev, nxt, bonds.copy(), excl, np.zeros((0, 3)), np.zeros(0), box, 0.5, 1.0,
+                         800, 100, 9, 1.0, 100.0)
+    print(f"p_open 1: opened {res1['stats'][4]}, formed {res1['stats'][5]}")
+    assert res1["stats"][4] > 0

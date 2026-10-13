@@ -223,9 +223,11 @@ RECON_PORES_CORE_MARGIN_NM = 40.0            # PROPOSED, the 3D pore analysis ig
 RECON_PORES_WINDOW_NM = 600.0                # PROPOSED, central window of every image for the 3D pore analysis
 
 # ── 3D cube with the measured 20 mg/mL network (docs/task_network_from_sem.md; user: no swelling or shrinking) ──
-CUBE_STATE = "measured_20mg_cal"             # second cube, after the calibration (first: "measured_20mg", phi 0.08, Lp 300)
-CUBE_PHI = 0.10                              # from calibration (user 2026-10-12: as the dry measured sample): measured core density 1259 um/um3
-                                             # / mean core density per phi of 8 synthetic images (12 650 um/um3) = 0.0995
+CUBE_STATE = "measured_20mg_D60"             # third cube: visible depth 60 nm (before: "measured_20mg_cal" phi 0.10 at 85 nm,
+                                             # "measured_20mg" phi 0.08, Lp 300)
+CUBE_PHI = 0.115                             # from calibration at the visible depth 60 nm (user 2026-10-12: as the dry measured sample):
+                                             # reconstructed core density 946 / 1380 um/um3 at phi 0.10 / 0.12, measured 1259 -> 0.114
+                                             # (at 85 nm: 0.10)
 CUBE_D_MEAN_NM = RECON_FIBRIL_THICKNESS_NM   # decided by user, 2026-10-12 (9 nm)
 CUBE_D_SD_NM = 0.75                          # PROPOSED (sd of the wet diameter decided earlier, kept)
 CUBE_PERSISTENCE_NM = 450.0                  # decided by user, 2026-10-13 (calibration: reconstructed Lp3d 53 / 59 / 67 nm at true 300 / 600 / 1000 nm
@@ -238,6 +240,50 @@ CUBE_PRINT_MM = 120.0                        # from 3D_Print_Hydrogel (BOX_MM = 
 PRINT_ROD_DIAMETER_MM = 4.0                  # decided by user, 2026-10-13 (rod diameter of the printed model)
 PRINT_EDGE_MM = 200.0                        # decided by user, 2026-10-13 (printed cube 20 x 20 x 20 cm)
 PRINT_SEED = 31                              # PROPOSED, network realisation of the printed cube
+
+# ── Comparison with the measured particle diffusion (SPT, 20 mg/mL; read-only result of Hydrogel-Data-Analysis) ──
+SPT_RESULT_FILE = HYDRO_ANALYSIS_ROOT / "hydro_analysis" / "MSD_Trackmate" / "cache" / "msd_20mg_result.pkl"   # from Hydrogel-Data-Analysis (MSD_FromTrackmate_20mg.py)
+SPT_SCAN_PHI = (0.015, 0.03, 0.05, 0.07, 0.10)   # PROPOSED, diagnostic: volume fraction that reproduces the SPT D/D0
+SPT_SCAN_SEED = 41                           # PROPOSED
+
+# ── Uncertainty of pores and diffusion of the cube (seeds, phi and Lp ranges of the calibration) ──
+UNC_SEEDS = (21, 22, 23)                     # PROPOSED, network realisations at the cube parameters
+UNC_PHI = (0.105, 0.125)                     # PROPOSED, ~ +- scatter of the phi calibration (single images)
+UNC_LP_NM = (250.0, 900.0)                   # PROPOSED, range of the Lp calibration (~200-900 nm)
+UNC_DIAMETERS_NM = (5.0, 10.0, 20.0, 34.8, 50.5)   # PROPOSED; 34.8 / 50.5 nm = DLS sizes of the SPT particles
+
+# -- Complete run on the calibrated cube (user, 2026-10-13): cross-sections -> HyPoPy, 3D pores, SPT-like diffusion --
+CUT_POSITIONS_NM = (30.0, 90.0, 150.0, 210.0, 270.0)   # PROPOSED, planes per axis (x, y, z) through the 300 nm cube
+SPT_FPS = 60.0                               # from the 20 mg SPT files (all 60 fps)
+SPT_MPP_UM = 0.3                             # from the 20 mg SPT files (0.3 um per pixel)
+SPT_SIM_FRAMES = 15                          # PROPOSED, ~ median measured track length (14 / 7 frames, minimum 10)
+SPT_SIM_PARTICLES = 2048                     # PROPOSED
+SPT_SIM_GROUPS = 12                          # PROPOSED, simulated tracks split into this many 'files' (measured: 12-21 per size)
+SPT_FILES_GEL = HYDRO_ANALYSIS_ROOT / "hydro_analysis" / "MSD_Trackmate" / "cache" / "msd_20mg_files.pkl"    # from Hydrogel-Data-Analysis, read-only
+SPT_FILES_WATER = HYDRO_ANALYSIS_ROOT / "hydro_analysis" / "MSD_Trackmate" / "cache" / "msd_d0_results.pkl"  # from Hydrogel-Data-Analysis, read-only
+AMSDEN_RF_NM = 4.0                           # from Hydrogel-Data-Analysis MSD_Normalize_Hydrogel_vs_Water.py (RF_NM)
+AMSDEN_IMMOBILE_NOMINAL_NM = 99.0            # from the same script: nominal sizes above this enter with D/D0 = 0
+
+# -- Dynamic network (docs/task_dynamic_network.md, user 2026-10-13): Monte-Carlo jitter of fibril beads and spheres,
+#    contacts are bonds that open only with probability DYN_P_OPEN per breaking move, new partners may bind --
+DYN_BEAD_NM = 3.0                            # PROPOSED, bead spacing along the fibrils (tube = union of beads, r = 4.5 nm)
+DYN_TETHER = (0.8, 1.2)                      # PROPOSED, allowed bead distance along a chain in units of DYN_BEAD_NM
+DYN_BOND_GAP_NM = MIN_GAP_NM                 # contact = bond when the surfaces are closer than this (generator junction rule)
+DYN_P_FORM = 1.0                             # decided by user, 2026-10-13 ("neue Partner möglich": every new contact binds)
+DYN_MAX_BONDS = 8                            # PROPOSED, bonds per bead
+DYN_SPHERE_STEP_NM = 1.0                     # PROPOSED, MC step of the spheres (uniform in [-s, s]^3; free MSD = s^2 per sweep)
+DYN_P_OPEN = (0.01, 0.1, 1.0)                # decided by user, 2026-10-13 (small scan; 1 = as without bond)
+DYN_JITTER_NM = (0.25, 0.5, 1.0)             # decided by user, 2026-10-13 (small scan, MC step of the fibril beads)
+DYN_SPHERES = {34.8: 8, 50.5: 8}             # PROPOSED, spheres per box (DLS diameters of the SPT particles)
+DYN_SWEEPS = 20000                           # PROPOSED, MC sweeps per run
+DYN_RECORD_EVERY = 50                        # PROPOSED
+DYN_SEED = 51                                # PROPOSED
+
+# -- Network matched to the measured diffusion (user, 2026-10-13: "Netz z.B. durch Fibrillenlänge und Dichte verändern, bis die
+#    Ergebnisse mit den gemessenen übereinstimmen"); rigid network, BD + SPT-like evaluation as amsden_fit.py --
+MATCH_POINTS = [(phi, lc) for phi in (0.03, 0.04, 0.05) for lc in (200.0, 600.0, 2000.0)] + [(0.025, 200.0), (0.0275, 200.0)]   # PROPOSED, (phi, contour nm); refinement after the loc-error check
+MATCH_L_NM = 300.0                           # PROPOSED, cube edge (as the calibrated cube)
+MATCH_SEED = 61                              # PROPOSED
 CUBE_BD_DIAMETERS_NM = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40)   # PROPOSED (as sem_fit)
 CUBE_BD_STEPS = 1_500_000                    # PROPOSED (as sem_fit)
 CUBE_BD_PARTICLES = 32768                    # PROPOSED
@@ -253,6 +299,14 @@ THRESH_FIRST_LAYER_DEPTH_NM = THRESH_THROUGH_DEPTH_NM / THRESH_LAYERS   # PROPOS
 # image model (user, 2026-10-13); for them the rule depths are fractions of the reconstructed visible depth:
 # restrictive = every visible fibril, loose = the top 1 / THRESH_LAYERS of the visible depth. PROPOSED.
 THRESH_FIRST_LAYER_SENSITIVITY_NM = (9.0, 18.0, 27.0, 36.0)   # PROPOSED, check of that reading (1-4 thicknesses)
+# Second form of the rule, derived from the thresholds the user set by eye (2026-10-13; simulated image 26 863 / 6 786,
+# image 013: 32 573 / 7 888 counts, loose / restrictive): restrictive = no visible fibril including its blur within
+# THRESH_STRICT_RADIUS_NM of the axis (pore fraction then as the user's: 0.21 vs 0.20 and 0.16 vs 0.17); loose = only the
+# fibrils in the top THRESH_LOOSE_DEPTH_FRACTION of the visible depth are solid, radius THRESH_LOOSE_RADIUS_NM (IoU 0.76 / 0.85).
+THRESH_USER_THRESHOLDS = {"synthetic_block_phi0.115": (26863, 6786), "20mg_50nm_500kx_013": (32573, 7888)}   # decided by user, 2026-10-13
+THRESH_STRICT_RADIUS_NM = 8.0                # PROPOSED (best IoU with the user's masks; ~ half the apparent width 15-16 nm)
+THRESH_LOOSE_RADIUS_NM = 6.0                 # PROPOSED (best IoU with the user's masks)
+THRESH_LOOSE_DEPTH_FRACTION = 0.45           # PROPOSED (best 0.4-0.5 of the visible depth)
 
 # ── Calibration of the generator against the reconstruction statistics (user, 2026-10-12: volume fraction as the
 # dry measured sample, contact rules may change). Every point: network -> synthetic SEM -> same reconstruction. ──
@@ -266,7 +320,10 @@ CUBE_CAL_TARGETS = ("rho_L_core", "segment_length_median_nm", "node_degree_mean"
 # first round in the 300 nm cube (tiled 3 x 2 in the image), kept for the record; second round in CUBE_CAL_BOX_NM
 CUBE_CAL_POINTS_CUBE300 = [(0.108, 0.0, 300.0, 600.0), (0.108, 5.0, 300.0, 600.0), (0.108, 10.0, 300.0, 600.0),
                           (0.108, 0.0, 1000.0, 600.0), (0.100, 0.0, 1000.0, 600.0)]
-CUBE_CAL_POINTS = [(0.104, 0.0, 300.0, 600.0), (0.104, 0.0, 600.0, 600.0), (0.104, 0.0, 1000.0, 600.0)]
+# second round in CUBE_CAL_BOX_NM at visible depth 85 nm (results in CUBE_CAL_OUT/block_D85)
+CUBE_CAL_POINTS_D85 = [(0.104, 0.0, 300.0, 600.0), (0.104, 0.0, 600.0, 600.0), (0.104, 0.0, 1000.0, 600.0)]
+# third round at the visible depth of the user (60 nm, 2026-10-13), Lp decided: volume fraction only
+CUBE_CAL_POINTS = [(0.100, 0.0, 450.0, 600.0), (0.120, 0.0, 450.0, 600.0), (0.115, 0.0, 450.0, 600.0)]
 
 
 def stokes_einstein_nm2_per_s(diameter_nm: float) -> float:

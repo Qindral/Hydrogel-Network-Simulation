@@ -83,3 +83,17 @@ def reconstructed_rule_depths(summary):
     depth (depths in the scale of the user's fibril thickness, as recon/report_batch.rod_depth_lines)."""
     f = C.RECON_FIBRIL_THICKNESS_NM / (summary.get("thickness_assumed_nm") or summary["thickness_nm"])
     return np.inf, summary["visible_depth_nm"] * f / C.THRESH_LAYERS
+
+
+def hypopy_by_user_rule(image, lines, pixel_nm, D_vis_nm, shapes=False):
+    """HyPoPy with the rule derived from the user's own thresholds (config THRESH_STRICT_RADIUS_NM,
+    THRESH_LOOSE_RADIUS_NM, THRESH_LOOSE_DEPTH_FRACTION): restrictive = no visible fibril incl. blur halo,
+    loose = fibrils in the top fraction of the visible depth D_vis_nm are solid."""
+    through = rule_mask(lines, image.shape, pixel_nm, C.THRESH_STRICT_RADIUS_NM, np.inf)
+    first = rule_mask(lines, image.shape, pixel_nm, C.THRESH_LOOSE_RADIUS_NM, C.THRESH_LOOSE_DEPTH_FRACTION * D_vis_nm)
+    low, iou_low, _, _ = calibrate_threshold(image, first)
+    high, iou_high, _, _ = calibrate_threshold(image, through)
+    out = hypopy_metrics(image, low, high, pixel_nm / 1000.0, shapes=shapes)
+    out.update({"iou_lose": iou_low, "iou_restriktiv": iou_high, "rule_pore_fraction_lose": float(first.mean()),
+                "rule_pore_fraction_restriktiv": float(through.mean())})
+    return out
