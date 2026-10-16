@@ -4,7 +4,8 @@ the cube parameters) and the ranges of the calibration (UNC_PHI, UNC_LP_NM, one 
 the cube values). Per point: periodic cube CUBE_L_NM, exact distance field, cavity size (local thickness),
 throat, Brownian dynamics at UNC_DIAMETERS_NM times the Brinkman factor (as cube_measured.py).
 
-Runs from the file; caches CACHE_DIR/unc_*.pkl, output OUTPUT_ROOT/cube_uncertainty (table, JSON, figure).
+Runs from the file; caches CACHE_DIR/unc_*.pkl, output OUTPUT_ROOT/cube_uncertainty (D60) or
+OUTPUT_ROOT/<CUBE_STATE>/uncertainty (table, JSON, figure).
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ from hydrosim import config as C  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 warnings.filterwarnings("ignore")
-OUT = C.OUTPUT_ROOT / "cube_uncertainty"
+OUT = C.OUTPUT_ROOT / "cube_uncertainty" if C.CUBE_STATE == "measured_20mg_D60" else C.OUTPUT_ROOT / C.CUBE_STATE / "uncertainty"   # D60 results stay where they are
 
 
 def points():

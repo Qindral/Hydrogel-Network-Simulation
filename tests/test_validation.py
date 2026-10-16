@@ -706,3 +706,230 @@ def test_dynamic_bonds_open_only_with_probability():
                          800, 100, 9, 1.0, 100.0)
     print(f"p_open 1: opened {res1['stats'][4]}, formed {res1['stats'][5]}")
     assert res1["stats"][4] > 0
+
+
+def test_joint_bse_se_fit_recovers_depths_and_q():
+    """Two detector images of the same rods: BSE with the lin law, SE with the depth axis stretched by q = 1.5
+    (and its own A0, background). The joint fit (renderers known) recovers the depths of all rods and q."""
+    import torch
+    from hydrosim.recon import joint as JT, renderer as RD, sparse as SP
+    rng = np.random.default_rng(7)
+    shape = (220, 220)
+    lines = [[[-0.5, 60.0], [219.5, 90.0]], [[100.0, -0.5], [120.0, 219.5]], [[20.0, 200.0], [200.0, 150.0]],
+             [[10.0, 10.0], [80.0, 130.0]]]
+    zs = [[0.0, 2.0, 4.0, 6.0], [9.0], [14.0], [22.0]]
+    q_true, g_s = 1.5, {"A0": 30000.0, "sigma0": 4.2, "k": 0.0}
+    noise = RD.Noise(9e5, 142.0)
+    si = _sparse_image(shape, lines, noise=noise)
+    kn = [list(np.linspace(z[0], z[-1], r.n_knots)) for z, r in zip(zs, si.rods)]
+    mu_b = _render_sparse(si, kn, 3000.0)
+    mu_s = _render_sparse(si, [list(np.asarray(v) / q_true) for v in kn], 6000.0, g=g_s)
+    img_b = np.maximum(mu_b + rng.normal(size=shape) * np.sqrt(noise.var(mu_b)), 0)
+    img_s = np.maximum(mu_s + rng.normal(size=shape) * np.sqrt(noise.var(mu_s)), 0)
+    si_b = _sparse_image(shape, lines, image=img_b, noise=noise)
+    si_s = _sparse_image(shape, lines, image=img_s, noise=noise)
+    gb = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in _G_FULL.items()}
+    gs = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in g_s.items()}
+    knots, bg_b = SP.start_values(si_b, "lin", _G_FULL)
+    _, bg_s = SP.start_values(si_s, "lin", g_s)
+    fit = JT.JointFit(si_b, si_s, "lin", knots, bg_b, bg_s, None, g_b=gb, g_s=gs, q=1.0, fit_globals=False, fit_eta=False,
+                      vis=False)
+    fit.optimise(log=lambda *a: None)
+    errs = []
+    for k, r in enumerate(si.rods):
+        z_fit = r.basis_line @ fit.knots[k, :r.n_knots].cpu().numpy()
+        errs.append(np.abs(z_fit - r.basis_line @ np.asarray(kn[k])).max())
+    print(f"\njoint fit: q {fit.q:.3f} (true {q_true}), max depth error {max(errs):.2f} nm")
+    assert abs(fit.q / q_true - 1) < 0.05
+    assert max(errs) < 0.8
+
+
+def test_iterative_fibres_link_prune_and_length():
+    """One true fibre (z = 6 in the fit frame) given as three collinear segments with gaps, a decoy line where the
+    images are empty, and a short piece: linking joins the three segments into one fibre, the short piece goes to the
+    reservoir (< FIBRE_MIN_NM), the joint fit recovers the depth and pruning removes the decoy (BIC penalty)."""
+    import torch
+    from hydrosim import config as C
+    from hydrosim.recon import fibres_iter as FI, model as M, renderer as RD, sparse as SP
+    rng = np.random.default_rng(11)
+    shape = (240, 240)
+    px = C.RECON_PIXEL_NM
+    noise = RD.Noise(9e5, 142.0)
+    true_line = [[-0.5, 100.0], [239.5, 120.0]]
+    si = _sparse_image(shape, [true_line], noise=noise)
+    g_s = {"A0": 30000.0, "sigma0": 4.2, "k": 0.0}
+    mu_b = _render_sparse(si, [[6.0] * si.rods[0].n_knots], 3000.0)
+    mu_s = _render_sparse(si, [[6.0 / 1.5] * si.rods[0].n_knots], 6000.0, g=g_s)
+    img_b = np.maximum(mu_b + rng.normal(size=shape) * np.sqrt(noise.var(mu_b)), 0)
+    img_s = np.maximum(mu_s + rng.normal(size=shape) * np.sqrt(noise.var(mu_s)), 0)
+    xs = np.linspace(-0.5, 239.5, 400)
+    ys = 100.0 + (xs + 0.5) / 240.0 * 20.0
+    seg = lambda a, b: {"xy_px": np.column_stack([xs[a:b], ys[a:b]]), "z": np.full(b - a, 6.0)}
+    units = [seg(0, 120), seg(135, 260), seg(275, 400),
+             {"xy_px": np.column_stack([np.full(200, 60.0), np.linspace(20, 220, 200)]), "z": np.full(200, 6.0)},   # decoy
+             {"xy_px": np.column_stack([np.full(40, 200.0), np.linspace(180, 220, 40)]), "z": np.full(40, 6.0)}]   # short
+    chains, _ = FI.chain_units(units, (2.0, 0.7, 5.0))
+    lengths = sorted(FI.length_nm(c["xy_px"], px) for c in chains)
+    long_ = [c for c in chains if FI.length_nm(c["xy_px"], px) >= C.FIBRE_MIN_NM]
+    print(f"\nchains {len(chains)} with lengths {[round(v) for v in lengths]} nm; {len(long_)} >= {C.FIBRE_MIN_NM:g} nm")
+    assert len(chains) == 3 and len(long_) == 2
+    rods, k0 = FI.build_fibre_rods(long_, shape, px)
+    si_b = SP.SparseImage(img_b, rods, noise)
+    state = {"gu_b": M.unconstrained("lin", _G_FULL, SP.DEVICE), "gu_s": M.unconstrained("lin", g_s, SP.DEVICE),
+             "bg_b": torch.full(si_b.bg_shape, 3000.0, dtype=SP.DT, device=SP.DEVICE),
+             "bg_s": torch.full(si_b.bg_shape, 6000.0, dtype=SP.DT, device=SP.DEVICE), "q": 1.5}
+    fit = FI.make_fit(img_b, img_s, noise, noise, rods, k0, state)
+    fit.fit_globals = False
+    fit.g_b = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in _G_FULL.items()}
+    fit.g_s = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in g_s.items()}
+    fit.vis = True                # real setting: hiding a fibre (depth below the visible limit) removes it completely
+    fit.optimise(max_iter=300, log=lambda *a: None)
+    m = FI.metrics(fit, rods, px)
+    keep, dF, pen = FI.prune(fit, rods, m["n_bins"], log=lambda *a: None)
+    true_k = int(np.argmax([r.length_nm for r in rods]))
+    z = rods[true_k].basis_line @ fit.knots[true_k, :rods[true_k].n_knots].cpu().numpy()
+    print(f"fibre depth {np.median(z):.2f} (true 6); dF {np.round(dF).tolist()} vs penalty {np.round(pen).tolist()}; keep {keep.tolist()}")
+    assert keep[true_k] and keep.sum() == 1
+    assert abs(np.median(z) - 6.0) < 0.8
+
+
+def test_fibre_tails_and_fixed_residual_measure():
+    """extend_to_min: a 30 nm piece in the middle becomes a straight 70 nm fibre, symmetric, the prolongations reach
+    z_deep at their ends; a piece at the left border is prolonged only to the right and the missing part counts as
+    outside the image. fixed_mask: band of 2 x RECON_PROFILE_HALF_NM around a line. residual_stats: pure Poisson-like
+    noise with the noise model gives chi2 per pixel 1, the noise-free image NCC 1."""
+    from hydrosim import config as C
+    from hydrosim.recon import data, fibres_iter as FI, renderer as RD
+    px = C.RECON_PIXEL_NM
+    shape = (400, 400)
+    n = int(round(30 / px / 0.5)) + 1
+    mid = {"xy_px": np.column_stack([np.linspace(200 - 15 / px, 200 + 15 / px, n), np.full(n, 200.0)]), "z": np.full(n, 10.0)}
+    e = FI.extend_to_min(mid, px, 70.0, shape, z_deep=40.0)
+    L = FI.length_nm(e["xy_px"], px)
+    print(f"\nmiddle: drawn {L:.2f} nm, assumed {e['assumed_nm']:.2f} nm, end depths {e['z'][0]:.2f} / {e['z'][-1]:.2f}, "
+          f"x range {e['xy_px'][:, 0].min():.1f}-{e['xy_px'][:, 0].max():.1f}, y spread {np.ptp(e['xy_px'][:, 1]):.2e}")
+    assert abs(L - 70.0) < 0.6 and abs(e["assumed_nm"] - 70.0) < 0.6
+    assert abs(e["z"][0] - 40.0) < 1e-6 and abs(e["z"][-1] - 40.0) < 1e-6 and np.ptp(e["xy_px"][:, 1]) < 1e-9
+    assert abs((200 - e["xy_px"][:, 0].min()) - (e["xy_px"][:, 0].max() - 200)) < 1.0
+    x0 = C.RECON_BORDER_PX
+    edge = {"xy_px": np.column_stack([np.linspace(x0, x0 + 30 / px, n), np.full(n, 200.0)]), "z": np.full(n, 10.0)}
+    e2 = FI.extend_to_min(edge, px, 70.0, shape, z_deep=40.0)
+    L2 = FI.length_nm(e2["xy_px"], px)
+    print(f"border: drawn {L2:.2f} nm (expected 50), assumed {e2['assumed_nm']:.2f} nm, x min {e2['xy_px'][:, 0].min():.2f}")
+    assert abs(L2 - 50.0) < 0.6 and abs(e2["assumed_nm"] - 70.0) < 0.6 and e2["xy_px"][:, 0].min() >= x0 - 1e-6
+    long_ = {"xy_px": np.column_stack([np.linspace(50, 350, 600), np.full(600, 200.0)]), "z": np.full(600, 10.0)}
+    assert FI.extend_to_min(long_, px, 70.0, shape, 40.0)["xy_px"].shape == (600, 2)
+    r = data.build_rod(0, 0, np.array([[100.0, 200.0], [300.0, 200.0]]), shape, px, window_nm=C.RECON_FULL_ENTRY_NM)
+    m = FI.fixed_mask([r], shape)
+    expect = 200 * (2 * C.RECON_PROFILE_HALF_NM / px)
+    print(f"fixed mask {m.sum()} px, band estimate {expect:.0f} px")
+    assert expect * 0.97 < m.sum() < expect * 1.03
+    rng = np.random.default_rng(5)
+    noise = RD.Noise(9e5, 142.0)
+    mu = np.full(shape, 20000.0) + 5000.0 * np.sin(np.arange(400) / 30.0)[None, :]
+    img = mu + rng.normal(size=shape) * np.sqrt(noise.var(mu))
+    st, res = FI.residual_stats(img, mu, noise, {"all": np.ones(shape, bool)})
+    st0, _ = FI.residual_stats(mu, mu, noise, {"all": np.ones(shape, bool)})
+    print(f"noise only: chi2/px {st['all']['chi2_px']:.4f}, NCC {st['all']['ncc']:.4f}; noise-free NCC {st0['all']['ncc']:.6f}")
+    assert abs(st["all"]["chi2_px"] - 1.0) < 0.02 and abs(st0["all"]["ncc"] - 1.0) < 1e-9 and st0["all"]["chi2_px"] == 0.0
+
+
+def test_clip_lines_to_window():
+    """clip_lines: a straight line through the window is cut at the window edges (coordinates shifted, depth kept);
+    a polyline that leaves and re-enters gives two pieces; a piece shorter than min_nm is dropped."""
+    from hydrosim.recon.joint import clip_lines
+    x = np.linspace(-10, 110, 241)
+    straight = np.column_stack([x, np.full_like(x, 50.0)])
+    zs = np.linspace(0, 12, 241)
+    t = np.linspace(0, 1, 401)
+    u = np.column_stack([20 + 60 * t, 50 - 80 * np.sin(np.pi * t)])          # leaves the window at the top, comes back
+    zu = np.full(len(t), 7.0)
+    short = np.column_stack([np.linspace(98, 101, 7), np.full(7, 20.0)])     # 1 px inside
+    win = (10, 110, 0, 100)                                                  # y0, y1, x0, x1
+    out = clip_lines([straight, u, short], [zs, zu, np.zeros(7)], win, px_nm=1.0, min_nm=5.0)
+    print(f"\npieces: {[(k, len(p), round(float(p[0, 0]), 2), round(float(p[-1, 0]), 2)) for k, p, _ in out]}")
+    assert [k for k, _, _ in out] == [0, 1, 1]
+    k, p, z = out[0]
+    assert abs(p[0, 0] - 0.0) < 1e-9 and abs(p[-1, 0] - 99.0) < 1e-9 and np.allclose(p[:, 1], 40.0)
+    assert np.allclose(z, np.interp(p[:, 0], x, zs))
+    for _, p, z in out[1:]:
+        assert (p[:, 1] >= 0).all() and (p[:, 1] <= 99).all() and np.allclose(z, 7.0)
+
+
+def test_printmodel_tube_volume_groups_pillars_and_closed_mesh():
+    """printmodel: (1) a straight tube r = 1 mm, length 20 mm, has volume pi r^2 L (+ two half-sphere caps) within 3 %,
+    its axis lies at F = -r; (2) a fibre lying on the plate and one crossing it above form one grounded group, a third
+    fibre floats and is the only group that needs a pillar, placed at its lowest point; (3) plate + fibres + pillar give
+    one connected solid and a closed marching-cubes surface (no open edges)."""
+    import cc3d
+    import pyvista as pv
+    from hydrosim import printmodel as PM
+    g = PM.Grid((-3, -3, -3), (23, 3, 3), 0.1)
+    F = PM.tubes_sdf(g, [np.array([[0, 0, 0], [20, 0, 0.0]])], 1.0)
+    vol = float((F < 0).sum()) * g.h ** 3
+    expect = np.pi * 20 + 4 / 3 * np.pi
+    i0 = [int(np.argmin(np.abs(a))) for a in g.axes]
+    print(f"\ntube volume {vol:.2f} mm^3 (expected {expect:.2f}), F on axis {F[100 + 30, i0[1], i0[2]]:.3f}")
+    assert abs(vol / expect - 1) < 0.03 and abs(F[130, i0[1], i0[2]] + 1.0) < 0.02
+    r = 0.8
+    lines = [np.array([[2, 5, 0.4], [18, 5, 0.4]]),                 # on the plate (sunk 0.4 mm > overlap)
+             np.array([[10, 1, 1.5], [10, 9, 1.5]]),                # crosses the first one above it
+             np.array([[3, 9, 6.0], [8, 9, 4.0]])]                  # floats, lowest point at x = 8
+    lab, grounded, lowest = PM.fibre_groups(lines, r, 0.0, 0.3)
+    print(f"groups {lab.tolist()}, grounded {grounded.tolist()}, lowest of the floating one {lowest[lab[2]].round(2).tolist()}")
+    assert lab[0] == lab[1] != lab[2] and grounded[lab[0]] and not grounded[lab[2]]
+    assert np.allclose(lowest[lab[2]], [8, 9, 4.0], atol=0.1)
+    dz = PM.sink_for_groups([5.0, 1.0, 3.0, 2.0], 2, -1.0, 0.8, 0.3)   # the two lowest groups (1, 2) must stand
+    stand = np.array([5.0, 1.0, 3.0, 2.0]) - dz <= -1.0 + 0.8 - 0.3
+    print(f"sink {dz:.2f} mm -> standing {stand.tolist()}")
+    assert stand.sum() == 2 and stand[1] and stand[3] and PM.sink_for_groups([-5.0], 1, -1.0, 0.8, 0.3) == 0.0
+    g = PM.Grid((-1, -1, -2.5), (21, 11, 7), 0.15)
+    F = PM.box_sdf(g, (0, 0, -2), (20, 10, 0))
+    F = np.minimum(F, PM.tubes_sdf(g, lines, r))
+    lx, ly, lz = lowest[lab[2]]
+    Fs = PM.stamp_cylinder(F.copy(), g, (lx, ly), r, -1.0, lz)     # local version must give the same solid
+    F = np.minimum(F, PM.cylinder_sdf(g, (lx, ly), r, -1.0, lz))
+    assert np.array_equal(Fs < 0, F < 0)
+    solid = F < 0
+    ncomp = int(cc3d.connected_components(solid, connectivity=26).max())
+    v, f = PM.surface(F, g)
+    mesh = pv.PolyData(v, np.column_stack([np.full(len(f), 3), f]).ravel())
+    print(f"components {ncomp}, triangles {len(f)}, open edges {mesh.n_open_edges}")
+    assert ncomp == 1 and mesh.n_open_edges == 0
+    g2 = PM.Grid((-1, -1, -3), (21, 11, 2), 0.2)                     # box faces exactly on grid points (F = 0 there)
+    F2 = np.minimum(PM.box_sdf(g2, (0, 0, -2), (20, 10, 0)), PM.tubes_sdf(g2, lines[:2], r))
+    v2, f2 = PM.weld(*PM.surface(F2, g2))
+    m2 = pv.PolyData(v2, np.column_stack([np.full(len(f2), 3), f2]).ravel())
+    assert m2.decimate(0.5).n_open_edges == 0                          # welded mesh is all triangles, decimation keeps it closed
+    g3 = PM.Grid((-6, -6, -6), (6, 6, 6), 0.2)                        # hollow ball: shell 3..4 mm -> one cavity, filled
+    X, Y, Z = np.meshgrid(*g3.axes, indexing="ij")
+    F3 = (np.abs(np.sqrt(X ** 2 + Y ** 2 + Z ** 2) - 3.5) - 0.5).astype(np.float32)
+    n_cav = PM.fill_cavities(F3, g3.h)
+    v3, f3 = PM.weld(*PM.surface(F3, g3))
+    shells = pv.PolyData(v3, np.column_stack([np.full(len(f3), 3), f3]).ravel()).connectivity().point_data["RegionId"].max() + 1
+    print(f"hollow ball: {n_cav} cavity filled, {shells} shell(s)")
+    assert n_cav == 1 and shells == 1
+    print(f"grid on the faces: open edges {m2.n_open_edges}")
+    assert m2.n_open_edges == 0
+
+
+def test_pore_network_two_spheres_and_neck():
+    """geometry.pore_network: two overlapping spherical pores (diameter 16 at x = -7, diameter 12 at x = 6) inside a solid
+    block give 2 pores of 16 and 12 and 1 throat equal to the neck circle, 2 sqrt(64 - (7 + 15/26)^2) = 5.13 (within two
+    grid steps); when the box is cut through the second sphere, that pore touches the border and is left out with its
+    throat."""
+    from scipy import ndimage as ndi
+    from hydrosim import geometry as G
+    h = 0.25
+    ax = np.arange(-20, 20 + h / 2, h)
+    X, Y, Z = np.meshgrid(ax, ax, ax, indexing="ij")
+    pore = (((X + 7) ** 2 + Y ** 2 + Z ** 2) <= 8 ** 2) | (((X - 6) ** 2 + Y ** 2 + Z ** 2) <= 6 ** 2)
+    neck = 2 * np.sqrt(64 - (7 + 15 / 26) ** 2)
+    res = G.pore_network(ndi.distance_transform_edt(pore) * h, h)
+    print(f"\npores {np.round(np.sort(res['pore_d']), 2).tolist()}, throats {np.round(res['throat_d'], 2).tolist()} (neck {neck:.2f})")
+    assert res["n_pores"] == 2 and res["n_throats"] == 1
+    assert np.allclose(np.sort(res["pore_d"]), [12, 16], atol=2 * h) and abs(res["throat_d"][0] - neck) < 2 * h
+    cut = ax <= 8.0                                                    # box ends inside the second sphere
+    res2 = G.pore_network(ndi.distance_transform_edt(pore[cut]) * h, h)
+    print(f"cut box: pores {np.round(np.sort(res2['pore_d']), 2).tolist()}, throats {res2['n_throats']}")
+    assert res2["n_pores"] == 1 and res2["n_throats"] == 0 and abs(res2["pore_d"][0] - 16) < 2 * h

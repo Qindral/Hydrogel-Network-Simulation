@@ -114,3 +114,66 @@ def summary(F, h, length_density_nm2, particle_diameters_nm):
         access.append({"diameter_nm": d, "accessible_fraction": float(np.mean(F > a)),
                        "spanning_share_of_accessible": spanning_fraction(F, a)})
     return out, lt, access
+
+
+def pore_network(F, h, sigma=0.4, r_max=4, exclude_border=True):
+    """Pore network of the pore space F > 0 (F = distance to the solid, nm), after the SNOW principle (Gostick 2017),
+    re-implemented here (porespy is not installed):
+      1. peaks of the (slightly smoothed, sigma voxels) distance map, maximum within a ball of r_max voxels (SNOW
+         defaults sigma 0.4, r_max 4); a peak inside the inscribed sphere of a larger peak is dropped (one peak per pore);
+      2. watershed of the exact -F from these peaks within the pore space = the pores;
+      3. pore diameter = 2 max F in the pore; throat between two touching pores = 2 max over their common boundary of the
+         smaller F of the two face-neighbouring voxels (largest sphere that passes from one pore into the other).
+    exclude_border: pores touching the grid border (and their throats) are left out (cut by the box, not closed).
+    Returns {"pore_d", "throat_d", "pairs", "n_pores", "n_throats", "coordination"} (lengths in nm)."""
+    from scipy import ndimage as ndi
+    from scipy.spatial import cKDTree
+    from skimage.feature import peak_local_max
+    from skimage.segmentation import watershed
+    pore = F > 0
+    Fs = ndi.gaussian_filter(np.where(pore, F, 0).astype(np.float32), sigma) if sigma else F
+    zz, yy, xx = np.mgrid[-r_max:r_max + 1, -r_max:r_max + 1, -r_max:r_max + 1]
+    ball = (zz ** 2 + yy ** 2 + xx ** 2) <= r_max ** 2
+    pk = peak_local_max(Fs, footprint=ball, threshold_abs=h, exclude_border=False, labels=pore.astype(np.uint8))
+    val = F[tuple(pk.T)]
+    order = np.argsort(-val)
+    pk, val = pk[order], val[order]
+    tree = cKDTree(pk * h)
+    keep = np.ones(len(pk), bool)
+    for i in range(len(pk)):
+        if keep[i]:
+            for j in tree.query_ball_point(pk[i] * h, val[i]):
+                if j > i:
+                    keep[j] = False
+    pk = pk[keep]
+    markers = np.zeros(F.shape, np.int32)
+    markers[tuple(pk.T)] = np.arange(1, len(pk) + 1)
+    lab = watershed(-F, markers, mask=pore)                        # exact field: boundaries at the necks (smoothing only for the peaks)
+    n = len(pk)
+    idx = np.arange(1, n + 1)
+    pore_d = 2 * np.asarray(ndi.maximum(F, lab, idx))
+    border = np.zeros(n + 1, bool)
+    for ax in range(3):
+        for sl in (0, -1):
+            border[np.unique(np.take(lab, sl, axis=ax))] = True
+    a_all, b_all, v_all = [], [], []
+    for ax in range(3):
+        A = np.take(lab, np.arange(lab.shape[ax] - 1), axis=ax)
+        B = np.take(lab, np.arange(1, lab.shape[ax]), axis=ax)
+        FA = np.take(F, np.arange(lab.shape[ax] - 1), axis=ax)
+        FB = np.take(F, np.arange(1, lab.shape[ax]), axis=ax)
+        m = (A != B) & (A > 0) & (B > 0)
+        a_all.append(np.minimum(A[m], B[m])); b_all.append(np.maximum(A[m], B[m])); v_all.append(np.minimum(FA[m], FB[m]))
+    a, b, v = np.concatenate(a_all), np.concatenate(b_all), np.concatenate(v_all)
+    key = a.astype(np.int64) * (n + 1) + b
+    o = np.lexsort((v, key))
+    key, v = key[o], v[o]
+    last = np.r_[key[1:] != key[:-1], True]
+    pairs = np.column_stack([key[last] // (n + 1), key[last] % (n + 1)])
+    throat_d = 2 * v[last]
+    good_p = ~border[1:] if exclude_border else np.ones(n, bool)
+    good_t = ~(border[pairs[:, 0]] | border[pairs[:, 1]]) if exclude_border else np.ones(len(pairs), bool)
+    coord = np.bincount(pairs[good_t].ravel(), minlength=n + 1)[1:][good_p]
+    return {"pore_d": pore_d[good_p], "throat_d": throat_d[good_t], "pairs": pairs[good_t], "n_pores": int(good_p.sum()),
+            "n_throats": int(good_t.sum()), "coordination": float(coord.mean()) if len(coord) else float("nan"),
+            "labels": lab}

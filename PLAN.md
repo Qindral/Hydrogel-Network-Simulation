@@ -299,6 +299,57 @@ verändern, bis die Ergebnisse mit den gemessenen übereinstimmen“)
 - [x] Vergleich SEM-Würfel / Diffusions-Würfel in 3D (HTML_Seiten/11). Übersicht Diffusions-Würfel (HTML_Seiten/12):
       Spiel + Amsden + Exponent; mit Lok.-Fehler ξ 29,0 nm (gemessen 28,9), n = 0 bei 80 nm (gemessen 85).
 
+## A7. Gemeinsame BSE+SE-Anpassung und iterative Fasern (Auftrag `docs/task_sem_joint_and_fibres.md`, 2026-10-15)
+
+- [x] `recon/joint.py`, `scripts/sem_joint_bse_se.py`: Paar 013/014, q 1,027, SE χ²/bin 27,9 → 17,4, D_vis 105 nm
+      (gegen die Nutzerentscheidung 60 nm: offen).
+- [x] `recon/fibres_iter.py` (verbinden, 70–800 nm, BIC-Streichen, fester Residuenmaßstab `residual_stats`,
+      Verlängerung `extend_to_min`), Tests `test_iterative_fibres_*`, `test_fibre_tails_*`.
+- [x] Lauf `scripts/sem_fibres_iterative.py`, Variante A (wörtlich) fertig: 713 → 178 Fasern, χ²/Pixel BSE 4,1 → 16,6.
+- [x] Variante B (unsichtbare Verlängerung, **vom Nutzer gewählt**): 713 → 524 Fasern, χ²/Pixel BSE 4,12 → 3,70,
+      SE 3,97 → 3,53, NCC 0,969 → 0,974; sichtbare Faserlänge 31,8 → 47,3 µm. Neustart nach Iteration 2 (RESUME).
+- [x] Seite https://claude.ai/artifact/RsXeWxNEPSBsQdASXKu6ng, lokal HTML_Seiten/13 + Index (Vorlage, Bündel- und
+      Bauskript in `FIBRE_OUT/_html_build`).
+- [x] Konvergenzprüfung (`scripts/sem_fibres_convergence.py`): 100 weitere Schritte → F −1,7 %, χ²/Pixel 3,70 → 3,66;
+      nach Block 1 abgebrochen (GPU-Speicher). Auf Seite 13 (Version 2).
+- [x] Entscheidungen 2026-10-15: Verbindungsregeln (FIBRE_LINK_SCHEDULE) ja; SEM_VISIBLE_DEPTH_NM = 105 nm (Ergebnisse
+      mit 60 nm tragen D60 im Namen, nicht neu gerechnet); gemeinsame Anpassung für weitere Paare, auf einem Ausschnitt.
+- [x] 7 T1/T2-Paare (RECON_JOINT_PAIRS) auf dem mittleren Viertel (RECON_JOINT_CROP), `scripts/sem_joint_summary.py`:
+      q 0,95–1,09, SE-NCC 0,947 → 0,967, Tiefen-Korr. 0,97–0,98; Skala c je Vergrößerung ~3,2 (013 ganzes Bild 3,26),
+      sichtbare Tiefe 71–106 nm, 105 nm in allen 95-%-Bereichen. Seite https://claude.ai/artifact/NbqdFQJ8PkD73WLKmHJCgc,
+      lokal HTML_Seiten/14. Nicht gerechnet: 80kx_004, _006, 50nm_80kx_016 (Serie nutzte dort das SE-Bild).
+- [x] Nutzer 2026-10-16: „1. ja 2. ja“ → (2) drei Paare mit vertauschten Rollen (RECON_JOINT_PAIRS_SWAPPED: 004/003,
+      006/005, 016/015), q 0,96 / 0,99 / 1,01; Skala jetzt je Pixelgröße gepoolt (kx im Namen passt nicht), 105 nm in
+      allen 10 95-%-Bereichen; Seite 14 Version 2.
+- [x] (1) Würfel mit 105 nm: Kalibrierung `block_D105` (7 Punkte, Seeds 21/22): Score-Mittel 1,61 / 1,33 / 1,21 / 1,60 bei
+      φ 0,08 / 0,10 / 0,12 / 0,14 → CUBE_PHI 0,12, CUBE_STATE measured_20mg_D105 (Kerndichte fällt bei 105 nm mit φ).
+      Würfel: Kavität 36,8 nm (Seeds 36,1 ± 0,6; φ 0,10–0,14: 31,9–41,0), Engstelle 35,5, Querschnitte LT 52 ± 6,
+      D/D0(10 nm) 0,30, Amsden ξ 10,9 nm (gemessen 28,9), n = 0 bei 54 nm (85); simuliertes SEM: rekonstruierte Tiefe
+      97 nm (wahr 105), HyPoPy restriktiv 23 / locker 34 nm (gemessen 41 / 65; D60: 38 / 53). Seite
+      https://claude.ai/artifact/2qBJKo7HscwKVb1HrxJhcn, lokal HTML_Seiten/15. Ausgaben in OUTPUT_ROOT/measured_20mg_D105
+      (figures_cube, uncertainty, complete_run); D60 unverändert. dynamic_scan, cube_print, spt_comparison nicht neu.
+- [x] 3D-Vergleich der beiden SEM-Würfel: https://claude.ai/artifact/EKaqCHw8WhsL26GXE5f1WT, lokal HTML_Seiten/16.
+- Offen (Nutzer): bei 105 nm passt die SEM-Bildstatistik schlechter (Score 1,21 statt 0,78, HyPoPy-Poren im Bild zu klein),
+  die Tiefenrekonstruktion besser; welcher Würfel gilt als Referenz (D60 oder D105)?
+
+## A8. 3D-Druckmodell des rekonstruierten SEM-Bildes (Auftrag `docs/task_print_sem_model.md`, 2026-10-16)
+
+- [x] `hydrosim/printmodel.py` (Abstandsfelder: Platte, Gravur, Schrift, Stäbe, Säulen; Gruppen/Absenkung; Hohlräume
+      füllen; Marching Cubes mit Vorzeichen-Abstand ε; Verschweißen), Test `test_printmodel_*`.
+- [x] `scripts/sem_print_model.py`: 013/014, iterative Fasern B (Iteration 4, mit Verlängerung), Stäbe 5 mm (0,556 mm/nm),
+      Ausschnitt 288 × 192 nm (Mitte) = 160 × 107 mm, z ½, Gravur binär 1 mm (Schwelle des Nutzers 32 573), Rand 20 mm mit
+      „20 mg/ml C16 Hydrogel“, Dateiname, 50-nm-Balken. 12 Gruppen, um 11 mm abgesenkt → 8 auf der Platte, 4 Säulen.
+      STL 166 × 130 × 37 mm, 4,56 Mio. Dreiecke, eine Schale, wasserdicht, 162 cm³:
+      `OUTPUT_ROOT/print_sem_20mg_50nm_500kx_013/` (+ Vorschau, Rendering, summary.json).
+- Offen (Nutzer): Lage des Ausschnitts (jetzt Bildmitte); Plattendicke 4 mm, Säulen = Stabdicke (PROPOSED).
+- [x] Druckwürfel (`scripts/cube_print_pores.py`, Porennetz `geometry.pore_network` nach SNOW, Test mit zwei
+      überlappenden Kugeln): SEM-Würfel 105 nm, 12 cm. rod5mm (0,555 mm/nm, 216 nm) und pore20mm (0,544 mm/nm, 221 nm,
+      Stäbe 4,9 mm) – praktisch gleich, weil 5-mm-Stäbe schon 20,4 mm mittlere Pore ergeben. Je 7,3–7,5 Mio. Dreiecke,
+      eine Schale, ~370 MB, 214 cm³; 14–17 abgeschnittene Randstücke entfernt. Porennetz (Innenporen, Schnitt-Poren
+      ausgelassen): 113–128 Poren (größte Kugel je Pore Mittel 13,5–13,8 mm), Throats Median 6,6 mm, Mittel 7,2–7,3,
+      25 % 3,4, 5 % 1,1 mm; kleinster ~0 (Poren, die sich nur an einer Faserwand berühren). Ausgabe
+      `OUTPUT_ROOT/print_cube_measured_20mg_D105/`.
+
 ## B. Pausierte Aufgabe: Gesamtsimulation (Netzwerk → SEM → HyPoPy → Diffusion)
 
 Auf Wunsch des Nutzers am 2026-10-12 pausiert. Nicht ohne Auftrag fortsetzen.

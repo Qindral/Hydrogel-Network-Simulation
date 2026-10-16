@@ -49,15 +49,17 @@ hydrosim/
   hypopy_bridge.py  HyPoPy functions (read-only import), calibrated OME-TIFF writer
   reference.py      measured reference (HyPoPy run 20261008_205336), appearance statistics
   field.py          exact distance-to-surface field (GPU near field + exact kNN far field)
-  geometry.py       3D pore sizes: local thickness, throat (percolation), accessible volume
+  geometry.py       3D pore sizes: local thickness, throat (percolation), accessible volume, pore network (SNOW)
   diffusion.py      Brownian dynamics on the GPU, Phillips/Brinkman hydrodynamic factor
   spt.py            simulated SPT tracks evaluated with the user's MSD pipeline (D, anomalous exponent)
   dynamic.py        Monte Carlo of a jittering network with dynamic bonds and hard spheres (numba)
   plotting.py       style-guide helpers
+  printmodel.py     printable models: distance fields of plate, engraving, text, rods, pillars; watertight STL
   recon/            SEM rod renderer: data, model, renderer, score, optimize, report (iteration 1);
                     centerlines, sparse, tiles, report_full (whole image); scale, fibrils, report_recal
                     (depth scale, fibrils); pipeline, report_batch (all CPT images); pores3d (3D pores of
-                    the visible layer); synthetic, truthcheck (synthetic SEM of a network, check vs truth)
+                    the visible layer); synthetic, truthcheck (synthetic SEM of a network, check vs truth);
+                    joint (joint BSE + SE depth fit), fibres_iter (iterative fibres: link, length limits, BIC pruning)
 scripts/
   sem_parameter_fit.py   sweep of densification q and persistence length vs the measured SEM
   network_states.py      full pipeline for the hydrated and the SEM-fitted network
@@ -83,6 +85,12 @@ scripts/
   cube_uncertainty.py    pores and diffusion over seeds and the calibration ranges of phi and Lp
   spt_comparison.py      simulated D/D0 vs the measured SPT diffusion; phi scan as swelling diagnostic
   figures_cube.py        figures and workbook of the calibrated network (consumer)
+  sem_joint_bse_se.py    joint BSE (T1) + SE (T2) depth fit of all pairs on the crop (output: RECON_JOINT_OUT)
+  sem_fibres_iterative.py iterative fibre reconstruction of one pair, 4 iterations (output: FIBRE_OUT)
+  sem_fibres_convergence.py convergence check of the last fibre iteration (more L-BFGS blocks)
+  sem_joint_summary.py   joint fits of all pairs: q, pooled depth scale per pixel size
+  sem_print_model.py     STL of the reconstructed SEM image: engraved plate, label, rods, pillars (output: print_sem_<image>)
+  cube_print_pores.py    printed cubes (rod 5 mm / mean pore 2 cm, 12 cm) + pore network (throats) of the piece
 tests/test_validation.py known-answer tests
 docs/                    verbatim task descriptions of the user
 PLAN.md                  current state and next steps

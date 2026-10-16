@@ -74,8 +74,9 @@ ADHESION_WIDTH_NM = 9.0                      # PROPOSED, bending length ~ one fi
 # ── SEM model (CPT, 350k x class) ──
 SEM_PIXEL_NM = REFERENCE_PIXEL_NM            # from the reference images
 SEM_SHAPE = (1024, 1536)                     # from the reference images (FEI data bar removed)
-SEM_VISIBLE_DEPTH_NM = 60.0                  # decided by user, 2026-10-13 ("ca 3 Faserschichten ... 60 nm"; before: 85 nm on
-                                             # 2026-10-12, 33 nm earlier; the reconstructed depth scale is tied to the image model)
+SEM_VISIBLE_DEPTH_NM = 105.0                 # decided by user, 2026-10-15 ("dann auf 105nm festlegen": D_vis of the joint BSE + SE
+                                             # fit of 013/014); before: 60 nm (2026-10-13, "ca 3 Faserschichten"), 85 nm
+                                             # (2026-10-12), 33 nm earlier; results computed with 60 nm carry D60 in their names
 SEM_TOP_LAYER_DEPTH_NM = 5.5                 # PROPOSED, best of 5.5 / 8 / 11 nm in sem_parameter_refine.py (grid edge)
 SEM_DEPTH_EXPONENT = 1.0                     # PROPOSED, brightness (1 - depth / visible depth)^exponent
 SEM_EDGE_SEC_MAX = 3.0                       # PROPOSED, cap of the 1/cos(tilt) edge (topography) contrast
@@ -218,16 +219,43 @@ RECON_BATCH_PX_FROM_NM = {"RECON_FULL_RIDGE_SCALE_PX": (3.24, 1.5), "RECON_FULL_
 RECON_BATCH_INT_KEYS = ("RECON_FULL_SPUR_PX", "RECON_FULL_JUNCTION_MERGE_PX", "RECON_FULL_KINK_HALF_PX",
                         "RECON_FULL_BG_SPACING_PX")
 RECON_BATCH_START_SIGMA0_NM = 4.2            # from iteration 1 (start value of the per-image calibration)
+RECON_JOINT_OUT = RECON_BATCH_OUT.parent / "Rekonstruktion_BSE_SE"   # PROPOSED (next to the other reconstructions)
+RECON_JOINT_PAIRS = [("20mg_50nm_500kx_013", "20mg_50nm_500kx_014"),   # joint fit on further pairs: decided by user, 2026-10-15
+                     ("20mg_50nm_500kx_009", "20mg_50nm_500kx_010"),   # ("ja tue das"); selection PROPOSED: every 20 mg image of
+                     ("20mg_50nm_350kx_007", "20mg_50nm_350kx_008"),   # the batch that is T1 (BSE) with a T2 (SE) image of the
+                     ("20mg_50nm_350kx_011", "20mg_50nm_350kx_012"),   # same scan time (FEI metadata); 013 again on the crop as
+                     ("20mg_100nm_80kx_007", "20mg_100nm_80kx_008"),   # the check against its whole-image fit
+                     ("20mg_100nm_80kx_011", "20mg_100nm_80kx_012"),
+                     ("20mg_350nm_80kx_005", "20mg_350nm_80kx_006")]
+RECON_JOINT_PAIRS_SWAPPED = [("20mg_100nm_80kx_004", "20mg_100nm_80kx_003"),   # decided by user, 2026-10-16 ("ja"): images the
+                             ("20mg_100nm_80kx_006", "20mg_100nm_80kx_005"),   # batch reconstructed from the SE signal (T2), with
+                             ("20mg_50nm_80kx_016", "20mg_50nm_80kx_015")]     # the BSE image (T1) of the same scan time as partner
+RECON_JOINT_CROP = (512, 768)                # user 2026-10-15: subset of the image ("sodass die Berechnung weniger Zeit dauert"); size PROPOSED: central quarter (rows, columns)
+RECON_JOINT_MIN_NM = 5.0                     # PROPOSED, shortest piece of a centre line kept after cutting it to the crop
+# Iterative fibre reconstruction (user, 2026-10-15: 4 iterations, as few fibres as possible, length 70-800 nm)
+FIBRE_ITERATIONS = 4                         # decided by user, 2026-10-15
+FIBRE_MIN_NM = 70.0                          # decided by user, 2026-10-15
+FIBRE_MAX_NM = 800.0                         # decided by user, 2026-10-15
+FIBRE_KNOT_NM = 25.0                         # PROPOSED, one depth knot per 25 nm of fibre
+FIBRE_MAX_KNOTS = 33                         # PROPOSED (800 nm / 25 nm + 1)
+FIBRE_LINK_SCHEDULE = [(1.0, 0.80, 3.0), (1.5, 0.75, 4.0), (2.0, 0.70, 5.0), (2.5, 0.65, 6.0)]   # decided by user, 2026-10-15 ("ja"): (link distance x RECON_FIB_LINK_PX, min cos, depth step nm) per iteration
+FIBRE_FIT_ITER = 300                         # PROPOSED, L-BFGS iterations per fit
+FIBRE_READING = "tails"                      # decided by user, 2026-10-15 ("unsichtbare Verlängerung"): a piece < FIBRE_MIN_NM is the visible part of a fibre of at least FIBRE_MIN_NM
+FIBRE_VARIANTS = ("literal", "tails")        # PROPOSED: both readings computed for the comparison; literal = pieces < FIBRE_MIN_NM wait in the reservoir
+FIBRE_CONV_BLOCKS = (7, 100)                 # PROPOSED, convergence check of the last iteration: blocks x L-BFGS iterations
+FIBRE_TAIL_DEEP = 1.1                       # PROPOSED, start depth at the end of a prolongation: this x the visible limit of the fit frame
+FIBRE_OUT = RECON_JOINT_OUT / "fibres_iterative"
 RECON_PORES_H_NM = 1.0                       # PROPOSED, grid of the 3D pore analysis (centre-line voxelisation error <= h/2)
 RECON_PORES_CORE_MARGIN_NM = 40.0            # PROPOSED, the 3D pore analysis ignores this border of the window
 RECON_PORES_WINDOW_NM = 600.0                # PROPOSED, central window of every image for the 3D pore analysis
 
 # ── 3D cube with the measured 20 mg/mL network (docs/task_network_from_sem.md; user: no swelling or shrinking) ──
-CUBE_STATE = "measured_20mg_D60"             # third cube: visible depth 60 nm (before: "measured_20mg_cal" phi 0.10 at 85 nm,
-                                             # "measured_20mg" phi 0.08, Lp 300)
-CUBE_PHI = 0.115                             # from calibration at the visible depth 60 nm (user 2026-10-12: as the dry measured sample):
-                                             # reconstructed core density 946 / 1380 um/um3 at phi 0.10 / 0.12, measured 1259 -> 0.114
-                                             # (at 85 nm: 0.10)
+CUBE_STATE = "measured_20mg_D105"            # fourth cube: visible depth 105 nm (user 2026-10-16: cube results again with 105 nm; before:
+                                             # "measured_20mg_D60" phi 0.115, "measured_20mg_cal" phi 0.10 at 85 nm, "measured_20mg" phi 0.08)
+CUBE_PHI = 0.12                              # from calibration at the visible depth 105 nm (block_D105, user 2026-10-12: as the dry measured
+                                             # sample): lowest score of the means over 2 seeds, 1.21 at 0.12 (0.10: 1.33, 0.14: 1.60, 0.08: 1.61);
+                                             # the reconstructed core density falls with phi at 105 nm (1324 / 1119 / 1082 / 945) and no longer
+                                             # fixes phi alone (at 60 nm: 0.115 from the density and the score; at 85 nm: 0.10)
 CUBE_D_MEAN_NM = RECON_FIBRIL_THICKNESS_NM   # decided by user, 2026-10-12 (9 nm)
 CUBE_D_SD_NM = 0.75                          # PROPOSED (sd of the wet diameter decided earlier, kept)
 CUBE_PERSISTENCE_NM = 450.0                  # decided by user, 2026-10-13 (calibration: reconstructed Lp3d 53 / 59 / 67 nm at true 300 / 600 / 1000 nm
@@ -240,6 +268,40 @@ CUBE_PRINT_MM = 120.0                        # from 3D_Print_Hydrogel (BOX_MM = 
 PRINT_ROD_DIAMETER_MM = 4.0                  # decided by user, 2026-10-13 (rod diameter of the printed model)
 PRINT_EDGE_MM = 200.0                        # decided by user, 2026-10-13 (printed cube 20 x 20 x 20 cm)
 PRINT_SEED = 31                              # PROPOSED, network realisation of the printed cube
+# ── Printed model of the reconstructed SEM image (user, 2026-10-16: STL, base plate with the image, label
+# "20 mg/ml C16 Hydrogel" + file name + scale bar, the 3D network above joined to the plate, no floating part,
+# floating rods get a pillar) ──
+PRINT_SEM_PAIR = ("20mg_50nm_500kx_013", "20mg_50nm_500kx_014")   # PROPOSED (the image of the iterative fibre reconstruction)
+PRINT_SEM_SOURCE = ("tails", 4)              # decided by user, 2026-10-16: iterative fibres B incl. the prolongations, last iteration
+PRINT_SEM_LONG_SIDE_MM = 160.0               # decided by user, 2026-10-16 ("Längste Seite 16 cm"): longest side of the printed field
+PRINT_SEM_ROD_DIAMETER_MM = 5.0              # decided by user, 2026-10-16 ("reingezoomt ... rods 5 mm im Durchmesser"): scale 5 mm / 9 nm;
+                                             # the field is then a crop of the image (160 mm / 0.556 mm/nm = 288 nm wide)
+PRINT_SEM_CROP_CENTRE = (0.5, 0.5)           # PROPOSED, centre of the crop as fraction of the image (x, y)
+PRINT_SEM_Z_FACTOR = 0.5                     # decided by user, 2026-10-16 ("z Faktor Streckung auf 1/2"): depth drawn at half the xy scale
+PRINT_SEM_GROUND_GROUPS = 8                  # decided by user, 2026-10-16: first "ca 40 Gruppen Kontakt mit der Bodenplatte" (47 groups at
+                                             # 0.19 mm/nm); with 5 mm rods the crop has 12 groups (one network of 86 pieces + 10 single
+                                             # short rods) -> "Mäßig absenken + Säulen": sunk 11 mm, 8 groups stand, the rest gets pillars
+PRINT_SEM_MIN_PIECE_NM = 9.0                 # PROPOSED, fibre pieces shorter than one fibril diameter after cutting to the crop are dropped
+PRINT_SEM_ENGRAVE_MM = 1.0                   # decided by user, 2026-10-16 ("Nur graviert, binär": fibre pixels 1 mm deep;
+                                             # threshold = the user's loose threshold of the image, THRESH_USER_THRESHOLDS)
+PRINT_SEM_LABEL_MARGIN_MM = 20.0             # decided by user, 2026-10-16 (label and scale bar on a ~2 cm margin below the image)
+PRINT_SEM_LABEL = ("20 mg/ml C16 Hydrogel", "20mg_50nm_500kx_013/014")   # user text; second line PROPOSED (file names BSE/SE)
+PRINT_SEM_SCALEBAR_NM = 50.0                 # PROPOSED (28 mm at 5 mm per 9 nm)
+PRINT_SEM_PLATE_MM = 4.0                     # PROPOSED, plate thickness
+PRINT_SEM_BORDER_MM = 3.0                    # PROPOSED, plate border around the image
+PRINT_SEM_RAISE_MM = 1.0                     # PROPOSED, height of the raised text and scale bar
+PRINT_SEM_OVERLAP_MM = 0.3                   # PROPOSED, minimum overlap of two tubes / tube and plate to count as joined
+PRINT_SEM_PILLAR_MM = None                   # PROPOSED: None = pillar diameter = fibre diameter
+PRINT_SEM_MIN_SPECK_MM2 = 0.5                # PROPOSED, engraved specks smaller than this are dropped
+# ── Printed cubes of the SEM-calibrated network (user, 2026-10-16: rods 5 mm, cube 12 x 12 x 12 cm; and scaled to a mean
+# pore of 2 cm, the smallest throat between pores reported) ──
+PRINT_CUBE_STATE = "measured_20mg_D105"      # decided by user, 2026-10-16 ("SEM-Würfel 105 nm")
+PRINT_CUBE_EDGE_MM = 120.0                   # decided by user, 2026-10-16
+PRINT_CUBE_VARIANTS = (("rod5mm", "rod", 5.0), ("pore20mm", "pore", 20.0))   # decided by user, 2026-10-16: scale from the mean
+                                             # rod diameter (5 mm) / from the mean 3D pore (cavity local thickness, 20 mm)
+PRINT_CUBE_ORIGIN_NM = (0.0, 0.0, 0.0)       # PROPOSED, corner of the cut-out in the periodic cube
+PRINT_CUBE_GRID_MM = 0.25                    # PROPOSED
+PRINT_SEM_GRID_MM = 0.25                    # PROPOSED, grid of the distance field (20 points per rod diameter)
 
 # ── Comparison with the measured particle diffusion (SPT, 20 mg/mL; read-only result of Hydrogel-Data-Analysis) ──
 SPT_RESULT_FILE = HYDRO_ANALYSIS_ROOT / "hydro_analysis" / "MSD_Trackmate" / "cache" / "msd_20mg_result.pkl"   # from Hydrogel-Data-Analysis (MSD_FromTrackmate_20mg.py)
@@ -248,7 +310,7 @@ SPT_SCAN_SEED = 41                           # PROPOSED
 
 # ── Uncertainty of pores and diffusion of the cube (seeds, phi and Lp ranges of the calibration) ──
 UNC_SEEDS = (21, 22, 23)                     # PROPOSED, network realisations at the cube parameters
-UNC_PHI = (0.105, 0.125)                     # PROPOSED, ~ +- scatter of the phi calibration (single images)
+UNC_PHI = (0.10, 0.14)                       # PROPOSED, neighbouring calibration points at 105 nm (D60 cube: 0.105 / 0.125)
 UNC_LP_NM = (250.0, 900.0)                   # PROPOSED, range of the Lp calibration (~200-900 nm)
 UNC_DIAMETERS_NM = (5.0, 10.0, 20.0, 34.8, 50.5)   # PROPOSED; 34.8 / 50.5 nm = DLS sizes of the SPT particles
 
@@ -292,7 +354,7 @@ CUBE_BD_PARTICLES = 32768                    # PROPOSED
 # restrictive: through pores, no fibril within the visible layer; loose: only the first fibril layer is solid.
 # Each threshold maximises the IoU of HyPoPy's mask with the rule mask (segmentation.py); the rule mask is drawn
 # from the fibril axes (true ones for synthetic images, reconstructed ones for both measured and synthetic).
-THRESH_THROUGH_DEPTH_NM = SEM_VISIBLE_DEPTH_NM   # decided by user, 2026-10-12/13 (the visible layer, 60 nm)
+THRESH_THROUGH_DEPTH_NM = SEM_VISIBLE_DEPTH_NM   # decided by user, 2026-10-12/13 (the visible layer; 105 nm since 2026-10-15)
 THRESH_LAYERS = 3                            # decided by user, 2026-10-13 ("ca 3 Faserschichten")
 THRESH_FIRST_LAYER_DEPTH_NM = THRESH_THROUGH_DEPTH_NM / THRESH_LAYERS   # PROPOSED reading: first of the 3 layers = top 20 nm
 # Reconstructed axes (measured and synthetic images) carry the depth scale of the reconstruction, which depends on the
@@ -322,8 +384,14 @@ CUBE_CAL_POINTS_CUBE300 = [(0.108, 0.0, 300.0, 600.0), (0.108, 5.0, 300.0, 600.0
                           (0.108, 0.0, 1000.0, 600.0), (0.100, 0.0, 1000.0, 600.0)]
 # second round in CUBE_CAL_BOX_NM at visible depth 85 nm (results in CUBE_CAL_OUT/block_D85)
 CUBE_CAL_POINTS_D85 = [(0.104, 0.0, 300.0, 600.0), (0.104, 0.0, 600.0, 600.0), (0.104, 0.0, 1000.0, 600.0)]
-# third round at the visible depth of the user (60 nm, 2026-10-13), Lp decided: volume fraction only
-CUBE_CAL_POINTS = [(0.100, 0.0, 450.0, 600.0), (0.120, 0.0, 450.0, 600.0), (0.115, 0.0, 450.0, 600.0)]
+# third round at the visible depth of the user (60 nm, 2026-10-13), Lp decided: volume fraction only (results in block_D60)
+CUBE_CAL_POINTS_D60 = [(0.100, 0.0, 450.0, 600.0), (0.120, 0.0, 450.0, 600.0), (0.115, 0.0, 450.0, 600.0)]
+# fourth round at 105 nm (user 2026-10-16: cube results again with the new visible depth); PROPOSED: two bracketing
+# points, then the core density interpolated to the measured one
+CUBE_CAL_POINTS = [(0.080, 0.0, 450.0, 600.0), (0.100, 0.0, 450.0, 600.0), (0.120, 0.0, 450.0, 600.0),
+                   (0.080, 0.0, 450.0, 600.0, 22), (0.100, 0.0, 450.0, 600.0, 22),   # core density falls with phi at 105 nm
+                   (0.140, 0.0, 450.0, 600.0), (0.120, 0.0, 450.0, 600.0, 22)]       # (1324 / 1119 / 1023 at 0.08 / 0.10 / 0.12), the
+                                             # score improves (1.61 / 1.33 / 1.03): 0.14 and a second seed at 0.12 to bracket it
 
 
 def stokes_einstein_nm2_per_s(diameter_nm: float) -> float:

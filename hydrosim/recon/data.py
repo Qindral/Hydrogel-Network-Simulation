@@ -159,7 +159,8 @@ def pixel_geometry_window(line_nm, s_line, shape, pixel_nm, window_nm):
     return np.clip(s, 0, L), d, s, L - s, pix
 
 
-def build_rod(crop_index, roi_index, xy, shape, pixel_nm, window_nm=None):
+def build_rod(crop_index, roi_index, xy, shape, pixel_nm, window_nm=None, n_knots=None):
+    """n_knots: override of knot_count (long fibres, recon/fibres_iter.py)."""
     tol = C.RECON_BORDER_PX
     leaves = (_leaves(xy[0], shape, tol), _leaves(xy[-1], shape, tol))
     inside = resample(xy, C.RECON_RESAMPLE_PX)
@@ -177,7 +178,7 @@ def build_rod(crop_index, roi_index, xy, shape, pixel_nm, window_nm=None):
     s_full = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(full_nm, axis=0).T))])
     s_in0 = C.RECON_EXTEND_PX * pixel_nm if leaves[0] else 0.0
     length_nm = length_px * pixel_nm
-    n_knots = knot_count(length_nm)
+    n_knots = knot_count(length_nm) if n_knots is None else int(n_knots)
     knots = np.linspace(s_in0, s_in0 + length_nm, n_knots)
     if window_nm is None:
         s, d, u0, u1 = pixel_geometry(full_nm, s_full, shape, pixel_nm)

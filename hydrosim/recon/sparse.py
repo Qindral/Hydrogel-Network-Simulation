@@ -48,6 +48,7 @@ class SparseImage:
         self.h, self.w = image.shape
         self.rods = rods
         self.R = len(rods)
+        self.K = max(4, max(r.n_knots for r in rods))      # knot columns (4 for segments, more for long fibres)
         self.free = np.ones(self.R, bool) if free is None else np.asarray(free, bool)
         self.core_np = np.ones(image.shape, bool) if core is None else core
         self.noise = noise
@@ -64,7 +65,7 @@ class SparseImage:
             e_u0.append(r.u0_nm)
             e_u1.append(r.u1_nm)
             e_s.append(r.s_nm)
-            b = np.zeros((len(r.pix), 4))
+            b = np.zeros((len(r.pix), self.K))
             b[:, :r.n_knots] = r.basis
             e_basis.append(b)
         e_pix = np.concatenate(e_pix)
@@ -79,18 +80,18 @@ class SparseImage:
         self._pairs(e_pix, np.abs(np.concatenate(e_d)))
         lb, lr = [], []
         for k, r in enumerate(rods):
-            b = np.zeros((len(r.s_line_nm), 4))
+            b = np.zeros((len(r.s_line_nm), self.K))
             b[:, :r.n_knots] = r.basis_line
             lb.append(b)
             lr.append(np.full(len(b), k))
         self.line_basis = _t(np.concatenate(lb))
         self.line_rod = _t(np.concatenate(lr), torch.long)
-        cb = np.zeros((self.R, rods[0].curv_basis.shape[0], 4))
+        cb = np.zeros((self.R, rods[0].curv_basis.shape[0], self.K))
         for k, r in enumerate(rods):
             cb[k, :, :r.n_knots] = r.curv_basis
         self.curv_basis = _t(cb)
         self.curv_ds = _t([r.curv_ds_nm for r in rods])
-        self.mask = _t(np.array([[j < r.n_knots for j in range(4)] for r in rods]), torch.bool)
+        self.mask = _t(np.array([[j < r.n_knots for j in range(self.K)] for r in rods]), torch.bool)
         self._profile_bins(rods, e_pix, e_rod, np.concatenate(e_d), np.concatenate(e_s),
                            np.concatenate(e_u0), np.concatenate(e_u1))
         near = np.zeros(P, bool)
@@ -377,7 +378,7 @@ def start_values(si: SparseImage, spec, g_nat):
             grid[i, j] = np.percentile(sl, 10)
     bg = _t(grid)
     field = si.bg_field(bg).cpu().numpy().ravel()
-    knots = torch.zeros((si.R, 4), dtype=DT, device=DEVICE)
+    knots = torch.zeros((si.R, si.K), dtype=DT, device=DEVICE)
     for k, r in enumerate(si.rods):
         sel = (np.abs(r.d_nm) < 1.5) & (r.u0_nm >= 0) & (r.u1_nm >= 0)
         if not sel.any():
@@ -401,7 +402,7 @@ def block_covariance(fit: FullFit, groups, log=print):
     flat_index = -np.ones(mask.shape, int)
     flat_index[mask] = np.arange(n_k)
     nx = fit.pack().numel()
-    H = np.zeros((si.R, 4, 4))
+    H = np.zeros((si.R, si.K, si.K))
     for gi, grp in enumerate(groups):
         for j in range(4):
             v = torch.zeros(nx, dtype=DT, device=DEVICE)

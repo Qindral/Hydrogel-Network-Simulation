@@ -10,7 +10,8 @@ Reads:  CACHE_DIR/cube_<CUBE_STATE>_{network,geometry,print,diffusion,sem_D<D>}.
         OUTPUT_ROOT/spt_comparison/spt_comparison.json (spt_comparison.py: measured SPT D/D0)
         OUTPUT_ROOT/print_<edge>mm/*_summary.json (cube_print.py)
         the measured image REF (read-only) for the side-by-side panel
-Writes: OUTPUT_ROOT/figures_cube/*.pdf|png, OUTPUT_ROOT/hydrogel_cube_results.xlsx
+Writes: <STATE_DIR>/figures_cube/*.pdf|png, <STATE_DIR>/hydrogel_cube_results.xlsx (STATE_DIR = OUTPUT_ROOT for the D60
+        cube, OUTPUT_ROOT/<CUBE_STATE> otherwise)
 """
 from __future__ import annotations
 
@@ -28,7 +29,8 @@ from hydrosim import config as C  # noqa: E402
 from hydrosim import plotting as P  # noqa: E402
 from hydrosim.plotting import plt  # noqa: E402
 
-FIG = C.OUTPUT_ROOT / "figures_cube"
+STATE_DIR = C.OUTPUT_ROOT if C.CUBE_STATE == "measured_20mg_D60" else C.OUTPUT_ROOT / C.CUBE_STATE   # D60 results stay where they are
+FIG = STATE_DIR / "figures_cube"
 REF = "20mg_50nm_500kx_013"
 CROP = (360, 512)                       # PROPOSED, rows x cols = 194 x 276 nm at 0.54 nm/px, ratio 1.42
 SCALEBAR_NM = 50.0
@@ -90,8 +92,11 @@ def fig_sem(img_meas, img_syn, thr_meas, thr_syn, px):
 def fig_calibration(cal, meas):
     """z = (simulation - mean of the measured images) / their sd for every target and calibration network."""
     keys = list(C.CUBE_CAL_TARGETS)
-    groups = [("cube300_D85", "cube, 85 nm", "s", P.CAT_A), ("block_D85", "block, 85 nm", "^", P.CAT_B),
-              (f"block_{D}", f"block, {C.SEM_VISIBLE_DEPTH_NM:g} nm", "o", P.REFERENCE)]
+    groups = [("cube300_D85", "cube, 85 nm", "s", P.CAT_A), ("block_D85", "block, 85 nm", "^", P.CAT_B)]
+    if D != "D60":                                                  # the previous visible depth for comparison
+        groups.append(("block_D60", "block, 60 nm", "D", P.SINGLE))
+    groups.append((f"block_{D}", f"block, {C.SEM_VISIBLE_DEPTH_NM:g} nm", "o", P.REFERENCE))
+    off = {g[0]: 0.18 * (i - (len(groups) - 1) / 2) for i, g in enumerate(groups)}
     with P.style():
         fig, ax = plt.subplots(figsize=(P.WIDTH["narrow"], P.WIDTH["narrow"] / P.RATIO))
         ax.axvspan(-1, 1, color="0.85", lw=0)
@@ -104,18 +109,19 @@ def fig_calibration(cal, meas):
                 continue
             for j, (_, r) in enumerate(sub.iterrows()):
                 z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]
-                ax.plot(z, y + 0.22 * (gi - 1), mk, color=ec, mfc=fc, alpha=0.7, label=lab if j == 0 else None)
+                ax.plot(z, y + off[g], mk, color=ec, mfc=fc, alpha=0.7, label=lab if j == 0 else None)
         sel = cal[(cal["group"] == f"block_{D}") & np.isclose(cal["phi_target"], C.CUBE_PHI)
                   & (cal["Lp_nm"] == C.CUBE_PERSISTENCE_NM) & (cal["adhesion_gap_nm"] == C.CUBE_ADHESION_GAP_NM)]
-        for _, r in sel.iterrows():
+        for j, (_, r) in enumerate(sel.iterrows()):
             z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]
-            ax.plot(z, y + 0.22, "o", ms=7, mfc="none", mec="black", mew=1.0, label=f"chosen, φ = {C.CUBE_PHI:g}")
+            ax.plot(z, y + off[f"block_{D}"], "o", ms=7, mfc="none", mec="black", mew=1.0,
+                    label=f"chosen, φ = {C.CUBE_PHI:g}" if j == 0 else None)
         ax.axvline(0, color="black", lw=0.8)
         ax.set_yticks(y)
         ax.set_yticklabels([TARGET_LABELS[k] for k in keys])
         ax.set_xlabel("(simulation − measured mean) / measured SD")
         ax.set_xlim(-4, 4)
-        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=7, handletextpad=0.2, columnspacing=0.6)
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7, handletextpad=0.2, columnspacing=0.6)
         P.save(fig, FIG / "calibration_z_scores.pdf")
 
 
@@ -260,7 +266,7 @@ def main():
     fig_diffusion(bd, geo, dls, spt)
     fig_network(net)
     print_sum = json.loads(next((C.OUTPUT_ROOT / f"print_{C.PRINT_EDGE_MM:g}mm").glob("*_summary.json")).read_text(encoding="utf-8"))
-    path = C.OUTPUT_ROOT / "hydrogel_cube_results.xlsx"
+    path = STATE_DIR / "hydrogel_cube_results.xlsx"
     with pd.ExcelWriter(path) as xw:
         pd.DataFrame([{"parameter": k, "value": getattr(C, k)} for k in dir(C) if k.isupper()]).astype(str) \
             .to_excel(xw, sheet_name="config", index=False)
