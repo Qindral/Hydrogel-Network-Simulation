@@ -1,6 +1,6 @@
 """
 Outputs of iteration 1: figures (style guide via hydrosim/plotting.py), one JSON per crop and
-report.md. Reads only the results assembled by scripts/sem_rod_calibration_iter1.py.
+report.md. Reads only the results assembled by scripts/1_reconstruction/sem_rod_calibration_iter1.py.
 """
 from __future__ import annotations
 

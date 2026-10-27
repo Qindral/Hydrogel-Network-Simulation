@@ -33,8 +33,9 @@ measured SEM pore analysis.
    `E:\PhD Data Analysis\SPT 2025 II\Visualizations\PhD Dis Bilder\Experiments and Results - Data\Hydrogel_Simulation`,
    never into the repository. Figures follow `../Hydrogel-Data-Analysis/Styleguide_Figures_Dissertation.md`
    (helpers in `hydrosim/plotting.py`).
-7. Scripts in `scripts/` run from the file (`if __name__ == "__main__":`), no console arguments.
-   Compute scripts write caches, `figures.py` only reads them.
+7. Scripts in `scripts/<folder>/` run from the file (`if __name__ == "__main__":`), no console arguments.
+   Compute scripts write caches, figure and summary scripts only read them. Scripts import the repository
+   with `parents[2]`; an import from another script folder adds that folder to `sys.path` explicitly.
 8. Decisions about models, thresholds and fit targets belong to the user; list open ones in the
    end-of-task report.
 
@@ -59,38 +60,46 @@ hydrosim/
                     centerlines, sparse, tiles, report_full (whole image); scale, fibrils, report_recal
                     (depth scale, fibrils); pipeline, report_batch (all CPT images); pores3d (3D pores of
                     the visible layer); synthetic, truthcheck (synthetic SEM of a network, check vs truth);
-                    joint (joint BSE + SE depth fit), fibres_iter (iterative fibres: link, length limits, BIC pruning)
-scripts/
-  sem_parameter_fit.py   sweep of densification q and persistence length vs the measured SEM
-  network_states.py      full pipeline for the hydrated and the SEM-fitted network
-  figures.py             figures and workbook (consumer)
-  sem_parameter_refine.py finer fit: top-layer depth, preprocessing sensitivity, two scores
-  sem_rod_calibration_iter1.py  rod renderer calibration on segmented crops (output: RECON_OUT)
-  sem_rod_full_image.py  automatic centre lines + depth fit of the whole image (output: RECON_FULL_OUT)
-  sem_rod_full_recalibration.py  renderer recalibration and depth scale on the whole image
-  sem_rod_batch.py       reconstruction of all CPT images (output: RECON_BATCH_OUT)
-  sem_rod_pores3d.py     3D pore sizes of the reconstructed visible layers
-  sem_synthetic_check.py synthetic SEM of a network -> reconstruction -> comparison with the truth
-  cube_calibration.py    generator calibration against the reconstruction statistics (CUBE_CAL_POINTS)
-  threshold_rule_sensitivity.py  loose threshold vs depth of the 'first fibril layer'
-  threshold_user_rule.py HyPoPy with the rule derived from the user's own thresholds, all images
-  cube_complete_run.py   complete run on the cube: cross-sections -> HyPoPy, 3D pores, SPT-like diffusion (6 sizes)
-  figures_complete_run.py figures of the complete run (consumer)
-  amsden_fit.py          normalised D/D0, exponent n and Amsden fit, simulated cube and measured SPT
-  dynamic_scan.py        dynamic network scan (jitter x bond-opening probability) vs rigid scaffold
-  diffusion_match.py     network (phi, fibril length) matched to the measured SPT diffusion
-  diffusion_match_loc.py the same with the measured localisation error
-  cube_measured.py       3D cube with the calibrated network: geometry, print check/STL, diffusion, SEM
-  cube_print.py          printable cube (rod 4 mm, edge 200 mm) cut from the calibrated network, STL
-  cube_uncertainty.py    pores and diffusion over seeds and the calibration ranges of phi and Lp
-  spt_comparison.py      simulated D/D0 vs the measured SPT diffusion; phi scan as swelling diagnostic
-  figures_cube.py        figures and workbook of the calibrated network (consumer)
-  sem_joint_bse_se.py    joint BSE (T1) + SE (T2) depth fit of all pairs on the crop (output: RECON_JOINT_OUT)
-  sem_fibres_iterative.py iterative fibre reconstruction of one pair, 4 iterations (output: FIBRE_OUT)
-  sem_fibres_convergence.py convergence check of the last fibre iteration (more L-BFGS blocks)
-  sem_joint_summary.py   joint fits of all pairs: q, pooled depth scale per pixel size
-  sem_print_model.py     STL of the reconstructed SEM image: engraved plate, label, rods, pillars (output: print_sem_<image>)
-  cube_print_pores.py    printed cubes (rod 5 mm / mean pore 2 cm, 12 cm) + pore network (throats) of the piece
+                    joint (joint BSE + SE depth fit), fibres_iter (iterative fibres: link, length limits, BIC pruning);
+                    interactive (post-processing of one image: thickness, fibril length, z scale, pores; unit scale for Lyo)
+scripts/                 three folders, order and dependencies in scripts/README.md
+  1_reconstruction/      MAIN PIPELINE 2D SEM image -> 3D reconstruction -> 3D pore size -> final evaluation
+    run_pipeline.py              runs the steps below in order (each in its own process, cached)
+    sem_rod_calibration_iter1.py 1a rod renderer calibrated on segmented crops (output: RECON_OUT)
+    sem_rod_full_image.py        1b automatic centre lines + depth fit of the whole image (output: RECON_FULL_OUT)
+    sem_rod_full_recalibration.py 1c renderer recalibration, depth scale, fibrils on the whole image
+    sem_rod_batch.py             2  reconstruction of all CPT images (output: RECON_BATCH_OUT)
+    sem_rod_pores3d.py           3  3D pore sizes of the reconstructed visible layers
+    sem_final_evaluation.py      4  final evaluation (consumer): table, 20 mg BSE mean, figure
+    sem_interactive.py           one image in a window (profiles CPT nm / Lyo µm): reconstruct, sliders d / fibril
+                                 length / z scale, 3D view, pores
+  2_parameters_visualisation/  further parameters of the reconstruction, figures, printed models
+    sem_joint_bse_se.py          joint BSE (T1) + SE (T2) depth fit of all pairs on the crop (output: RECON_JOINT_OUT)
+    sem_joint_summary.py         joint fits of all pairs: q, pooled depth scale per pixel size
+    sem_fibres_iterative.py      iterative fibre reconstruction of one pair, 4 iterations (output: FIBRE_OUT)
+    sem_fibres_convergence.py    convergence check of the last fibre iteration (more L-BFGS blocks)
+    sem_synthetic_check.py       synthetic SEM of a network -> reconstruction -> comparison with the truth
+    sem_print_model.py           STL of the reconstructed SEM image: plate, engraving, label, rods, pillars
+    cube_print.py                printable cube (rod 4 mm, edge 200 mm), STL (imports 3/cube_measured.write_stl)
+    cube_print_pores.py          printed cubes (rod 5 mm / mean pore 2 cm, 12 cm) + pore network of the piece
+    figures_cube.py              figures and workbook of the calibrated network (consumer)
+    figures_complete_run.py      figures of the complete run (consumer)
+    figures.py                   figures of the first densification fit (consumer, kept for the record)
+  3_cube_diffusion_hypopy/     calibrated cube, HyPoPy, diffusion
+    cube_calibration.py          generator calibration against the reconstruction statistics (CUBE_CAL_POINTS)
+    cube_measured.py             3D cube with the calibrated network: geometry, print check/STL, diffusion, SEM
+    cube_uncertainty.py          pores and diffusion over seeds and the calibration ranges of phi and Lp
+    cube_complete_run.py         cross-sections -> HyPoPy, 3D pores, SPT-like diffusion (6 sizes)
+    amsden_fit.py                normalised D/D0, exponent n and Amsden fit, simulated cube and measured SPT
+    spt_comparison.py            simulated D/D0 vs the measured SPT diffusion; phi scan as swelling diagnostic
+    diffusion_match.py           network (phi, fibril length) matched to the measured SPT diffusion
+    diffusion_match_loc.py       the same with the measured localisation error
+    dynamic_scan.py              dynamic network scan (jitter x bond-opening probability) vs rigid scaffold
+    threshold_rule_sensitivity.py loose threshold vs depth of the 'first fibril layer'
+    threshold_user_rule.py       HyPoPy with the rule derived from the user's own thresholds, all images
+    sem_parameter_fit.py         first fit: densification q and persistence length vs the measured SEM
+    sem_parameter_refine.py      finer fit: top-layer depth, preprocessing sensitivity, two scores
+    network_states.py            full pipeline for the hydrated and the SEM-fitted network
 tests/test_validation.py known-answer tests
 docs/                    verbatim task descriptions of the user
 PLAN.md                  current state and next steps

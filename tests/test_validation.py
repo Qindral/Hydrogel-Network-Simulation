@@ -644,6 +644,29 @@ def test_spt_pipeline_free_diffusion():
     assert abs(r2["sigma_loc_nm"] / 50.0 - 1) < 0.1
 
 
+def test_spt_motion_blur_and_user_pipeline():
+    """Free 3D Brownian motion with continuous exposure (t_E = 1 / fps) and 100 nm localisation noise: the blurred 2D MSD
+    is 4 D (tau - t_E / 3) + 4 sigma^2 (Savin & Doyle 2005); the user's general blur + sigma model (analyse_blur) recovers
+    K = D and n = 1, while the uncorrected power law is biased low in n."""
+    from hydrosim import spt
+    box = (2000.0, 2000.0, 2000.0)
+    F = np.full((50, 50, 50), 800.0, dtype=np.float32)
+    D0, fh, fps, sig = 1.0e6, 0.5, 60.0, 100.0                   # nm^2/s; D = 0.5 um^2/s
+    disp, info = spt.simulate_tracks(F, 40.0, box, 35.0, D0, fh, fps, n_frames=15, n_particles=8192, seed=5,
+                                     exposure_s=1.0 / fps, n_sub=32)
+    D = D0 * fh                                                   # nm^2/s
+    lag = 1.0 / fps
+    m1 = np.mean(np.sum((disp[1, :, :2].astype(np.float64) - disp[0, :, :2]) ** 2, axis=1))
+    print(f"\nblurred MSD at lag 1: {m1:.1f} nm^2 (expected {4 * D * (lag - lag / 3):.1f}, instantaneous {4 * D * lag:.1f})")
+    assert abs(m1 / (4 * D * (lag - lag / 3)) - 1) < 0.03
+    r = spt.analyse_blur(spt.tracks_dataframe(disp, 0.3, loc_sd_nm=sig, seed=2), 0.3, fps, sig, 1000.0 / fps)
+    print(f"user pipeline: K {r['K_um2_per_s']:.4f} um^2/s (true {D * 1e-6:.4f}), n {r['exponent']:.3f}; uncorrected "
+          f"D {r['D_uncorrected_um2_per_s']:.4f}, n {r['exponent_uncorrected']:.3f}")
+    assert abs(r["K_um2_per_s"] / (D * 1e-6) - 1) < 0.05
+    assert abs(r["exponent"] - 1) < 0.05
+    assert r["exponent_uncorrected"] < 0.95
+
+
 def _dyn_chains(n_chains, n_beads, spacing, box, b=3.0, r=4.5, offset=(0.0, 0.0, 0.0)):
     pos, chain, idx = [], [], []
     for c in range(n_chains):
@@ -933,3 +956,57 @@ def test_pore_network_two_spheres_and_neck():
     res2 = G.pore_network(ndi.distance_transform_edt(pore[cut]) * h, h)
     print(f"cut box: pores {np.round(np.sort(res2['pore_d']), 2).tolist()}, throats {res2['n_throats']}")
     assert res2["n_pores"] == 1 and res2["n_throats"] == 0 and abs(res2["pore_d"][0] - 16) < 2 * h
+
+
+def test_interactive_fibril_length_depth_scale_and_pores():
+    """Post-processing of a reconstruction (recon/interactive.py), 1 nm pixels: two collinear rods (100 px each, gap
+    15 px, same depth) and a perpendicular one. Link 0 -> 3 fibrils; link 20 nm -> the collinear pair is one fibril of
+    exactly 100 + 15 + 100 nm (gap bridged); with a maximum length of 150 nm it is split again into 100 + 100 nm. Depth
+    and D_vis scale with d / 9 nm x z_factor. Pores of a window without fibrils: an empty slab from -r to D_vis x
+    factor, so the largest sphere is D_vis x factor + d / 2; with unit scale k (Lyo profile, everything k times larger)
+    every pore length is exactly k times the model-unit result."""
+    from hydrosim.recon import interactive as IA
+    lines = [np.array([[0, 50], [100, 50]], float), np.array([[115, 50], [215, 50]], float),
+             np.array([[107, 60], [107, 150]], float)]
+    rec = IA.Recon(lines, [np.full(2, 30.0), np.full(2, 30.0), np.full(2, 30.0)], (600, 600), 1.0, 60.0)
+    n0 = len(IA.fibrils(rec, 0.0))
+    fib = IA.fibrils(rec, 20.0)
+    f = IA.depth_factor(18.0, 1.5)
+    pl, L = IA.polylines(rec, fib, f)
+    joined = [l for l, fb in zip(L, fib) if len(fb) == 2]
+    print(f"\ninteractive: link 0 -> {n0} fibrils, link 20 nm -> {len(fib)}, joined length {joined} (exact 215), "
+          f"depth factor {f:.2f} (exact 3), depths {sorted({float(p[0, 2]) for p in pl})} (exact 90)")
+    assert n0 == 3 and len(fib) == 2 and len(joined) == 1 and abs(joined[0] - 215.0) < 1e-9
+    assert abs(f - 3.0) < 1e-12 and all(np.allclose(p[:, 2], 90.0) for p in pl)
+    far = IA.Recon([np.array([[0, 5], [40, 5]], float)], [np.full(2, 10.0)], (600, 600), 1.0, 20.0)
+    r = IA.pores(far, IA.polylines(far, IA.fibrils(far, 0.0), 1.5)[0], 1.5, 6.0, window_nm=120.0)
+    exact = 20.0 * 1.5 + 3.0
+    print(f"empty window: largest sphere {r['largest_sphere_nm']:.2f} nm (exact {exact:.2f}), lines {r['n_lines']}")
+    assert r["n_lines"] == 0 and abs(r["largest_sphere_nm"] - exact) <= 2.0
+    _, Ls = IA.polylines(rec, fib, f, max_len_nm=150.0)
+    print(f"maximum 150 nm: lengths {sorted(np.round(Ls, 6).tolist())} (exact 90, 100, 100)")
+    assert np.allclose(sorted(Ls), [90.0, 100.0, 100.0])
+    k = 100.0
+    big = IA.Recon([np.array([[0, 5], [40, 5]], float)], [np.full(2, 10.0 * k)], (600, 600), k, 20.0 * k, unit_scale=k)
+    rk = IA.pores(big, IA.polylines(big, IA.fibrils(big, 0.0), 1.5)[0], 1.5, 6.0 * k, window_nm=120.0)
+    print(f"unit scale {k:g}: largest sphere {rk['largest_sphere_nm']:.1f} nm (exact {k * r['largest_sphere_nm']:.1f})")
+    assert abs(rk["largest_sphere_nm"] - k * r["largest_sphere_nm"]) < 1e-6 and abs(rk["lt_mean_nm"] - k * r["lt_mean_nm"]) < 1e-3
+
+
+def test_tiff_pixel_size_without_fei(tmp_path):
+    """Pixel size of non-FEI TIFFs (recon/pipeline.load_image): resolution tags in px/cm (as the ImageJ cutouts) ->
+    1e7 / res nm; ImageJ unit micron -> 1000 / res nm; inch (screen DPI) is no calibration -> ValueError unless the
+    pixel size is given."""
+    import tifffile
+    from hydrosim.recon import pipeline
+    a = np.zeros((20, 30), np.uint16)
+    tifffile.imwrite(tmp_path / "cm.tif", a, resolution=(55598.489, 55598.489), resolutionunit="CENTIMETER")
+    tifffile.imwrite(tmp_path / "um.tif", a, imagej=True, resolution=(1 / 0.18, 1 / 0.18), metadata={"unit": "micron"})
+    tifffile.imwrite(tmp_path / "dpi.tif", a, resolution=(192.0, 192.0), resolutionunit="INCH")
+    p_cm = pipeline.load_image(tmp_path / "cm.tif")[1]["pixel_nm"]
+    p_um = pipeline.load_image(tmp_path / "um.tif")[1]["pixel_nm"]
+    print(f"\nTIFF pixel size: cm tags {p_cm:.3f} nm (exact {1e7 / 55598.489:.3f}), ImageJ micron {p_um:.3f} nm (exact 180)")
+    assert abs(p_cm - 1e7 / 55598.489) < 1e-3 and abs(p_um - 180.0) < 1e-3
+    with pytest.raises(ValueError):
+        pipeline.load_image(tmp_path / "dpi.tif")
+    assert pipeline.load_image(tmp_path / "dpi.tif", pixel_nm=2.5)[1]["pixel_nm"] == 2.5

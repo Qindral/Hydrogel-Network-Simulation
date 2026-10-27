@@ -8,29 +8,29 @@ verbatim, in `docs/`. Guidance for coding agents: `AGENTS.md` (= `CLAUDE.md`).
 
 ## Pipeline
 
+The scripts are sorted into three folders (details, order and dependencies: `scripts/README.md`):
+
+- `scripts/1_reconstruction/` – **main pipeline**, run in order by `run_pipeline.py`:
+
 ```
 SEM images (CPT, read-only)
-  │  sem_rod_full_recalibration.py, sem_rod_batch.py      centre lines + depth of every fibril (rod renderer)
+  │  sem_rod_calibration_iter1.py → sem_rod_full_image.py → sem_rod_full_recalibration.py
+  │                                 rod renderer calibrated on image 013 (crops, whole image, depth scale)
   ▼
-reconstructed visible layer per image  ── network statistics, 3D pores of the layer (sem_rod_pores3d.py)
-  │
-  │  cube_calibration.py   generator network → synthetic SEM image (same renderer) → same reconstruction;
-  │                        volume fraction and persistence length chosen so that the synthetic image gives
-  │                        the statistics of the measured images
+sem_rod_batch.py            3D reconstruction: centre lines + depth of every fibril of every image,
+  │                         network statistics of the visible layer
   ▼
-calibrated network (hydrosim/network.py, periodic)
-  │  cube_measured.py      3D pore sizes (largest inscribed sphere, throat), print check + STL,
-  │                        Brownian-dynamics diffusion × Brinkman factor, synthetic SEM + HyPoPy
-  │  cube_print.py         printable cube (rod 4 mm, edge 200 mm), STL
-  │  cube_uncertainty.py   seeds and calibration ranges
-  │  spt_comparison.py     simulated D/D0 vs the measured SPT diffusion (20 mg/mL)
+sem_rod_pores3d.py          3D pore size of the reconstructed layer (+ HyPoPy 2D of the same image)
   ▼
-figures_cube.py            figures (dissertation style guide) and workbook, reads results only
+sem_final_evaluation.py     final evaluation: table per image, 20 mg/mL BSE mean ± SD, figure
 ```
 
-Earlier stages (crop calibration `sem_rod_calibration_iter1.py`, whole image `sem_rod_full_image.py`, the first
-densification fit `sem_parameter_fit.py` / `sem_parameter_refine.py` / `network_states.py` / `figures.py`) are kept
-for the record.
+- `scripts/2_parameters_visualisation/` – further parameters of the reconstruction (joint BSE + SE depth fit,
+  iterative fibres, truth check with a synthetic SEM image), figures and printed models (STL).
+- `scripts/3_cube_diffusion_hypopy/` – the calibrated 3D cube (`cube_calibration.py` → `cube_measured.py`), HyPoPy on
+  its cross-sections and the threshold rules, diffusion (Brownian dynamics, SPT-like tracks, Amsden fit, match to the
+  measured SPT diffusion, dynamic network), and the first densification fit (`sem_parameter_fit.py`,
+  `sem_parameter_refine.py`, `network_states.py`, kept for the record).
 
 ## Key modelling decisions (user)
 
@@ -64,13 +64,14 @@ during critical-point drying (about 3× in volume).
 - Results, caches and figures go to
   `E:\PhD Data Analysis\SPT 2025 II\Visualizations\PhD Dis Bilder\Experiments and Results - Data\Hydrogel_Simulation`
   (reconstructions of the SEM images: `E:\Daten Promotion Sicherung\SEM\CPT\Rekonstruktion_*`), never into the repository.
-- Scripts run from the file (`python scripts/<name>.py`), without console arguments; compute scripts write caches,
+- Scripts run from the file (`python scripts/<folder>/<name>.py`), without console arguments; compute scripts write caches,
   figure scripts only read them.
 
 ## Order to reproduce
 
-1. `scripts/sem_rod_batch.py` (reconstruction of all CPT images; needs the recalibrated renderer of image 013)
-2. `scripts/sem_rod_pores3d.py`
-3. `scripts/cube_calibration.py` (points in `CUBE_CAL_POINTS`), `scripts/threshold_rule_sensitivity.py` (optional)
-4. `scripts/cube_measured.py`, `scripts/cube_print.py`, `scripts/cube_uncertainty.py`, `scripts/spt_comparison.py`
-5. `scripts/figures_cube.py`
+1. `scripts/1_reconstruction/run_pipeline.py` (steps 1a–4: renderer of image 013, all CPT images, 3D pores, final evaluation)
+2. `scripts/3_cube_diffusion_hypopy/cube_calibration.py` (points in `CUBE_CAL_POINTS`),
+   `threshold_rule_sensitivity.py` (optional)
+3. `scripts/3_cube_diffusion_hypopy/cube_measured.py`, `cube_uncertainty.py`, `cube_complete_run.py`, `spt_comparison.py`,
+   `amsden_fit.py`; `scripts/2_parameters_visualisation/cube_print.py`, `cube_print_pores.py`
+4. `scripts/2_parameters_visualisation/figures_cube.py`, `figures_complete_run.py`

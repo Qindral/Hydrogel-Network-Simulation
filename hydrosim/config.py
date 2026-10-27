@@ -249,6 +249,15 @@ RECON_PORES_H_NM = 1.0                       # PROPOSED, grid of the 3D pore ana
 RECON_PORES_CORE_MARGIN_NM = 40.0            # PROPOSED, the 3D pore analysis ignores this border of the window
 RECON_PORES_WINDOW_NM = 600.0                # PROPOSED, central window of every image for the 3D pore analysis
 
+# ── Interactive tool, resolution profiles (scripts/1_reconstruction/sem_interactive.py, recon/interactive.py) ──
+# Lyophilised samples (SE, 27-180 nm/px): strands of ~0.5-2 µm instead of 9 nm fibrils. The reconstruction runs in
+# model units in which a strand of LYO_STRAND_THICKNESS_NM looks like a fibril of RECON_FIBRIL_THICKNESS_NM (pixel size
+# divided by the unit scale), so every length parameter of the CPT method scales with the strand; results are scaled back.
+LYO_STRAND_THICKNESS_NM = 1000.0             # PROPOSED, not approved (strands 0.5-2 µm in the 1500x-8kx images)
+LYO_LENGTH_RANGE_NM = (12000.0, 300000.0)    # decided by user, 2026-10-26 ("unter der Auflösung Lyo sollen auch 12 µm und
+                                             # 300 µm Länge zugelassen werden"; read as minimum and maximum fibril length)
+LYO_PIXEL_MIN_NM = 10.0                      # PROPOSED, images with larger pixels open in the Lyo profile (CPT <= 3.4 nm/px)
+
 # ── 3D cube with the measured 20 mg/mL network (docs/task_network_from_sem.md; user: no swelling or shrinking) ──
 CUBE_STATE = "measured_20mg_D105"            # fourth cube: visible depth 105 nm (user 2026-10-16: cube results again with 105 nm; before:
                                              # "measured_20mg_D60" phi 0.115, "measured_20mg_cal" phi 0.10 at 85 nm, "measured_20mg" phi 0.08)
@@ -346,6 +355,28 @@ DYN_SEED = 51                                # PROPOSED
 MATCH_POINTS = [(phi, lc) for phi in (0.03, 0.04, 0.05) for lc in (200.0, 600.0, 2000.0)] + [(0.025, 200.0), (0.0275, 200.0)]   # PROPOSED, (phi, contour nm); refinement after the loc-error check
 MATCH_L_NM = 300.0                           # PROPOSED, cube edge (as the calibrated cube)
 MATCH_SEED = 61                              # PROPOSED
+SPT_EXPOSURE_MS = 16.666                     # from the 20 mg SPT .rec files (exposure_ms of every file in msd_20mg_files.pkl, = 1 / fps)
+SPT_BLUR_SUBSTEPS = 32                       # PROPOSED, positions averaged per exposure (user's synthetic pipeline test: 40-50; 10 biased K -4 %)
+SPT_DRIFT_MIN_TRACKS_PER_FRAME = 30.0        # from Hydrogel-Data-Analysis msd_pipeline.py (DRIFT_MIN_TRACKS_PER_FRAME, E009 B)
+
+# -- Network matched to the data chapter (user, 2026-10-27: "statt 12nm fibrillen radius 10 nm ausprobieren und mit den informationen
+#    des Datachapter die entsprechende simmulation so anpassen, dass du möglichst gut an meine Werte des Amsden fit kommst");
+#    rigid network, SPT-like tracks with motion blur + measured sigma, evaluated with the user's current pipeline (E046 B) --
+CHAPTER_D_NM = (10.0, 20.0)                  # decided by user, 2026-10-27 ("10 nm"); read as fibril DIAMETER 10 nm (the "12 nm" = the documented
+                                             # 12.5 nm diameter); 20 nm = the literal reading "radius 10 nm", run as a variant
+CHAPTER_D_SD_NM = CUBE_D_SD_NM               # PROPOSED (0.75 nm as the cubes)
+CHAPTER_PHI = {10.0: (0.030, 0.035, 0.040, 0.045, 0.050, 0.055),
+               20.0: (0.10, 0.13, 0.16, 0.19, 0.22, 0.25)}   # PROPOSED scan (d 9 nm matched at phi ~0.03; phi ~ d^2 at equal length density)
+CHAPTER_CONTOUR_NM = CUBE_CONTOUR_NM         # PROPOSED (600 nm; fibril length had no effect in diffusion_match)
+CHAPTER_L_NM = 300.0                         # PROPOSED, cube edge of the scan (as diffusion_match)
+CHAPTER_FINAL_L_NM = 600.0                   # PROPOSED, cube edge of the final network at the matched phi
+CHAPTER_SEED = 71                            # PROPOSED
+CHAPTER_CUT_STEP_NM = 60.0                   # PROPOSED, HyPoPy cross-sections every 60 nm per axis (as CUT_POSITIONS_NM)
+CHAPTER_FRAP = (9.0, 0.90, 0.04)             # from the user's data chapter (FRAP wet, RT, Section 4.6): d (nm), D_eff/D0, SD
+CHAPTER_XI_RANGE_NM = (22.0, 24.0)           # from the user's data chapter (Table 5.2, SPT + Amsden, r_f = 1.5 nm)
+CHAPTER_REFERENCE = {                        # from the user's data chapter (message 2026-10-27), shown beside the values recomputed from the caches
+    "Deff/D0 35 nm": "0.18 (0.13)", "Deff/D0 50 nm": "0.09 (0.07)", "n 35 nm": "0.80 ± 0.06", "n 50 nm": "0.31 ± 0.06",
+    "dH >= 100 nm": "immobile", "xi Amsden (r_f 1.5 nm)": "22-24 nm", "FRAP Deff/D0, d = 9 nm": "0.90 ± 0.04"}
 CUBE_BD_DIAMETERS_NM = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40)   # PROPOSED (as sem_fit)
 CUBE_BD_STEPS = 1_500_000                    # PROPOSED (as sem_fit)
 CUBE_BD_PARTICLES = 32768                    # PROPOSED

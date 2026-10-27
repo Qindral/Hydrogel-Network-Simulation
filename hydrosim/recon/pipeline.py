@@ -33,14 +33,47 @@ def set_pixel_size(px_nm):
         setattr(C, key, int(round(v)) if key in C.RECON_BATCH_INT_KEYS else float(v))
 
 
-def load_image(path):
+def tiff_pixel_nm(t):
+    """Pixel size (nm) from the resolution tags of a calibrated non-FEI TIFF (e.g. an ImageJ crop of an SEM image):
+    ImageJ unit nm / micron / mm, else ResolutionUnit centimetre. None for inch (screen DPI, not a calibration)."""
+    tags = t.pages[0].tags
+    xr = tags.get("XResolution")
+    if xr is None:
+        return None
+    num, den = xr.value
+    per_unit = num / den if den else 0.0
+    if per_unit <= 0:
+        return None
+    unit = str((t.imagej_metadata or {}).get("unit", "")).strip()
+    nm_per_unit = {"nm": 1.0, "nanometer": 1.0, "micron": 1e3, "um": 1e3, "µm": 1e3, "\\u00B5m": 1e3, "mm": 1e6}
+    if unit in nm_per_unit:
+        return nm_per_unit[unit] / per_unit
+    ru = tags.get("ResolutionUnit")
+    if ru is not None and int(ru.value) == 3:
+        return 1e7 / per_unit
+    return None
+
+
+def load_image(path, pixel_nm=None):
+    """Image and metadata of an SEM TIFF. Pixel size: pixel_nm if given, else FEI metadata, else calibrated TIFF
+    resolution tags (tiff_pixel_nm); ValueError if none. Colour images are averaged to grey."""
     with tifffile.TiffFile(path) as t:
         im = t.asarray()
         md = t.fei_metadata or {}
+        source = "manual" if pixel_nm is not None else ("FEI" if md.get("Scan") else "TIFF resolution")
+        if pixel_nm is None:
+            pixel_nm = float(md["Scan"]["PixelWidth"]) * 1e9 if md.get("Scan") else tiff_pixel_nm(t)
+    if pixel_nm is None:
+        raise ValueError(f"{Path(path).name}: no pixel size (no FEI metadata, no calibrated resolution tags)")
+    if im.ndim == 3 and im.shape[-1] in (3, 4):
+        im = im[..., :3].mean(axis=-1)
+    ny = (md.get("Image") or {}).get("ResolutionY")
+    if ny and im.ndim == 2 and im.shape[0] > int(ny):
+        im = im[:int(ny)]                                   # FEI data bar below the scan (lyophilised images; CPT has none)
     det = md.get("Detectors", {})
     dname = det.get("Name", "")
     dmd = md.get(dname, {}) if dname else {}
-    meta = {"file": str(path), "pixel_nm": float(md["Scan"]["PixelWidth"]) * 1e9, "HV": md.get("Beam", {}).get("HV"),
+    meta = {"file": str(path), "pixel_nm": float(pixel_nm), "pixel_source": source, "HV": md.get("Beam", {}).get("HV"),
             "detector": dname, "mode": det.get("Mode"), "signal": dmd.get("Signal"), "contrast": dmd.get("Contrast"),
             "brightness": dmd.get("Brightness"), "dwell_s": md.get("Scan", {}).get("Dwelltime"),
             "WD_m": md.get("EBeam", {}).get("WD"), "shape": list(im.shape)}

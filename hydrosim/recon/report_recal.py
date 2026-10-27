@@ -1,5 +1,5 @@
 """
-Outputs of the whole-image recalibration (scripts/sem_rod_full_recalibration.py): figures, JSON,
+Outputs of the whole-image recalibration (scripts/1_reconstruction/sem_rod_full_recalibration.py): figures, JSON,
 report.md (German). Depth convention (user, 2026-10-12: "max Tiefe, Faserdicke darf verbessert
 werden"): depth below the top fibril layer, depth = (z - z_top) c, z_top = length-weighted 1 %
 quantile of z, c = scale from the X crossings (scale.py); the visible depth is the depth at which
@@ -156,7 +156,7 @@ def write_all(out, image, rods_all, keep, rods, k2, rods2, cv, fin, ref, unc, sc
     L = [f"""# Gesamtbild: Renderer nachkalibriert, Tiefenskala und Faserdicke aus den Daten, Fibrillen
 
 Auftrag und Antworten: `docs/task_sem_rod_full_image.md` (2026-10-12). Erzeugt von
-`scripts/sem_rod_full_recalibration.py`, aufbauend auf `scripts/sem_rod_full_image.py`.
+`scripts/1_reconstruction/sem_rod_full_recalibration.py`, aufbauend auf `scripts/1_reconstruction/sem_rod_full_image.py`.
 
 ## Modellkorrekturen (Punkt 1)
 

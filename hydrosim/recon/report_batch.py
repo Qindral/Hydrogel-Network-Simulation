@@ -1,4 +1,4 @@
-"""Overview over all CPT images (scripts/sem_rod_batch.py): summary.csv, figures, report.md (German)."""
+"""Overview over all CPT images (scripts/1_reconstruction/sem_rod_batch.py): summary.csv, figures, report.md (German)."""
 from __future__ import annotations
 
 import re
@@ -89,7 +89,7 @@ def write(out, results, log):
               ("42 mg/mL, BSE (T1)", lambda r: r[1] == 42 and r[5] == "BSE"), ("42 mg/mL, SE (T2)", lambda r: r[1] == 42 and r[5] == "SE")]
     L = [f"""# Stäbchen-Rekonstruktion aller CPT-Auswertungsbilder
 
-Auftrag: `docs/task_sem_rod_batch.md`. Erzeugt von `scripts/sem_rod_batch.py` (Pipeline `hydrosim/recon/pipeline.py`),
+Auftrag: `docs/task_sem_rod_batch.md`. Erzeugt von `scripts/1_reconstruction/sem_rod_batch.py` (Pipeline `hydrosim/recon/pipeline.py`),
 Methode wie beim Gesamtbild 013 (`Rekonstruktion_Gesamtbild/recalibration/report.md`): automatische Mittellinien,
 Renderer pro Bild kalibriert (A0, σ0, k, Breite pro Stäbchen), Sichtbarkeitsgrenze, Aussortieren, Tiefenskala
 aus den X-Kreuzungen mit der echten Faserdicke 9 nm (Entscheidung des Nutzers, 2026-10-12; die scheinbare Breite

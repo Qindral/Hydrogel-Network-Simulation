@@ -31,7 +31,7 @@ def write_report(out, cl, si, comp, unc, prof, rows, law, g_nat, D, z_top, fac, 
     L = []
     L.append(f"""# SEM-Renderer auf dem Gesamtbild 20mg_50nm_500kx_013
 
-Auftrag: `docs/task_sem_rod_full_image.md`. Erzeugt von `scripts/sem_rod_full_image.py`.
+Auftrag: `docs/task_sem_rod_full_image.md`. Erzeugt von `scripts/1_reconstruction/sem_rod_full_image.py`.
 Der Renderer aus Iteration 1 (`Rekonstruktion_Iteration1`) ist fest: Gesetz „{law}“, D = {D:g} nm,
 A0 = {g_nat['A0']:.0f} counts, σ0 = {g_nat['sigma0']:.3f} nm, k = {g_nat['k']:.2g}. Gefittet werden nur
 die Tiefenprofile z(s) aller automatisch gefundenen Stäbchen und ein glattes Hintergrundfeld.

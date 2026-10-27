@@ -75,7 +75,7 @@ def analyse(rods, width_nm, height_nm, D_vis, h=None, radius=None, margin=None):
     Fc, ltc = F[sub], lt[sub]
     void = Fc > 0
     v = ltc[void]
-    hist, edges = np.histogram(v, bins=np.arange(0, max(v.max(), 1) + 2, 2.0))
+    hist, edges = np.histogram(v, bins=np.arange(0, max(v.max(), 1) + 2 * h, 2.0 * h))   # diameters are steps of 2 h
     return {"porosity_core": float(void.mean()), "solid_fraction_core": float(1 - void.mean()),
             "lt_mean_nm": float(v.mean()), "lt_median_nm": float(np.median(v)), "lt_p10_nm": float(np.percentile(v, 10)),
             "lt_p90_nm": float(np.percentile(v, 90)), "largest_sphere_nm": float(2 * Fc.max()),

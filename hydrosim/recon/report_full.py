@@ -1,5 +1,5 @@
 """
-Outputs for the whole image (scripts/sem_rod_full_image.py): figures, rods.json / rods.csv,
+Outputs for the whole image (scripts/1_reconstruction/sem_rod_full_image.py): figures, rods.json / rods.csv,
 comparison with iteration 1, report.md. Figures follow the style guide via hydrosim/plotting.py.
 """
 from __future__ import annotations

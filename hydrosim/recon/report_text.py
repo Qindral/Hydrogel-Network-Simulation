@@ -9,7 +9,7 @@ Auftrag: `docs/task_sem_rod_renderer_iteration1.md` (Simulations-Repo). Entschei
 2026-10-12: Kalibrierung nur auf den Ausschnitten 1–3; Ausschnitt 4 erst danach als Test, zuerst mit
 2 ausgewählten Stäbchen (Rest maskiert, Stufe 4a), dann mit allen Stäbchen (Stufe 4b); die kurzen
 Randstücke in 1 und 3 sind eigene Stäbchen mit eigenem z-Profil.
-Erzeugt von `scripts/sem_rod_calibration_iter1.py`; Code-Kopie unter `code/`.
+Erzeugt von `scripts/1_reconstruction/sem_rod_calibration_iter1.py`; Code-Kopie unter `code/`.
 """
 
 DATA = f"""## Daten
