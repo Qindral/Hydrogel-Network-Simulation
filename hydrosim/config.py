@@ -377,6 +377,49 @@ CHAPTER_XI_RANGE_NM = (22.0, 24.0)           # from the user's data chapter (Tab
 CHAPTER_REFERENCE = {                        # from the user's data chapter (message 2026-10-27), shown beside the values recomputed from the caches
     "Deff/D0 35 nm": "0.18 (0.13)", "Deff/D0 50 nm": "0.09 (0.07)", "n 35 nm": "0.80 ± 0.06", "n 50 nm": "0.31 ± 0.06",
     "dH >= 100 nm": "immobile", "xi Amsden (r_f 1.5 nm)": "22-24 nm", "FRAP Deff/D0, d = 9 nm": "0.90 ± 0.04"}
+
+# -- Cube defined by parameters, chosen particle sizes simulated through it (user, 2026-10-28: "ein neues Skript, dass einen Cube
+#    festlegt anhand von Parametern und dann ausgewählte Partikelgrößen hindurchsimuliert"), scripts/3_cube_diffusion_hypopy/cube_particles.py.
+#    The defaults are the final d = 10 nm network of diffusion_match_chapter (same seed: identical network, a check of the script). --
+SIM_CUBE_NAME = "chapter_d10"                # PROPOSED, name of the output folder OUTPUT_ROOT/cube_particles/<name>
+SIM_CUBE_D_NM = 10.0                         # decided by user, 2026-10-27 (fibril diameter, CHAPTER_D_NM)
+SIM_CUBE_D_SD_NM = CHAPTER_D_SD_NM           # PROPOSED (0.75 nm)
+SIM_CUBE_PHI = 0.0429                        # from diffusion_match_chapter (phi* of d = 10 nm, matched to the Amsden fit; PROPOSED as default)
+SIM_CUBE_PERSISTENCE_NM = CUBE_PERSISTENCE_NM   # decided by user, 2026-10-13 (450 nm)
+SIM_CUBE_CONTOUR_NM = CHAPTER_CONTOUR_NM     # PROPOSED (600 nm)
+SIM_CUBE_ADHESION_GAP_NM = 0.0               # PROPOSED, adhesion at crossings off (as all cubes)
+SIM_CUBE_L_NM = CHAPTER_FINAL_L_NM           # PROPOSED, periodic cube edge (600 nm)
+SIM_CUBE_SEED = CHAPTER_SEED                 # PROPOSED (71)
+SIM_CUBE_HYDRO = "brinkman"                  # PROPOSED, "brinkman" (Phillips/Brinkman, fibril radius d / 2) or "none" (steric only, F_hydro = 1)
+SIM_CUBE_PARTICLES = ((9.0, 0.0), (20.0, 0.0), (34.8, "measured"), (50.5, "measured"), (70.0, 0.0), (102.5, 0.0))
+                                             # PROPOSED, (diameter nm, localisation sigma nm of the SPT tracks); "measured" = sigma of the
+                                             # 20 mg SPT fit of the DLS size within 0.5 nm (SPT_RESULT_FILE), 0 = ideal tracks.
+                                             # 9 nm = FRAP probe, 34.8 / 50.5 / 102.5 nm = DLS sizes of the SPT particles (35 / 50 / 100 nm)
+SIM_CUBE_CUT_STEP_NM = CHAPTER_CUT_STEP_NM   # PROPOSED, HyPoPy cross-sections every 60 nm per axis
+
+# -- Dummy cube: an apartment of rooms connected by doors instead of fibrils (user, 2026-10-28: "Zimmergrößen von 3 - 17 m^2,
+#    Zimmerhöhe 2.60 m, Partikelgrößen 1 cm 50 cm 80 cm 1 m, geometrische Porenverteilung und Meshsize, Dummy-Simulation mit frei
+#    gewählten Diffusionskonstanten, Schrittweite ca. 10 cm, D/D0 vergleichen"); hydrosim/apartment.py, lengths in cm --
+APT_ROOM_AREA_M2 = (3.0, 17.0)               # decided by user, 2026-10-28 (clear floor area of a room)
+APT_ROOM_HEIGHT_CM = 260.0                   # decided by user, 2026-10-28
+APT_PARTICLES_CM = (1.0, 50.0, 80.0, 100.0)  # decided by user, 2026-10-28 (diameters)
+APT_STEP_CM = 10.0                           # decided by user, 2026-10-28 ("Schrittweite ca. 10 cm"), read as rms step per axis of the BD
+APT_STEP_CHECK_CM = (5.0, 2.5)               # PROPOSED, smaller steps for 1 / 80 cm: does D/D0 depend on the step (80 cm door gap 3 cm)?
+APT_D0_CM2_S = {1.0: 1000.0, 50.0: 20.0, 80.0: 12.5, 100.0: 10.0}   # decided by user, 2026-10-28 ("frei gewählt"): values PROPOSED,
+                                             # ~ 1 / d; set only the time axis, D/D0 of the steric BD does not depend on D0
+APT_W_CM = 1200.0                            # PROPOSED, periodic floor 12 m x 12 m (~15-20 rooms)
+APT_GRID_CM = 2.0                            # PROPOSED, voxel of the distance field (BD, throat); 3D local thickness on 2 x this
+APT_WALL_CM = 12.0                           # PROPOSED (interior wall ~11.5 cm, DIN 4172 brick), multiple of 2 x APT_GRID_CM
+APT_SLAB_CM = 20.0                           # PROPOSED, floor / ceiling slab
+APT_SIDE_MIN_CM = 150.0                      # PROPOSED, smallest clear room side
+APT_DOOR_CM = (86.0, 200.0)                  # PROPOSED, clear door width and height (common interior door ~0.81-0.86 x 1.98-2.01 m)
+APT_DOOR_MARGIN_CM = 16.0                    # PROPOSED, smallest wall piece beside a door
+APT_P_STOP = 0.75                            # PROPOSED (0.5 gave 13 of 21 rooms below 5 m^2), probability that a cell <= the largest room area stops splitting
+APT_P_EXTRA_DOOR = 0.3                       # PROPOSED, probability of a door in a further shared wall (beyond tree + torus winding)
+APT_SEED = 5                                 # PROPOSED
+APT_BD_STEPS = 3_000_000                     # PROPOSED, BD steps at APT_STEP_CM (free rms 300 m), scaled with (APT_STEP_CM / step)^2
+APT_BD_PARTICLES = 8192                      # PROPOSED
+APT_CUT_Z_CM = (100.0, 230.0)                # PROPOSED, HyPoPy floor-plan cuts: through the doors and above them
 CUBE_BD_DIAMETERS_NM = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40)   # PROPOSED (as sem_fit)
 CUBE_BD_STEPS = 1_500_000                    # PROPOSED (as sem_fit)
 CUBE_BD_PARTICLES = 32768                    # PROPOSED

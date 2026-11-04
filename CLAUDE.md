@@ -54,6 +54,7 @@ hydrosim/
   diffusion.py      Brownian dynamics on the GPU, Phillips/Brinkman hydrodynamic factor
   spt.py            simulated SPT tracks evaluated with the user's MSD pipeline (D, anomalous exponent)
   dynamic.py        Monte Carlo of a jittering network with dynamic bonds and hard spheres (numba)
+  apartment.py      dummy geometry: periodic apartment of rooms and doors (cm), distance field for the same tools
   plotting.py       style-guide helpers
   printmodel.py     printable models: distance fields of plate, engraving, text, rods, pillars; watertight STL
   recon/            SEM rod renderer: data, model, renderer, score, optimize, report (iteration 1);
@@ -85,6 +86,9 @@ scripts/                 three folders, order and dependencies in scripts/README
     figures_cube.py              figures and workbook of the calibrated network (consumer)
     figures_complete_run.py      figures of the complete run (consumer)
     figures.py                   figures of the first densification fit (consumer, kept for the record)
+    figures_diffusion_chapter.py figures and table of diffusion_match_chapter (consumer)
+    figures_cube_particles.py    figures of cube_particles (consumer)
+    figures_apartment_dummy.py   figures of apartment_dummy, apartment vs hydrogel D/D0 (consumer)
   3_cube_diffusion_hypopy/     calibrated cube, HyPoPy, diffusion
     cube_calibration.py          generator calibration against the reconstruction statistics (CUBE_CAL_POINTS)
     cube_measured.py             3D cube with the calibrated network: geometry, print check/STL, diffusion, SEM
@@ -94,6 +98,10 @@ scripts/                 three folders, order and dependencies in scripts/README
     spt_comparison.py            simulated D/D0 vs the measured SPT diffusion; phi scan as swelling diagnostic
     diffusion_match.py           network (phi, fibril length) matched to the measured SPT diffusion
     diffusion_match_loc.py       the same with the measured localisation error
+    diffusion_match_chapter.py   network (fibril d 10 / 20 nm, phi) matched to the Amsden fit of the data chapter, 3D + HyPoPy pores
+    cube_particles.py            cube from parameters (SIM_CUBE_*), chosen particle sizes: 3D + HyPoPy pores, long-time BD,
+                                 SPT-like tracks through the user's pipeline, Amsden fit
+    apartment_dummy.py           dummy cube: apartment (rooms 3-17 m^2, doors), particles 1-100 cm, pores, mesh size, D/D0
     dynamic_scan.py              dynamic network scan (jitter x bond-opening probability) vs rigid scaffold
     threshold_rule_sensitivity.py loose threshold vs depth of the 'first fibril layer'
     threshold_user_rule.py       HyPoPy with the rule derived from the user's own thresholds, all images

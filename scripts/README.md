@@ -58,6 +58,8 @@ Lyo is reconstructed in model units in which a strand of LYO_STRAND_THICKNESS_NM
 | `cube_print_pores.py` | printed cubes (rod 5 mm / mean pore 2 cm) + pore network of the piece | `3/cube_measured.py` |
 | `figures_cube.py` | figures + workbook of the calibrated cube | folder 3 |
 | `figures_complete_run.py` | figures of the complete run on the cube | `3/cube_complete_run.py` |
+| `figures_cube_particles.py` | figures of the parameter-defined cube and its particles | `3/cube_particles.py` |
+| `figures_apartment_dummy.py` | figures of the apartment dummy, apartment vs hydrogel D/D0 | `3/apartment_dummy.py` |
 | `figures.py` | figures of the first densification fit (kept for the record) | `3/network_states.py` |
 
 ## 3 Cube, HyPoPy, diffusion
@@ -72,7 +74,13 @@ cube_measured.py            calibrated cube: 3D pores, print check, BD diffusion
   ├─ spt_comparison.py      simulated D/D0 vs measured SPT, phi scan
   ├─ diffusion_match.py     network (phi, fibril length) matched to the measured diffusion (uses amsden_fit.py)
   │   └─ diffusion_match_loc.py  the same with the measured localisation error
+  ├─ diffusion_match_chapter.py  fibril d 10 / 20 nm, phi matched to the Amsden fit of the data chapter (user's pipeline with
+  │   motion blur, uses cube_complete_run.cross_sections) → 2/figures_diffusion_chapter.py
+  ├─ cube_particles.py     cube from parameters (SIM_CUBE_* in config.py), chosen particle sizes: pores, BD, SPT-like, Amsden
+  │                        → 2/figures_cube_particles.py (needs no other cache)
   └─ dynamic_scan.py        jittering network with dynamic bonds vs rigid scaffold
+apartment_dummy.py          dummy cube: apartment of rooms and doors (APT_*), same pore and BD tools, D/D0 vs the hydrogel
+                            → 2/figures_apartment_dummy.py
 threshold_rule_sensitivity.py, threshold_user_rule.py   HyPoPy threshold rules on measured and synthetic images
 sem_parameter_fit.py → sem_parameter_refine.py → network_states.py   first densification fit (kept for the record)
 ```

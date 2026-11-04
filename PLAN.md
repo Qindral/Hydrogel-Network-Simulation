@@ -386,6 +386,45 @@ verändern, bis die Ergebnisse mit den gemessenen übereinstimmen“)
 - OFFEN (Nutzer): Bezugs-Strangdicke Lyo (1 µm?); sichtbare Tiefe der Lyo-Bilder (Tiefenschärfe?) oder 2D-only-Auswertung
   für Lyo; Lesart „12 µm und 300 µm“ = Mindest-/Höchstlänge.
 
+## A10. Netz am Amsden-Fit des Datenkapitels (Nutzer, 2026-10-27: „statt 12nm fibrillen radius 10 nm ausprobieren und mit
+den informationen des Datachapter die entsprechende simmulation so anpassen, dass du möglichst gut an meine Werte des Amsden fit
+kommst. Dann erhebe daraus die Max inscribed Sphere Porengröße und die des HyPoPy Algorythmuses“)
+
+- Lesart: Durchmesser 10 nm (Haupt), wörtlich Radius 10 nm = d 20 nm als Variante (`CHAPTER_D_NM`).
+- [x] `spt.py`: Bewegungsunschärfe (Belichtung 16,67 ms) + `analyse_blur` = Nutzer-Pipeline von heute (allgemeines Modell E046 B,
+      σ fest 118,8 / 76,1 nm), Test `test_spt_motion_blur_and_user_pipeline` (K 0,514 statt 0,500, n 1,01).
+- [x] `scripts/3_cube_diffusion_hypopy/diffusion_match_chapter.py`, Abbildungen `2_parameters_visualisation/figures_diffusion_chapter.py`,
+      Ausgaben `OUTPUT_ROOT/diffusion_match_chapter`. Gemessen (Caches): K/D0 0,134 / 0,069, ξ 23,6 ± 0,7 nm (fit_amsden des Nutzers), n 0,80 / 0,31.
+- Ergebnis Endnetz 600 nm: d 10 nm φ 4,29 %: K/D0 0,180 / 0,055, ξ 23,8 nm; 3D größte Kugel Mittel 77,7 nm (SNOW-Poren 54 nm,
+  Engstelle 71 nm), HyPoPy LT 108 ± 12 nm, EDM 150 nm. d 20 nm φ 11,6 %: ξ 23,7 nm, 3D 81 nm, HyPoPy LT 110 nm.
+  n ≈ 1,0 / 0,93 nicht reproduzierbar (nur nahe Perkolation klein); FRAP 9 nm 0,65 statt 0,90 wegen Brinkman (sterisch 0,89).
+- Seite https://claude.ai/artifact/4jrPKRLMsQKYVqC6BgrJDW, lokal HTML_Seiten/17.
+- OFFEN (Nutzer): Faserdicke-Lesart; Brinkman behalten (FRAP spricht dagegen) oder sterischer Scan; Ziel K/D0 oder unkorrigiertes
+  D/D0 (Datenkapitel 0,18 = älterer Stand); n/FRAP in den Score?
+
+## A11. Würfel aus Parametern + Partikel; Wohnungs-Dummy (Nutzer, 2026-10-28)
+
+Auftrag 1: „ein neues Skript, dass einen Cube festlegt anhand von Parametern und dann ausgewählte Partikelgrößen hindurchsimuliert,
+entsprechende Auswertungen“. Auftrag 2: „Dummy Cube … anstatt Fäden eine Wohnung, die mit Türen verbunden ist – Zimmergrößen
+3–17 m², Zimmerhöhe 2,60 m, Partikelgrößen 1 cm 50 cm 80 cm 1 m, geometrische Porenverteilung und Meshsize, frei gewählte
+Diffusionskonstanten, Schrittweite ca. 10 cm, D/D0 vergleichen“.
+
+- [x] `scripts/3_cube_diffusion_hypopy/cube_particles.py` (Parameter `SIM_CUBE_*`), Abbildung `2/figures_cube_particles.py`,
+      Ausgabe `OUTPUT_ROOT/cube_particles/<SIM_CUBE_NAME>`. Standard = Kapitel-Endnetz d 10 nm φ 4,29 % (gleicher Seed: Poren
+      identisch 77,7 / 70,6 / 54,4 nm, K/D0 35 nm 0,179 statt 0,180 → Skript bestätigt). Partikel 9 / 20 / 34,8 / 50,5 / 70 /
+      102,5 nm: D/D0 0,66 / 0,40 / 0,19 / 0,065 / 0,012 / 0,001; 102,5 nm gefangen (kein durchgehender Raum), 70 nm n 0,44.
+- [x] `hydrosim/apartment.py` (Grundriss periodisch, Türen, Feld), `diffusion.simulate(path_check=…)` gegen Tunneln durch Wände
+      (10-cm-Schritte, 12-cm-Wände; ohne Prüfung D_z ≠ 0 im geschlossenen Spalt), Tests `test_apartment_field_doors_and_winding`,
+      `test_apartment_bd_slit_two_thirds`. Skript `3/apartment_dummy.py` (Parameter `APT_*`), Abbildung `2/figures_apartment_dummy.py`,
+      Ausgabe `OUTPUT_ROOT/apartment_dummy`.
+- Wohnung: 14 Zimmer 3,3–15,8 m² (Mittel 9,5), 22 Türen 86 × 200 cm; 3D größte Kugel Mittel 194 cm, Engstelle 85,7 cm (= Tür),
+  SNOW-Poren 201 cm; mittlere Sehne 208 cm. D/D0 (Schritt 10 cm): 1 cm 0,187, 50 cm 0,121, 80 cm 0,024, 100 cm 0 (gefangen).
+  Schrittweite: 1 cm 0,187 / 0,196 / 0,203 (10 / 5 / 2,5 cm), 80 cm 0,024 / 0,036 (10 / 5 cm) → 10 cm zu grob für die Tür.
+- Hinweis: Nutzer hat in `MSD_Deff_over_D0_vs_Size_20mg_Amsden.py` FIBRIL_DIAMETER_NM = 10 gesetzt (r_f 5 nm, uncommittet);
+  gemessenes ξ damit 20,9 nm statt 23,6 nm (r_f 1,5 nm, Stand A10).
+- OFFEN (Nutzer): Schrittweite der Wohnung (10 cm wie gewünscht vs. konvergiert); Lesart „Meshsize“ der Wohnung; vertikale
+  HyPoPy-Schnitte (Boden am Bildrand → überhöht) weglassen?
+
 ## B. Pausierte Aufgabe: Gesamtsimulation (Netzwerk → SEM → HyPoPy → Diffusion)
 
 Auf Wunsch des Nutzers am 2026-10-12 pausiert. Nicht ohne Auftrag fortsetzen.

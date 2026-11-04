@@ -1010,3 +1010,55 @@ def test_tiff_pixel_size_without_fei(tmp_path):
     with pytest.raises(ValueError):
         pipeline.load_image(tmp_path / "dpi.tif")
     assert pipeline.load_image(tmp_path / "dpi.tif", pixel_nm=2.5)[1]["pixel_nm"] == 2.5
+
+
+def test_apartment_field_doors_and_winding():
+    """Dummy apartment (hydrosim/apartment.py), lengths in cm: two rooms side by side on a 400 x 400 torus, one door in the
+    middle wall and one across the periodic border (both normal to x). Known answers: F at a voxel centre = distance to the
+    nearest wall / floor / ceiling surface; throat in x = door width (86 cm, within one grid step); y and z never span (no
+    door normal to y, closed slab); the door graph winds only in x (not a 2D percolating floor); a generated plan has all
+    clear room areas inside the bounds and winds in x and y."""
+    from hydrosim import apartment as ap
+    h = 2.0
+    plan = ap.Plan(400.0, 12.0, [(0.0, 200.0, 0.0, 400.0), (200.0, 400.0, 0.0, 400.0)])
+    plan.doors = [(0, 1, 0, 200.0, 100.0, 186.0, (0, 0)), (1, 0, 0, 400.0, 200.0, 286.0, (1, 0))]
+    pore = ap.voxels(plan, h, 260.0, 200.0, 20.0)
+    F = ap.distance_field(pore, h, 140)
+    # voxel (50, 100, 65): centre (101, 201, 131); room 0 clear x 6..194, y 6..394, z 0..260
+    exact = min(101 - 6, 194 - 101, 201 - 6, 394 - 201, 131, 260 - 131)
+    th = 2 * geometry.throat_radius(F, tol=0.05)
+    w = ap._windings(2, plan.doors)
+    print(f"\napartment: F at room centre {F[50, 100, 65]:.2f} cm (exact {exact}), throat x {th[0]:.1f} cm (door 86), "
+          f"y {th[1]}, z {th[2]}; windings {w}")
+    assert abs(F[50, 100, 65] - exact) < 1e-4
+    assert 86.0 - h - 0.1 <= th[0] <= 86.0 + 0.1
+    assert np.isnan(th[1]) and np.isnan(th[2])
+    assert w and all(v[1] == 0 for v in w) and not ap._percolates(2, plan.doors)
+    p = ap.make_plan(1200.0, 12.0, 3e4, 17e4, 150.0, 86.0, 16.0, 0.75, 0.3, h, 5)
+    a = p.areas_m2()
+    print(f"  generated plan: {len(p.rooms)} rooms, clear area {a.min():.2f}-{a.max():.2f} m^2, {len(p.doors)} doors")
+    assert a.min() >= 3.0 - 1e-9 and a.max() <= 17.0 + 1e-9
+    assert abs(sum((r[1] - r[0]) * (r[3] - r[2]) for r in p.rooms) - 1200.0 ** 2) < 1e-6
+    assert ap._percolates(len(p.rooms), p.doors)
+
+
+def test_apartment_bd_slit_two_thirds():
+    """BD (diffusion.simulate, unit-free) with the apartment step of 10 cm between floor and ceiling (260 cm room, 20 cm slab,
+    z periodic through the slab, no walls): with the path check the long-time D_eff / D0 of the 3D MSD is 2/3 (x, y free,
+    z bounded: per-axis slope 0); without it the 10 cm steps tunnel through the slab (z slope > 0), which is why the
+    apartment runs with path_check."""
+    from hydrosim import apartment as ap
+    h = 2.0
+    pore = np.zeros((200, 200, 140), bool)
+    pore[:, :, :130] = True
+    F = ap.distance_field(pore, h, 80)
+    out = {}
+    for pc in (0.0, 0.5 * h):
+        res = diffusion.simulate(F, h, (400.0, 400.0, 280.0), 1.0, n_particles=4096, total_steps=200_000, sigma=10.0, seed=3,
+                                 path_check=pc)
+        out[pc] = diffusion.d_eff_ratio(res), per_axis_ratio(res)[0]
+        print(f"\napartment slit, path check {pc} cm: D/D0 {out[pc][0][0]:.4f} ± {out[pc][0][1]:.4f} (exact 0.6667), "
+              f"per axis {np.round(out[pc][1], 3)}")
+    (r, e), ax = out[0.5 * h]
+    assert abs(r - 2 / 3) < max(0.02, 3 * e) and abs(ax[2]) < 0.01
+    assert out[0.0][1][2] > 0.1

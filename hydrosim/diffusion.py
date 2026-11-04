@@ -10,6 +10,8 @@ checked in tests). Far from walls k elementary steps are combined into one Gauss
 of rms sigma sqrt(k), allowed only while the wall distance exceeds BD_SAFETY times that
 rms (probability of an unnoticed wall contact < 1e-8 per jump). Time is counted in
 elementary steps, dt = sigma^2 / (2 D0), so D_eff / D0 does not depend on D0.
+Optional path check (path_check > 0): a near-wall step is also rejected if its straight path crosses the excluded
+region, for steps comparable to the wall thickness (apartment dummy, 10 cm steps, 12 cm walls); off by default.
 
 Model 2, steric x hydrodynamic (Phillips/Brinkman, chosen by user 2026-10-12):
   D / D0 = F_hydro * S_steric,  S_steric from model 1,
@@ -47,7 +49,7 @@ def _trilinear(F, x, y, z, h, nx, ny, nz):
 
 
 @cuda.jit
-def _bd(pos, img, steps, target, F, h, L, a, sigma, safety, max_sub, max_iter, states, rejected):
+def _bd(pos, img, steps, target, F, h, L, a, sigma, safety, max_sub, max_iter, states, rejected, path_check):
     p = cuda.grid(1)
     if p >= pos.shape[0]:
         return
@@ -68,7 +70,15 @@ def _bd(pos, img, steps, target, F, h, L, a, sigma, safety, max_sub, max_iter, s
         x1 = x + s * xoroshiro128p_normal_float32(states, p)
         y1 = y + s * xoroshiro128p_normal_float32(states, p)
         z1 = z + s * xoroshiro128p_normal_float32(states, p)
-        if _trilinear(F, x1, y1, z1, h, nx, ny, nz) > a:
+        ok = _trilinear(F, x1, y1, z1, h, nx, ny, nz) > a
+        if ok and k == 1 and path_check > 0:
+            m = int(math.sqrt((x1 - x) ** 2 + (y1 - y) ** 2 + (z1 - z) ** 2) / path_check) + 1
+            for i in range(1, m):
+                f = i / m
+                if _trilinear(F, x + f * (x1 - x), y + f * (y1 - y), z + f * (z1 - z), h, nx, ny, nz) <= a:
+                    ok = False
+                    break
+        if ok:
             x, y, z = x1, y1, z1
             if x >= L[0]:
                 x -= L[0]; img[p, 0] += 1
@@ -109,10 +119,12 @@ def _place(pos, F, h, L, a, states, max_try, ok):
 
 def simulate(F, h, box, diameter_nm, n_particles=C.BD_N_PARTICLES, total_steps=3_000_000, n_records=40,
              sigma=C.BD_SIGMA_NM, safety=C.BD_SAFETY, max_sub=C.BD_MAX_FREE_SUBSTEPS, seed=1,
-             max_iter=4000, verbose=False, records=None):
+             max_iter=4000, verbose=False, records=None, path_check=0.0):
     """Run BD; returns elementary-step record times, MSD (nm^2) and per-particle displacements.
     records: explicit record times in elementary steps (e.g. the frames of an SPT movie); default
-    n_records log-spaced times up to total_steps."""
+    n_records log-spaced times up to total_steps.
+    path_check > 0: an elementary step is also rejected if a point of its straight path (sampled every path_check)
+    lies in the excluded region (no tunnelling through walls thinner than the step, used by the apartment dummy)."""
     a = 0.5 * diameter_nm
     if F.max() <= a + 2 * sigma:
         raise ValueError(f"field capped at {F.max()} nm, below particle radius {a} nm + margin")
@@ -141,7 +153,7 @@ def simulate(F, h, box, diameter_nm, n_particles=C.BD_N_PARTICLES, total_steps=3
         while True:
             _bd[blocks, threads](pos, img, steps, np.int64(target), Fd, np.float32(h), L, np.float32(a),
                                  np.float32(sigma), np.float32(safety), np.int64(max_sub), np.int64(max_iter),
-                                 states, rejected)
+                                 states, rejected, np.float32(path_check))
             cuda.synchronize()
             if steps.copy_to_host().min() >= target:
                 break

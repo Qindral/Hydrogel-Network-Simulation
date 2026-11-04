@@ -38,6 +38,13 @@ def user_amsden():
     return A
 
 
+def rebin(hist, k):
+    """Histogram with k neighbouring bins merged (the 3D radii are sampled in steps, 4 nm bins show the steps)."""
+    c, e = np.array(hist[0], float), np.array(hist[1], float)
+    m = len(c) // k * k
+    return c[:m].reshape(-1, k).sum(axis=1), e[:m + 1:k]
+
+
 def kr(pt, s, key="K_ratio"):
     return pt["spt"][s].get(key, 0.0)
 
@@ -77,7 +84,6 @@ def scan_figure(summ, meas):
             for j, ax in enumerate(axs[row]):
                 ax.axvline(info["phi_star"] * 100, color="0.4", lw=0.8, ls=P.DASH_THEORY)
                 P.panel_label(ax, "ABCDEF"[3 * row + j], x=-0.25, y=1.12)
-        fig.tight_layout()
         P.save(fig, OUT / "scan_vs_phi.pdf")
 
 
@@ -90,13 +96,13 @@ def final_figure(summ, meas):
         ax = axs[0]
         xl = np.linspace(0, 120, 300)
         ax.errorbar(xs, meas["K_ratio"], yerr=meas["K_ratio_err"], fmt="s", color=P.REFERENCE[1], mfc=P.REFERENCE[0], ms=5,
-                    capsize=2, elinewidth=0.8, label=f"SPT 20 mg/mL: ξ = {meas['xi_nm']:.1f} nm", zorder=4)
+                    capsize=2, elinewidth=0.8, label=f"SPT: ξ {meas['xi_nm']:.1f} nm", zorder=4)
         ax.plot(xl, A.amsden_ratio(xl / 2, meas["xi_nm"], meas["r_f_nm"]), color=P.REFERENCE[1], lw=1.2)
         ax.plot([102.5], [0], "x", color=P.REFERENCE[1], ms=5)
         for v, pt in finals.items():
             y = [kr(pt, s) for s in ("20.0", "50.0")]
             ax.errorbar(xs, y, yerr=[pt["spt"][s].get("K_ratio_se", 0) for s in ("20.0", "50.0")], fmt="o", color=COL[v][1],
-                        mfc=COL[v][0], ms=4, capsize=2, elinewidth=0.8, label=f"{LAB[v]}, φ {pt['phi'] * 100:.1f} %: ξ = {pt['xi_nm']:.1f} nm")
+                        mfc=COL[v][0], ms=4, capsize=2, elinewidth=0.8, label=f"d {v} nm, φ {pt['phi'] * 100:.1f} %: ξ {pt['xi_nm']:.1f} nm")
             ax.plot(xl, A.amsden_ratio(xl / 2, pt["xi_nm"], meas["r_f_nm"]), color=COL[v][1], lw=1)
             ax.plot([C.CHAPTER_FRAP[0]], [pt["frap"]["ratio"]], "D", color=COL[v][1], mfc=COL[v][0], ms=4)
         ax.errorbar([C.CHAPTER_FRAP[0]], [C.CHAPTER_FRAP[1]], yerr=[C.CHAPTER_FRAP[2]], fmt="D", color=P.REFERENCE[1], mfc="white",
@@ -116,18 +122,15 @@ def final_figure(summ, meas):
         ax.legend(fontsize=6, loc="lower left")
         ax = axs[2]
         for v, pt in finals.items():
-            c, e = np.array(pt["lt_hist"][0], float), np.array(pt["lt_hist"][1])
-            ax.step(0.5 * (e[1:] + e[:-1]), c / c.sum() / np.diff(e), where="mid", color=COL[v][1], lw=1.2,
-                    label=f"3D max. sphere {LAB[v][:7]}")
-            c, e = np.array(pt["hypopy"]["lt_hist"][0], float), np.array(pt["hypopy"]["lt_hist"][1])
-            ax.step(0.5 * (e[1:] + e[:-1]), c / c.sum() / np.diff(e), where="mid", color=COL[v][1], lw=1, ls=P.DASH_THEORY,
-                    label=f"HyPoPy LT 2D {LAB[v][:7]}")
+            for hist, ls, lab in ((pt["lt_hist"], "-", "3D max. sphere"), (pt["hypopy"]["lt_hist"], P.DASH_THEORY, "HyPoPy LT 2D")):
+                c, e = rebin(hist, 2)
+                ax.step(0.5 * (e[1:] + e[:-1]), c / c.sum() / np.diff(e), where="mid", color=COL[v][1], lw=1.1, ls=ls,
+                        label=f"{lab}, {LAB[v][:7]}")
         ax.set_xlabel("Pore diameter (nm)"); ax.set_ylabel("Area / volume density (1/nm)")
         ax.set_xlim(0, None); ax.set_ylim(0, None)
         ax.legend(fontsize=6)
         for ax, l in zip(axs, "ABC"):
             P.panel_label(ax, l, x=-0.22, y=1.08)
-        fig.tight_layout()
         P.save(fig, OUT / "final_amsden_pores.pdf")
     with P.style():
         fig, axs = plt.subplots(1, len(finals), figsize=(P.WIDTH["narrow"], P.WIDTH["narrow"] / len(finals)), squeeze=False)
