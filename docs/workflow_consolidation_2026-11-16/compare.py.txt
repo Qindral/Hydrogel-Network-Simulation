@@ -1,0 +1,19 @@
+import json,sys
+from pathlib import Path
+from hydrosim import config as C
+BASE=C.OUTPUT_ROOT/"workflow_consolidation_20261116"
+case,reference_stage,candidate_stage=sys.argv[1:4]
+a=json.loads((BASE/reference_stage/case/"contract.json").read_text(encoding="utf8"))
+b=json.loads((BASE/candidate_stage/case/"contract.json").read_text(encoding="utf8"))
+assert a["status"]==b["status"]=="passed",(a.get("error"),b.get("error"))
+for field in ("inputs","figures","outputs"):
+    if a[field]!=b[field]:
+        print("Mismatch:",field)
+        if field=="outputs":
+            print("keys",a[field].keys(),b[field].keys())
+            for k in a[field].keys()|b[field].keys():
+                if a[field].get(k)!=b[field].get(k):print("different:",k)
+        raise AssertionError((case,field))
+result={"case":case,"reference_stage":reference_stage,"candidate_stage":candidate_stage,"status":"passed","input_sha256_equal":True,"exact_plot_data_and_labels":True,"output_format_names_and_structure_equal":True,"table_values_and_png_pixels_equal":True,"pdf_bytes_compared":False,"actual_numerical_and_export_functions_executed":True,"numerical_stubs":False,"reference_inputs":len(a["inputs"]),"exported_files":len(a["outputs"])}
+(BASE/candidate_stage/case/"comparison.json").write_text(json.dumps(result,indent=2),encoding="utf8")
+print(json.dumps(result,indent=2))

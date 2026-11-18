@@ -1,0 +1,34 @@
+{
+  "old_files": [
+    "scripts/analysis/sem_final_evaluation.py",
+    "scripts/analysis/sem_joint_summary.py",
+    "scripts/reconstruction/run_pipeline.py"
+  ],
+  "new_files": [
+    "scripts/reconstruction/report.py",
+    "scripts/reconstruction/run_pipeline.py"
+  ],
+  "contracts": "reconstruction_report_function_contracts.json",
+  "comparisons": [
+    {
+      "case": "final",
+      "stage": "cli"
+    },
+    {
+      "case": "joint_summary",
+      "stage": "cli"
+    }
+  ],
+  "entry_updates": {
+    "scripts/analysis/sem_final_evaluation.py": {
+      "target": "scripts/reconstruction/report.py",
+      "entry_function": "run_final",
+      "variant": "--mode final"
+    },
+    "scripts/analysis/sem_joint_summary.py": {
+      "target": "scripts/reconstruction/report.py",
+      "entry_function": "run_joint",
+      "variant": "--mode joint"
+    }
+  }
+}

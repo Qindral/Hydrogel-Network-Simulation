@@ -1,0 +1,2628 @@
+{
+  "stage": "reference",
+  "case": "complete",
+  "source": "scripts/figures/figures_complete_run.py",
+  "function": "main",
+  "test_class": "actual consumer with real read-only reference inputs; output adapter only; no numerical stubs",
+  "comparison_contract": {
+    "parameters": "unchanged config/source constants",
+    "plot_data": "exact arrays, labels, scales, limits and camera",
+    "json_csv": "exact contents",
+    "png": "exact decoded pixels",
+    "xlsx": "exact sheet names/cell values",
+    "pdf": "plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"
+  },
+  "status": "passed",
+  "figures": [
+    {
+      "file": "o\\measured_20mg_D105\\complete_run\\figures\\cross_sections_local_thickness.png",
+      "data": {
+        "size": [
+          6.3,
+          2.7
+        ],
+        "axes": [
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              299.5
+            ],
+            "ylim": [
+              -0.5,
+              299.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  300,
+                  300
+                ],
+                "dtype": "float32",
+                "sha256": "96da939c245a969d8c1d493783cb7c8e842009ae23fae1b0db5baf946fcc5d45"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "A",
+              "x = 150 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              299.5
+            ],
+            "ylim": [
+              -0.5,
+              299.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  300,
+                  300
+                ],
+                "dtype": "float32",
+                "sha256": "f44241da5bbe563b621b32a279f6731bd15465e287ca92e2abfbe9383f5ac531"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "B",
+              "y = 150 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              299.5
+            ],
+            "ylim": [
+              -0.5,
+              299.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  300,
+                  300
+                ],
+                "dtype": "float32",
+                "sha256": "94e11e3dfbdbc617b5b4ed16de9c0d1c7bca1f945470c675879f37deb3a04ad8"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "C",
+              "z = 150 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Local thickness (nm)",
+            "ylabel": "",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              98.06120300292969
+            ],
+            "ylim": [
+              0.0,
+              1.0
+            ],
+            "lines": [],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": []
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": {
+                  "shape": [
+                    256,
+                    1
+                  ],
+                  "dtype": "float64",
+                  "sha256": "4cb7272906d0d9ba2866d1b8d789b3e14164514b33b4e0dd568d7af315fad424"
+                },
+                "paths": [
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fbe7aa70ff0a1c1486d258f5103d27f867d54f7295306f547bc76b1378b447c2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bb2f6e9845a75591d614191327d41c2103dfedf7d8de6ba467e2f6aef1cb2bda"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3bc34c5a9fa770116295e39b67a8736e67d31d08086539fa1d30d7d7e76e1411"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1b8172128064a331e4bdc61552fa1f4d802a829b230edf218840d5d7a45ea819"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "20cc0b8d616bde22ba554643967e158c3fa32e079c0b492a961c409275b1c08b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1cfa9b70e4dbf719e70ada17a4916b77c802252223fb163b713c9e59353e9744"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "21f47214e0884ac07ed3780442d5af362741f8f86b8a6eb05536d0284f23ec72"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "56c65b62d3a59fa5016abd539bc7577f114f8b2a4ec4187f57407d12c644ef00"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "83e14ad5024c757d499c1d557dd2e89137a17cc04e889327b99868d628e07745"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8da6add717fe4c0477d60878fa715d4816c4be667fd283da71ffc258b94ea02e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b99eed16ffb25803a5bbb3e9d810181762c1cc9771313912d19188941a77fcba"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "123dfabd2fe19775ed3c39e280eb9fd820874c4901e6a1951894d7b7b2e26a31"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8c9e6a2c1b9345f6c46dfc2a7b1c7748b6df15fda4348ef7df53fcc64a7b4fab"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "920b447289bb99f14485456e58f04ca9474269a9427731b95a2b936da9a33747"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f44ec1ea33cd9a1165feeab6ea9824f836604ad55be44419950eb867c2062c0c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "da2ba1c713688ac2a7013f29ed876ad3c3a3866df3312f2e163183e1335f8dd0"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2b4775b26ecdf486159ced5d31255ea42c26d22a52892df6d1a6d15a64e08230"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f5ce5324c7cdafca3c0ba158f7b012dd25ded4a124c20b7982b5195c65a93566"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "420c1c1d9d5b0c8802f9ce4622bde4a1a326d2242c9df0417d604ae93250257a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2d4ba23e48b08b459b8e073e0ba1033f645c4f987cac8f00c88db86b593ca4d1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9f540e83d4e160aa74857996cefbcc0d2a899a18dda9b915932f368fe2e51382"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d5aa4ca159a30c653eddf61985fb233327728671f35725fc8f3caebf637e7499"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3de5fdb5cebe891244420fe2198d77b9cdae81046684e1bf79fde67462cc2d1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3e0086b74669313b7d46e973e42ed9d0a360f321ba6ba6f9b6c69d7357c7c114"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0dd18657651531220c1e1664e334c87ff414e019aa3ac877087c194704e9de63"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cfd75f32812af9c116e1b0ad720da4d731dec2731b029caa83d361e8b9a7b48b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "73ca303ae2e65a88a8b3f5b12849287af3a8bef262e874685a473392dd1dfd08"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0575e9ea6a5c5d266ea3234eb11dc3444c7b2a50e95809041923ee029fb2e7a9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4b3187b216ea3f683d779ebfeb18634b6b31934177219d57a3d06d97670d4487"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "03a0d5ba8cd492d6cb07288a92f3a393a2bb455c27fb174e295162b0ce874f17"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d26ca5816025152c66ec0998cd269e8b38d30d1e2f76a46f88b95b7deee6d060"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6b58607f0a11d6ebf66c5bb3229cb60a1c0c5b7e4f5327eb38ce89dc57833583"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "23f6ee69446d608e3d14a23521320cfcb43bc34470db2c302efebff2b63bb8a3"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f57e99aea75c46a88d02c6ef5feae230ae78338b9b10b769909dd18aaf7ec78c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "149e59262f0878a5b27b616dd64ab33518e9576ce8ce23eb9b70306740605361"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "da8ef79ea2d37c6005d77be73f81dbdca1571c99cf42631d1cc4fc58fbedfd31"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a23cfefb253e04ca8d1e49217251bc39b29047e2392f12351eec347fb610e467"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3a74cebbd1721cd2d036aee2f3200f0e1756728aadcfabfbe2ca5096d295dac4"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3c6380b109e8da6dca0f90800296042affa147d99fb466adc0481711e3114374"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4a8287a84c2b6c526036a0306a365e1518354880b2d6246291254000f64b0437"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "dc810c4203e31f0b1d8222b54f99b02b86ed9fa155517b07b2d58d67aeb25c27"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "db390e1b4004fd587015a3de77de0fb70d323163dfa25930a2b8625fef6df443"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "40459e0880943f0da18be00913bdd623aeb2880551bb0f6bcb7e86d255c8d901"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "289639739649c5e656ed4d14af08ee5979c19526a4e0085c118f6adce001ac4c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b51161c30bed628b5f007d88abb463a382ef507f7c2efc78039ae77016f763cf"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "70fbbfd1cec4a5c8dce38d6bab258721ba4d1b457dda06b000ba3b1ebd820520"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "eb4a23cee679625c6eb280eb2bfda00d759a19e8524e824b978b5b4df97fc0b6"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "565de72af385b22048f4f0bbf4bd83c7426245f637df201bbb3d874e1586f79b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4b02b11b92392be24a35e1339d298808850e9b4155f0f525702b697453fc6e4f"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "33569a65262c5146b15a893cf070d96d02afe1e7b8531693efdc713b9e0e6505"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "40bd2c9f0ef988386d226b1935a6295683ea126006193e09cc6720b1a6fb857e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1b36aa262e2e27bbe556bdc6db9c45979ca4f52128835c4eb8f26dd26a1729cb"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "24dc04371242609215c51c02333ddfec380ffeb887827400d5cc3374485725f1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6969e0f569b2189e3ba4238289f1feb5e2b3ae2bfab83a1d82e188943c9fa294"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fc6adadbb2fbbc7cd7d1ddf5e1cee03d10f9ce50a65db0e6720cc12dd083290e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "edc51965c93fb16a479db205971375caa369105313bbf1bd2b7a3a4e131b5137"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "52e00cb7cf36b0b1f8cdd9adeca4398f86cee7ed1c9a10b2a4aa27d13f325e51"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1da5a4edb2cf0655253c2216e43bdb6f82963db59f2d8e69e4f1e08eaa852f74"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "33ef0b2041d4cc86f432cd152069a200f35f4d4ab81c83b1cb8e7f69c7cc38e4"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e128e8a465a39394eb1fcb5e71adf89129b4bbe8e82c19dafb80f52d25653503"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a7dac4bbb599c2cd85d0b759c4f85a59402702442f3f1ee21aa42d39377cb9cd"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3a3605c775e41b02187755a5c7db584ec597c2f74a03e38ad688f95f2494b579"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9f6ea8a59f383aaa99a4aada8264db4058f4e4245e30637239a4153f3172dc1b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "27298c029f2afed377b3b192a3f55eb5b572b077fa36f93655a20f0db779b5f6"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "063824b41c703210ebd89553be6b84ff4363b853850192094d2dd75851347078"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b1f09362ea77f306c29b447cbe9e755b643aeee2039d5622b115492a78002d7d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4e75ce7c43a35a8b0e767ef90b348d8d298d902e5bd935fff9fdd946f0e5961c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "db2b85375217e2688fed8193c3c65f8b009a25bcb78d8e365fa61ca2aa5691e2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "73750bc2c6bcda62f6248fd982d5ace26a1c07981fe53fda65760811df0239a9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d073539bc5a09042760db6ebab5025a6336a6d4dfbeba9f9e3c957ecaee254e9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "73fda89966816733c394c76768dc87570e0af5cf9851b59293586da2060c8d49"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ca102471912c2b2c5cedbbbe4974abee4e5cf4c772097efd3599e0aa65146ad7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "44ebda39d82dab9938d69becb28a50a0cf61aa7e59b5ebe072f261185f7d87bf"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c4f5f61a1a88bd91e8a5c3f3ffdb40b1675db072f190ba8e998ed789f6832858"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fa3b53e5f728ebd931808b57b1b0ee9ebb2b141df1afc19422e1645d6d8bdbee"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f676c7e51b54e74d7043550b506da8352b010fc0622cded80826cea65661c7bb"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ec74fb344b877588ef5b1e078394a0b722437a7098547258d514b3908ad11c24"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d80776427bd1e7e705e43e3aa42e3a64a5ccee3e5c0918236fec5e92fbae3c25"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2158aeafab907c5207382547e3e7d56a88407cb9ddc77bd010d2ddf8e08485ec"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2f1c665c2a30b3f44c1eb625d30ca31175aba38ace8443769943237d06890860"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3602064d70d811ac44ffbd602c3ae39be1e88558eeb4b684001344bc4310d281"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5b5ac96e2c2ea084177c1ccb7b4c7b27ee3df07b838ede6307fca0b3fceacc32"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9df49712600da3b2a10a06a7d5c7e250651c641fda10d4fac411ea823bdd9f5c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "43327eded5fab69ea3ad7b44cafbb7aaf2cf401c25b9de5a3f3d335d303b7dad"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "83f9c3c0cc2200946800a251142f531323738c198b659e701a8b955f83a6b008"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9ae613d473cf990f5275225a1b060f134e88a745b752dc22d768b2f8b867d22c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b1b682721cb591fe60edf8d2997dbcf627cf998d1fd1cc57cea616c304e2ba83"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "85505588168859988dab1e3472aa228c5c56538b0a7a9db0d880f86cac159a18"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8e6dc2ffec80ef1f9d0374854daeb780be5ce59868081fce1276fff6868a94b1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8d9f7a030c40b7c9863b191ad9b2028b1dc4dbc1ec34972b8a2234645905d7a2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "58db1716b51eb39c4dbae9b99d1fd9930d45b714f029f8edb356a94a00f8bfe6"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "59d075e2949f0a9e4e1328808bac5b7df70070fe649aaad0671dd573f437f885"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "43c78836401956fbc38bfb2e2000e10b97edeedef8c689deb880e4861f32d3ca"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9f8c55254ec62c2d4619c8134f40b49e02d1e20c276356760695917cbfd91f2e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "980c20d396f7203a7c6548afd522dead3404804e75d5dd966ed7ef7da816f9e8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b41a9c29f8bfa6b3d9213b208fb529d5fc6add8aa6933f06cf86fe826290ab0d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "74254dd044b1cd0805b0e5fdc0f3a4dbea07d22fa1f3209280e28b555c150c68"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a07a576714d5c0a19291c71e7817149dd7f36f529614de52649b53cedbf1b6ee"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "92fcfac183e37ae005bef02343077fb8a9c655af02d46155c34115568dd8f26a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0988db477e5353967250d2d90d41dceea71fb107dbb82ef34e1922cc578f55b5"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cfae74c6e9370f4f6b5ca03677677ea236e71f25f00107ac6830b0bbcbb74f0d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7901b24150c60017d90af8ad136eda01b51db4d08f479066eecfbce67b0002a0"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3ec0b1f8c3b2f9174f46859f49aef47e6ce849a3058bc3f4d7b7464165d4f998"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ad2578f80b858cfbcc24a2384647f9d1c394565cf0a5a2b9922ae295378fb64f"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "00b3809e661f4169b940f6ea46d8636845fa7ea06cf4ede34a6d50ad7387789a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9eb4e114386eb1fb454e5d21387daf4d20b582e7f8abb0472c1ad7783c3f576a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7ff5d665aec21272b2802df47bc8544a99e5361179ab7b978a2445aec9200149"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8ba16e5af042476eb31d023a2967ff1fcae536bf7b7dd0c8c93c44446f3d61d5"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d04179f339f2f54dc6d6c6e08618944ce549968b926ff9cd98e296d7ab809c98"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4ec7ff4d4974c2b8eb4528430410d8e1f8d2803a144b2b89adad842f197d6622"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "37ba5594c333a2cb34d396877b951cd17ab675c4797c2d103279e624fee8394a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4d10e8cb4010fe07b8de6fe3f3df67bc179e30d6936437dcfffad8504b6ce7f9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2f9fa4a4753f22ee33ae94ebc4d92a03fa44312f0d4e0250e24d2f7e69b72f12"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "187c59e7c54ff6d64d20566029b629aea8207543ef41f73e498c1d671e116369"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "85e742370a3e47f48ff9e39d4b85ee4159f94c94123aa582f239497fc44f77b0"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f0aa7b88ae6e786bfe953ae5b92064ca64410d1f7cd0124d83de20d3a314b4af"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cbd94849425c075d02c5d7bba7f2366fcd7e6efea63d5aa3d8b35c4b48ee75bb"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0e3ded208d9e2635c1b96cc8a6086b25387751af9a5da2e77baefed9b9c852c1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4bcf2cfa6538662f222b4c6de7db62686de868c613a8c3d9caddac394a4c232f"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2a28c7211a4bfee641fdaaae54d3e1c7b1150b407fe4660ac512825efd8bf090"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "321587d70ccd16db52ee054f1657708f780e26181de6fc9f48b7615dd7b0eaf3"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6024588bdc921289229bb6461bdfa713ae8dc826b9d04ca9ad035d2aae409e32"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "72665e3dee440a53a047545ca00849d0e114ef3482756bf9a6e89d68b3c91dfa"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "592757e3586028d0705c08de5315d64cd48eafed2757c0c640b986e9f9149903"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "457cb354d4ea6662825092ad3c2353c7269d7200112a5bf95c5c2de6ba377358"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8a9299a089fd71f6eea133580991e7cb74d4309b5ddaedd379ead95a634fd7f9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0513430de275050f27b0a39b06d646c4c6152366aace31dd136748a6fe3af65b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9fa9cba1f9636dd43107f45e3c1ffaa7f2c61da46feccf79d44748ecd71f257a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "20cc6906bf682d8a2fb6e9be1b4f3fdb9829b516b60e2f7d0df7b031e9dbcbe3"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "be0d934eea7c5efe372be138b167bce0dc3c5301dd89ffab2fe38ff2ca93eccb"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cbd432af3f0e1e229beaa830778212755a6b4d736776e4618b988d13ca49e426"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ac2317e3248b0240e5cf12577979658aed8e7f9c697fac895eba00632a7d48e7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9934e342aebab90ba3aefa80612c1ad7797d2ea39d5b492d6ab2f1aa856c17e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c7d8c5161bb3f3521f273c9f92c187fcc474bab08a26ab127f0542fabc29fe23"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5ee6dbc144dbae856597f43e223548f88bd7dfe5bb0156f04f49bbe34fe5f1ca"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "000167602ebd4b57cb09f9e920c3c4b82bdb0045da18e3c6b05143878697d38e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "06263fd7c955a53ce14e66319d5ff0c57d1154334947faf2674ceb0eec22fa03"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "877243be6b592eaca9a3102eeb01b5044f71efc5a0ae8503269f437fff3943d8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "64ce9e4bc1096a07dc2f93f0085a13c9be4a7acfa96edb475b34842bbced456c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bc6184ee850b7ea9713d9789a380ebaa11df96556f756973d2f819b1389dabb8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7dccd570d8537b22bee64892baf6410035cc2c15cc14cf245bb55548e6b9c28a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8ee3e8c4b4bd480d9ca25616cf783b2347761b4ea417036cd08e4598a53d21e9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6cb40cb7833d0bb404edcb61d5cd13facda0c07f3d6b5ca84c598979ddf314bd"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4b7ac69b7fd8c77733738fd0f7a4b7c47d2014501368fb5143f5493d68e6dcd1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e190836c23a878d57da09043675dc6353f78f49bc1bef9ccacdc68656f98c092"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "16dfd67512156574d2a55ff02eace362129315b4ee42c37773c3429c0f2c544b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "769f480f903c6f4f7e365b6b779c2cc459033809d40720ce67b21c22a1d6e8c2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e053ed60d7bc014ea2fe79d3824adf87f3df95ffbd3918274d02b6875a4cde62"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1aa032e24882cca242a3a66c4c68c624e7e15a74cb45d289f4e4e0ed4157f8f7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4f3afc84e8844209e4ea60f93e76bb8244552fa518024576dfe82d26e4394021"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7559358808429385f4322ee1e8d15dfd07f2e7cdc5bf98f27519b55a5ddf4ad8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c506749dcd40e027827e22b53e69ab815d212a4a0729bafbfb4372ec5289063e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "26cd27b41c070c6c1b2582c44e77d3b54ce17926a67a4605efa0876fa3579194"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "28ba7252621f7f6b5fd9016d2c5da1d34ffeca3637ea08a8545c8cdcbbb72223"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "547ef0663077076d1f0d834d1d6c2e5f174279505646bc45293c1dc51c438fa1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c19bd7356d6a69683ad943f9836081ba5e626ce70361329df5fb32e3edb01f4b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2e72143a359246f97f0321d15c3d062358a476d889474c1474d9c773c6bd9c48"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "91aeb759e9f0b30e36f8bfa043fd56388e34c82890f38b59eb758adc303ac1a3"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "513fdef892092ce888ecdae32f5d8b21c10cec5d0723e1c5b71db013c629efa8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fdc4b422085c69f972cec2f0d17838dc8ba8c787d6f41258a4c32eaee0e9e62c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "752df1e3858c663c34e4062a5d3733653ba5e02d557fe99186857d2b0ea7568c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "380911c921e86b1eee6e2cc9f58b402c74bf8aa6ca698469b260018f1898dca2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "38882272dac7bd26bff629869a507ff39b979777ccdc3ef0648676b330e9f48a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7c22ebe94dbf186a3f3649f18254f37755f8657992191e565c105ca2888e5d02"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2e518b28039d866c9714200bf75c58362195f242bfadb74659cd6f9144e695a1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9a6147ca42695951f20ed837692d664ff5d4e8cdf1fa15388d7708e87dda38ca"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3bde85956f8fcddb9820fe3dbbdd6a18f20fdd54d20b20464b4676763d058902"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "73ad9386e2a83d870acc6d02953b54414fa538536ed91b14e91ccef3e4858f63"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a304d874edc9b6e37844e3ea78f50de6009e9c399a6a3b6eec91338f5de04884"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "65c691395559b08484614131ec11f20204905aecf260496aef8f2af538cfdb5f"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7190caee2454c5e078c64a9125f35a5a9e2ea6deb16728cbc5c5e726c633fd28"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "dc021ea8bb6b44b05736e34fc5f1d8291a0c923a201be3d7b78f616a08d05231"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7a60660b3fcef0f921acf4baf6f511b3020f8b67784e00448f13010988931231"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "943c9181791a9e3811073fd3fb913f55eab42a8fda881dbfe558e237e704972e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fa585e38d7f3e112ced1e00431942f68f42090056ebd76ad7b2d83b03a3dc23a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1fa8b7fa83e63627398ae348443715ef7c1b6cf13b591792bcaded5f08ddf84f"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "65fe7bfc1dfd78d458dd32d53dbaca88c4fe432fddd04eac295e506853b937e5"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bf0861fbc66b8a85f519776358db6ec39547758d16b7f2c03b57fa752dbabae8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "16713afbf4aaded47db5d14e4411983222d4c35547a77a478e50c13a4d7d1e2a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "196929fbfa9d99def7d5a2503468b2c90e14a7c27251a23ced9c4334fcaf1af5"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5524badd60452d52a926c4f4ac8f037282715d3001c51112056889203f3a9c20"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ef0cbfc98624f13aa5789705fbe4e6f651950b585b77d3b1d1143fd10155893e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3a236413588f2d1bb0c0b5650f8feaf30b5d01e86f95b4ae4d1e6aa097a78a61"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9c840bbfcbf0223d27fe06fc7df727eeb630c4df821338a5dc735925b0c357b7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d8d5855ab82fc940d46c95234007e107849cce7313500958c181ce996d60b84c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3ece2a369374f074087b4973f0fbed2c1d70c4faad0615639dc0c8d355ecd6ed"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d69653bc14d262c91a2c5f751710e9e073ae1f91f9f19d11d58b05cefc14d07b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fb92a7168d6c2d39d10ea9b8022afd03f7d6c20cc6cfed8d1a0a47618c088dcd"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a3c24af68afab224d5b8ea9fe017f6e6d5b6dc41880848893f7ecb08031624a2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "02bf58b6fa54e96a379970b814d0c06e846d5a395788b73eedac4e074b187c09"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "182dbbef99c032f96c50dfa34db0d2ed03bdad659abaa090d5e40f50003981fe"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6a37f697175d58d2be2962b5be58ab1f2abba7ad0245cdc1238765a9d6e4b6b7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d68458e82e718180cfd955e7ceae783de3064af4ee0a71b56c28764c448af599"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4b1f28bd95db7ba3af3dd582250146da343114eea1961cbb4650b29e2bf0a69e"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "26ad572b96c791ab59e04c96e5caf87051e5063e75b7dfacd9ce774b3c829da1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0adcc53da1058ac89597601ffd762e7cb58d35ba58f287177b2a280bb2ecd0c7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "234d64687ae2b7d6f17551344a2124ada42adcdfe0c4c68d7f0086c4743274ab"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c1debd9b67786f39e8a6067b907c92fe15b68b46053acb245f38a81a9b77fbdc"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fdf6f8464cdfaf926da45eac4fa62b5fb04f20b9363a0c3175442654a8fc8ffb"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "22b2e05fff18a77bc1b1e28155c2a0b97c4f81f5d7089337fc44a5f2bcb0c34a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "33f75f9da89bbeb5600616f4f434f547fe8b8ec974613f866e4f428b515a3872"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "70decff40471307047d9066e7ac246ace8bea7e70cff0122736e9aab4a519bfc"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "efaa679db4279081cc5bfc1f55372a850efd38d76ccfb5631a728ba18ea1c59c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ea60580c4588576aaab948659769cc21794e76968833c8da8bc9108de893db22"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "74b3f9735d03b8c3273aa08097e9f99b7cedb8af1cd782919f17479298c35474"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "14ab95effa65d38fcc9ab5872c8cc9676aba1c8d5ee14c037d02ce1eb88f0d52"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b82ffc8b7e8e2088f2c2620414f1a2641a43c348172ea5eb616db740e0c2937b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9eb8f5b825a537e63db942d10ca352dea9d0b678728d62b3c8ebf1023341774d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fb128a94ca366fc9b8f428a1987868163eb56976765fe3acfe07f69a0f8bddfd"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c60bfc31ca185f8b09b4e3c986ad03e7e8cf7f40621685cbeed4601595e3d865"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a53385840daffec97c6811b0bdc51dd1994b8ce95d76a277ef5be9643e876963"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8d2807c0f6cca6411d5cc227c5b69c348aeb003510d1e021cb8d456214b458d6"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "df4b706052d9aa131a1922aedab3ea8da8823f514b25cfb0064611ac556c7814"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "231d2528e92460ca152458f4ef317623a54db49a4545ec2ccf043c4373fb4b91"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "541dd05a172af879303abaafae789ffc5d4ce41ded8a14013943328540291796"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f6a1de3ea889ea326770e8789a8bb53442fe1ee694a0c0e7082841638357df10"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ddec0129a906891d1a604682378d1d865989a05ab2c7a4e2599fb12a7474c6c8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6a72260c6737b8cb84db51bdbed4d1a4a255fb7483e747116b0055c9c93aa0df"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "be995feeff9bfd99024fb7d9b6b5046e42fda8e76f1eb2322efd2bed54367641"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ba40afcc37340cd6bd33a500a8267094d026266de50c0145d1ce069a52cf92db"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a8cdebd071860fbeba277778b0654c07b92dd27fe5675e38ff4eaaae8ae24cfa"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5c51d8bc9975427e2b600aeb28e5de5464467b1cbd77ff6c4aad4a7a366f942d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "090039a3c3811c8803ed6a0c40238e70d90ceed807b97d15f50cb552739255b3"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a8de213e035bf4ea92c662fef29957d283402d3f947b4ff026d3fee4fafde877"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "36eb7fe741015590c6df9af202b941fa01012e67aa83d6ebe0ef50b097fce7b2"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d669c698d93f425b74fa2bd9b86c4905ba3c8a01fe292dc291233e8492023624"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "014b466a0dbfddef56e5b6c6d0b4a5fa7af087cb9d03adae0ffde4383a8a3731"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4a2b63cd1c9fb7a6b810ca77d0a9a9d186ef87f8e880bf052f3abd1f0d9a0a08"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a3dde3c440046a3fb36092d8dbfaee88b239d130ab51be924bce231d02931709"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "38d0b57b562dd036953e3b42edb41eb4151fb01ac8f45ff63d34f71dc2748a44"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d3c04b5a8a1204df7af91d1419db09bf7c4ba2a15bb021f35f6442133a3e7e56"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "93157af845d8c1cda6eaa3d8573a05633b6c73caa84efd8ab5fb5f5b935eff9c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "873364c54a847847b48e9463661849d8f9a5db4ea1dd2aef92ca2b91b49693e8"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e378cd4130f08770f75ef7dd14016bc925ebf2e9778aa6dc4f60909a8142c23b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8121da94aa0ab2b7eb2249da1d6105dcdd2943500307b14589c88341d08511b5"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "daa44b16560717c2b27dcf35da1a3e5e8b270b71bd6f3a59b854cbc5f8396071"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "751e732d0e5f6d0dbdfdc363aeb7754772c675fba2cb72c4c073bf8efe9a771a"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5a3eb5e036a60818d5116eb784586981e748011cc34dbf2196660a416f6f71e7"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ae31cfe74bc92ad219d70906b4d1a240c33648bca7b2d262f3bc7694be65f574"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2db5ee1fa7363b850e03898a18986b8ba6167b4197f57b7c7efecdeef086155c"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "57219c63c06956ff0a982928186095c4b1b9a92f6ad08268a747569bb85a0210"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1e519f5f2757019f3cd13e1ebf4889f0771a9712df7fe52fa7ca1398a3eabe75"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f17c6ba2f54c06a28fe3880f35adba78481c9e887fb1f16ac48c9088bac26344"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c1040298b1c40d83006063658a13371088e4cef6dc07c932e2454a9b82f85302"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cddc888d7ffff87524da8727c261758d72ccb9eea99615ab3ac53fb06cd121d9"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8c03a98ddd5390fd83da2a58f95fd88acd216061584610dbcefcda35860ada5d"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4a3a36b730a25a7f1f38b3d4ae938f7b1c48aaedb968f773e2e79930118c7af1"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "742772de5f41b97d7f93d8c0ad229afe2348a8e8763e2892021378a96ef7d541"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "88ce65fbc15a47b7b233612b6f0df56767a63dc7276f15035194df93855df487"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "80de1332126d700c8e9e864e5586a206cb288d04134af85c0a6c08a4294e1c63"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "715235c38a8943686461f9bae7301f97bc410a4af40023c1d747a1cb0d32bce0"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ef1da50fb5bbcbd679a79696e243505a1843536850c7e27094c42df13d6bfd1b"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ebda274728b6ac3421d3ecc5284b5fc858c38a2c2083ccbbe726900a23833f79"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2113a82ca1dc2a8866af5ccd3545da7974ff124bdaef8c31a14004cbadbf1d23"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d6085942f57b0f1796e10d3900ab89e06a8f14441fc1d64acd2b36ebfb638be0"
+                  },
+                  {
+                    "shape": [
+                      5,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "da92fd8463fc42a12236e706e11b8aed5271cffbc25c0f51494820b892a926b6"
+                  }
+                ]
+              }
+            ],
+            "texts": [],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "o\\measured_20mg_D105\\complete_run\\figures\\pore_size_2d_vs_3d.pdf",
+      "data": {
+        "size": [
+          4.72,
+          3.323943661971831
+        ],
+        "axes": [
+          {
+            "xlabel": "Pore size (nm)",
+            "ylabel": "Volume fraction density (nm$^{-1}$)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              130.0
+            ],
+            "ylim": [
+              0.0,
+              0.05085024366625865
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ed3930a639f528b80d2bf1e8e053f28720f498ed92c8855dacca6cf4a7e5cbe4"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "3D mean: 37 nm",
+                "color": "#2A4F66",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fa7f0be3848683fe54de68e02f75ed3ae9c1d0561ae7ee989181a62cdc7d26e4"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "3D throat: 35 nm",
+                "color": "#2A4F66",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "92f60aa28c25c82cc167bf2c8d515477b012ffecc931885dc3003cd408faff2c"
+                  },
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b86fb7a535e0da8a15741dd5c136bf3f8696cf438f90c71cc2a1ccd76e110872"
+                  }
+                ],
+                "label": "2D cross-sections normal to x (HyPoPy LT)",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1d06837da57486212a71784fb36ea63483a49790abf6a09e6ef5dc09fc5fd229"
+                  },
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "016792fbd9857025f042c51c6a539ca4c6a1e9955611a719dc0217e8af82ea94"
+                  }
+                ],
+                "label": "2D cross-sections normal to y (HyPoPy LT)",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b8730520908b9732524128ba545cc9a6639f7464938699f341fea58a710ff2d4"
+                  },
+                  {
+                    "shape": [
+                      5
+                    ],
+                    "dtype": "float64",
+                    "sha256": "95901b3cf32ba58f8650a541fe8a3500d3a39a7a0876ec2ebc0c39e534cc4593"
+                  }
+                ],
+                "label": "2D cross-sections normal to z (HyPoPy LT)",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "^"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      147,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7f816d79776e11c8a92133b3a5816a909895624fa30774f1c2f1c3d986662c97"
+                  }
+                ]
+              }
+            ],
+            "texts": [],
+            "legend": [
+              "3D cavity size (volume)",
+              "3D mean: 37 nm",
+              "3D throat: 35 nm",
+              "2D cross-sections normal to x (HyPoPy LT)",
+              "2D cross-sections normal to y (HyPoPy LT)",
+              "2D cross-sections normal to z (HyPoPy LT)"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "o\\measured_20mg_D105\\complete_run\\figures\\msd_simulated_vs_spt.pdf",
+      "data": {
+        "size": [
+          6.3,
+          3.0
+        ],
+        "axes": [
+          {
+            "xlabel": "Lag time $\\tau$ (s)",
+            "ylabel": "MSD (\u00b5m$^2$)",
+            "title": "",
+            "xscale": "log",
+            "yscale": "log",
+            "xlim": [
+              0.014606371684799398,
+              0.26624605841955856
+            ],
+            "ylim": [
+              0.0004097601038916796,
+              1.6371121251583665
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f0d94e590ea0303a13693f17776fdbfc2663b0dfc784c53a1c22e35685d4b1e3"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "65467e4b27b322b20d5e097c2919b4a8a8c3d1db3d004d3798f0648b68f1a8c8"
+                  }
+                ],
+                "label": "35 nm, simulated",
+                "color": "#b24900",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f0d94e590ea0303a13693f17776fdbfc2663b0dfc784c53a1c22e35685d4b1e3"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f3d9cd0603e99293260682a4e2b39ecb0b44139edcfe5406fd13e9ca6d257776"
+                  }
+                ],
+                "label": "35 nm, simulated + localisation error",
+                "color": "#b24900",
+                "linestyle": "--",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      6
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8ac19d71d191d5cf6802f2f58bbd7f1d7b663fc2d0373065d933fa17091826a1"
+                  },
+                  {
+                    "shape": [
+                      6
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e81a31faa4f1fefab7925bd6966584ff8496a2c8f67c22be1771452e084032c9"
+                  }
+                ],
+                "label": "35 nm, SPT fit (measured)",
+                "color": "#b24900",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f0d94e590ea0303a13693f17776fdbfc2663b0dfc784c53a1c22e35685d4b1e3"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bf35b5a8788faac0d20740dce98a5c0e10f3747f443743d220a50650b1a51547"
+                  }
+                ],
+                "label": "50 nm, simulated",
+                "color": "#b29600",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f0d94e590ea0303a13693f17776fdbfc2663b0dfc784c53a1c22e35685d4b1e3"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4f7cc5c01224d243e1c8e17345d3559c9e6d3bde3964e9be71e94c235b36a436"
+                  }
+                ],
+                "label": "50 nm, simulated + localisation error",
+                "color": "#b29600",
+                "linestyle": "--",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      6
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8ac19d71d191d5cf6802f2f58bbd7f1d7b663fc2d0373065d933fa17091826a1"
+                  },
+                  {
+                    "shape": [
+                      6
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cbb39746f9babced50996839455ccdddadd6e3ec431563f322d9d202091294dc"
+                  }
+                ],
+                "label": "50 nm, SPT fit (measured)",
+                "color": "#b29600",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [],
+            "legend": [
+              "35 nm, simulated",
+              "35 nm, simulated + localisation error",
+              "35 nm, SPT fit (measured)",
+              "50 nm, simulated",
+              "50 nm, simulated + localisation error",
+              "50 nm, SPT fit (measured)"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cache\\cube_measured_20mg_D105_geometry.pkl": {
+      "sha256": "04873ffca3d1b995a2eb2bdeb469ff246f529f3cf2e450087da20bc1096f45ab",
+      "bytes": 92702
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\measured_20mg_D105\\complete_run\\complete_run.json": {
+      "sha256": "5fae7ede046677aae6b89788820734e5b9df95af866929221ae78d54d243d6a1",
+      "bytes": 11631
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\measured_20mg_D105\\complete_run\\cross_sections_examples.npz": {
+      "sha256": "2ccea87f9541e55eb77e35ea0008f7511cdc444568d92c079a5f5e46812e0c56",
+      "bytes": 7850
+    }
+  },
+  "outputs": {
+    "o/measured_20mg_D105/complete_run/figures/cross_sections_local_thickness.png": {
+      "format": "PNG",
+      "pixels": {
+        "shape": [
+          1620,
+          3780,
+          4
+        ],
+        "dtype": "uint8",
+        "sha256": "d83376b432655db762295f43e62681ceba45128e4f115fed89d570da025086d1"
+      }
+    },
+    "o/measured_20mg_D105/complete_run/figures/msd_simulated_vs_spt.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    },
+    "o/measured_20mg_D105/complete_run/figures/pore_size_2d_vs_3d.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    }
+  }
+}

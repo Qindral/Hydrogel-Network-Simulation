@@ -1,0 +1,397 @@
+{
+  "stage": "cli",
+  "case": "final",
+  "source": "scripts/reconstruction/report.py",
+  "function": "main:final",
+  "test_class": "actual consumer with real read-only reference inputs; output adapter only; no numerical stubs",
+  "comparison_contract": {
+    "parameters": "unchanged config/source constants",
+    "plot_data": "exact arrays, labels, scales, limits and camera",
+    "json_csv": "exact contents",
+    "png": "exact decoded pixels",
+    "xlsx": "exact sheet names/cell values",
+    "pdf": "plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"
+  },
+  "status": "passed",
+  "figures": [
+    {
+      "file": "sem\\Rekonstruktion_Batch\\final_evaluation\\final_evaluation.pdf",
+      "data": {
+        "size": [
+          6.3,
+          2.625
+        ],
+        "axes": [
+          {
+            "xlabel": "3D pore diameter (local thickness, nm)",
+            "ylabel": "pore volume density (nm$^{-1}$)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -4.1000000000000005,
+              108.1
+            ],
+            "ylim": [
+              -0.0035495395881395605,
+              0.07454033135093076
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      44
+                    ],
+                    "dtype": "float64",
+                    "sha256": "80b0a562733b0970741c28d8060c979640d4e03a13a0b0df47bb84192747a7ed"
+                  },
+                  {
+                    "shape": [
+                      44
+                    ],
+                    "dtype": "float64",
+                    "sha256": "820282364b16a1ee26c43da0501300836f364712cb7bf3fd9d2d730e0ef57bdd"
+                  }
+                ],
+                "label": "_child0",
+                "color": "grey",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      31
+                    ],
+                    "dtype": "float64",
+                    "sha256": "32ab943f6a04866e70963820a82b5e3e2ccc540cee7847e8936e267ea530305e"
+                  },
+                  {
+                    "shape": [
+                      31
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cd526c8ba9dbdbb7fca5609357da0214a7aec2027c6fa22dc181d74c01f95ee4"
+                  }
+                ],
+                "label": "_child1",
+                "color": "grey",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      44
+                    ],
+                    "dtype": "float64",
+                    "sha256": "80b0a562733b0970741c28d8060c979640d4e03a13a0b0df47bb84192747a7ed"
+                  },
+                  {
+                    "shape": [
+                      44
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3c796d0082ed0eea8d260b1758bba341c1f99a26048b799ddc7d6aabb3c153e5"
+                  }
+                ],
+                "label": "_child2",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      34
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e152de60569a39d58d770dcfeb22f163e8a1dd34364382b29435fba6bdf19bda"
+                  },
+                  {
+                    "shape": [
+                      34
+                    ],
+                    "dtype": "float64",
+                    "sha256": "278cd91beda2abcb89e5ea1c3692052f33e9e33f69b54bd87c35149b5d7ee185"
+                  }
+                ],
+                "label": "_child3",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      29
+                    ],
+                    "dtype": "float64",
+                    "sha256": "96693057a1fe2a504a8b4a14651b4c5b6b7cd77bfb2e1caaa03d1c6b9a9544e2"
+                  },
+                  {
+                    "shape": [
+                      29
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7a8d7d57b87dcae26b483e8cdb66d25dd90af095e923f04ddb94aeea230745e1"
+                  }
+                ],
+                "label": "_child4",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      28
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1741de7ac599b382da69a794d9789dab9252ee125564467acead2f38f11e47bc"
+                  },
+                  {
+                    "shape": [
+                      28
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a86b71e0a471c939e06601fb92ce64154ce953ce81f3f1c8913872f9e856b33e"
+                  }
+                ],
+                "label": "_child5",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      30
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3283e43134766e7d3591d22ff5891b377c51c8262aeed992cf15f4b3f0535570"
+                  },
+                  {
+                    "shape": [
+                      30
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a9a595d3a94574988649342db384e9d6b5ff346ff7069e700b774d5ed23d9e27"
+                  }
+                ],
+                "label": "_child6",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      31
+                    ],
+                    "dtype": "float64",
+                    "sha256": "32ab943f6a04866e70963820a82b5e3e2ccc540cee7847e8936e267ea530305e"
+                  },
+                  {
+                    "shape": [
+                      31
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2ad161e264c23db82ee014da60d08dec3fc23bf5c320e3647bf03189001322cd"
+                  }
+                ],
+                "label": "_child7",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      35
+                    ],
+                    "dtype": "float64",
+                    "sha256": "12d3a31740dc98abb4c8d52f3416195159bc875873a263248e3565b76f295806"
+                  },
+                  {
+                    "shape": [
+                      35
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e5939c0a7d1ece7cbde65a3c3a83a83b30d25d10ae50f62ed497f8ea741fb2d9"
+                  }
+                ],
+                "label": "_child8",
+                "color": "#3B8C8C",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      52
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e66c46d52e5c7a21bb738c8dab35ba747d45e7cc5ce489a6b0b84ea0c099f364"
+                  },
+                  {
+                    "shape": [
+                      52
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6bc07978c4d1d7a7906498791448daea3f1a7d22c783cee963fa62af795bb125"
+                  }
+                ],
+                "label": "_child9",
+                "color": "grey",
+                "linestyle": "-",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "a"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "",
+            "ylabel": "mean pore size (nm)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.45,
+              9.45
+            ],
+            "ylim": [
+              0.0,
+              103.93842315673828
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "int64",
+                    "sha256": "23c379d6c0f22ef64cdef873fd530df1f1419b4a3935e9323d5f1d82ca697b6a"
+                  },
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "float64",
+                    "sha256": "122043606203b6097e8d332c3c5610a55f47f2fb23e1ba97f2d989b96575ca25"
+                  }
+                ],
+                "label": "3D, reconstructed layer",
+                "color": "#3B8C8C",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "int64",
+                    "sha256": "23c379d6c0f22ef64cdef873fd530df1f1419b4a3935e9323d5f1d82ca697b6a"
+                  },
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fa54bcd41b28249a22f847298a55b31df64ebaf4fd5f107bf26da00b868897c7"
+                  }
+                ],
+                "label": "HyPoPy 2D, loose",
+                "color": "#ffd700",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "int64",
+                    "sha256": "23c379d6c0f22ef64cdef873fd530df1f1419b4a3935e9323d5f1d82ca697b6a"
+                  },
+                  {
+                    "shape": [
+                      10
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b02816dfd6c61a538e898b16854071191f1054db8862a235e42ddccdb86dfd30"
+                  }
+                ],
+                "label": "HyPoPy 2D, restrictive",
+                "color": "#00c4ff",
+                "linestyle": "None",
+                "marker": "D"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "b"
+            ],
+            "legend": [
+              "3D, reconstructed layer",
+              "HyPoPy 2D, loose",
+              "HyPoPy 2D, restrictive"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_Batch\\network_statistics_20mg.json": {
+      "sha256": "ecb8bc6d472af312d0695e4544ce6ae34ef11392dc73c90473b54c8b6b3482a6",
+      "bytes": 8486
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_Batch\\pores3d.json": {
+      "sha256": "5bc341a4cc0c1b53227357cd3f7859f7fd0f8c0a221b77fa24d1905a93b00d25",
+      "bytes": 19857
+    }
+  },
+  "outputs": {
+    "sem/Rekonstruktion_Batch/final_evaluation/final_evaluation.json": {
+      "format": ".json",
+      "sha256": "d35554f9e6fdfe22820a3babc1be2e9304f23e69e40dd7bc5b478469dedff15c"
+    },
+    "sem/Rekonstruktion_Batch/final_evaluation/final_evaluation.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    },
+    "sem/Rekonstruktion_Batch/final_evaluation/final_evaluation_per_image.csv": {
+      "format": ".csv",
+      "sha256": "0ff3d6ef263a18f673b417684bb6d7d2ba6166cad8cbcd62b293e7f85f1563e7"
+    }
+  }
+}

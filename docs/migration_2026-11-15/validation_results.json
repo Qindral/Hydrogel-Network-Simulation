@@ -1,0 +1,73 @@
+{
+  "reference_python_files": 113,
+  "current_python_files": 113,
+  "byte_identical_scientific_library_files_except_config": 46,
+  "byte_identical_unconsolidated_workflow_files": 48,
+  "original_workflows": 52,
+  "current_entry_files": 50,
+  "src_suite": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "58",
+    "time": "314.754",
+    "timestamp": "2026-11-15T21:43:47.942032+01:00",
+    "hostname": "Blackbox"
+  },
+  "final_suite": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "63",
+    "time": "268.723",
+    "timestamp": "2026-11-15T21:53:08.739444+01:00",
+    "hostname": "Blackbox"
+  },
+  "scientific_stdout_src_vs_final_identical": false,
+  "scientific_stdout_lines_compared": 95,
+  "scientific_stdout_equal_lines": 94,
+  "iterative_repeat_diagnostics": [
+    "5.98 (true 6); dF [762333.0, -188.0] vs penalty [30.0, 26.0]; keep [True, False]",
+    "5.99 (true 6); dF [762638.0, -210.0] vs penalty [30.0, 26.0]; keep [True, False]"
+  ],
+  "workflow_comparisons": {
+    "isotropic": {
+      "job_count": 1,
+      "configuration_and_output_equal": true,
+      "production_simulation_called": false
+    },
+    "z": {
+      "job_count": 1,
+      "configuration_and_output_equal": true,
+      "production_simulation_called": false
+    },
+    "threshold_sensitivity": {
+      "csv_bytes_equal": true,
+      "image_and_hypopy_mocked": true,
+      "production_data_accessed": false
+    }
+  },
+  "module_and_file_imports_after_consolidation": 50,
+  "all_python_files_ast_parse": true,
+  "agent_instruction_files_identical": true,
+  "packaging": {
+    "wheel": "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\repository_migration_20261115\\distributions\\hydrogel_network_simulation-0.1.0.dev0-py3-none-any.whl",
+    "sdist": "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\repository_migration_20261115\\distributions\\hydrogel_network_simulation-0.1.0.dev0.tar.gz",
+    "sha256": {
+      "hydrogel_network_simulation-0.1.0.dev0-py3-none-any.whl": "b04c6db226b3dfd1bf38a75cf622e47b96ffd6e3a3cd420336594d23330b06f4",
+      "hydrogel_network_simulation-0.1.0.dev0.tar.gz": "dd786b2048abbedf417dd6525c80e2e6a254ff53f9161f554fe1d6cb89ba580b"
+    },
+    "wheel_import_and_pre_src_pickle": true,
+    "sdist_contains_workflows_and_test_fixtures": true,
+    "fresh_dependency_resolution_tested": false,
+    "dependencies_reused_from_reference_environment": true,
+    "private_data_packaged": false,
+    "license_chosen": false,
+    "published": false,
+    "wheel_portable_contracts_passed": 5
+  },
+  "license_and_upstream_rights_pending": true,
+  "full_52_to_15_consolidation_complete": false
+}

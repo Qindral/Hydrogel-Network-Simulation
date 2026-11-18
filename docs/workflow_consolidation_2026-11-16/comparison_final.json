@@ -1,0 +1,15 @@
+{
+  "case": "final",
+  "reference_stage": "reference2",
+  "candidate_stage": "cli",
+  "status": "passed",
+  "input_sha256_equal": true,
+  "exact_plot_data_and_labels": true,
+  "output_format_names_and_structure_equal": true,
+  "table_values_and_png_pixels_equal": true,
+  "pdf_bytes_compared": false,
+  "actual_numerical_and_export_functions_executed": true,
+  "numerical_stubs": false,
+  "reference_inputs": 2,
+  "exported_files": 3
+}

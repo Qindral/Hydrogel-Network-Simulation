@@ -1,0 +1,16 @@
+{
+  "python_sources": 113,
+  "changed_python_sources": [],
+  "main_guards": 52,
+  "mapped_scripts": 52,
+  "unmapped_entrypoints": [],
+  "notebooks": [],
+  "runtime_tools": "blocked by process startup permissions",
+  "documentation_outputs": [
+    "inventory.json",
+    "inventory.md",
+    "migration_map.md",
+    "report.md",
+    "static_candidates.md"
+  ]
+}

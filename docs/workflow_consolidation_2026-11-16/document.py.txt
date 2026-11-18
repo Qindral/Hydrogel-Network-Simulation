@@ -1,0 +1,135 @@
+import ast, json, pathlib, shutil
+R=pathlib.Path.cwd(); D=R/"docs/workflow_consolidation_2026-11-16"
+B=pathlib.Path((D/"reference_location.txt").read_text(encoding="utf8").strip())
+inv=json.loads((R/"docs/phase3_2026-11-16/workflow_inventory.json").read_text(encoding="utf8"))
+lp=R/"docs/migration_2026-11-15/migration_ledger.json"; ledger=json.loads(lp.read_text(encoding="utf8"))
+evidence={e["file"]:e for e in inv["executables"]}
+notes={
+"data_chapter_crops":("A,E","Private TIFF/ROI-Crops, Kreuzungsfits und 3D-Ansichten statt reiner Berichterstellung; kein synthetischer Gesamtvergleich."),
+"diameter_comparison":("B,C,D","Gleiches Skelett gegenüber neu generiertem Netz ist wissenschaftlicher Vergleichsmodus. Wiederverwendung von cube_particles.run bereits vorhanden."),
+"amsden_fit":("C,E","Anpassung mit Unsicherheitsauswertung und eigener Mess-/Wassernormalisierung; keine reine Exportvariante."),
+"cube_complete_run":("C,D","Geometrische Schnitte in drei Richtungen, HyPoPy und sechs SPT-Größen; andere Geometriequelle und Stichprobe als frei parametrierter Würfel."),
+"cube_particles":("B,C,D","Wiederverwendbarer run(cfg,out,net) existiert bereits. Weitere Startfassade bringt keine belegte Redundanzreduktion."),
+"cube_uncertainty":("C,D","Seed-/Parameterbereichsensemble; neue statistische Gesamtregression fehlt, Einzel-Seed-Test genügt nicht."),
+"diffusion_match":("B,C","phi-/Konturlängensuche gegen sechs Messgrößen; GPU, Wasser-/Trackcaches und externe MSD-Pipeline. Keine neue Gesamtreferenz der Suche."),
+"diffusion_match_chapter":("B,C","Andere Zielfunktion und Stichprobe: Durchmesser/phi gegen Kapitel-Amsdenziele der 35/50-nm-Partikel."),
+"diffusion_match_loc":("C","Bestehende Netze mit/ohne gemessenen Lokalisierungsfehler, andere Trackseeds und ausgewählte Punkte; keine neue vollständige BD/MSD-Referenz."),
+"dynamic_scan":("C,F","Monte Carlo beweglicher Fibrillen mit dynamischen Bindungen statt starrer Brownian Dynamics; anderes physikalisches Modell."),
+"spt_comparison":("C,E","Messvergleich und phi-Scan als Schwellungsdiagnostik, eigene Referenzen; andere Zielfunktion als Parameter-Matching."),
+"expansion_network":("B","Isotrope Expansion von sieben Slabs und SEM-Würfel mit verschiedenen Erhaltungs-/Gewichtungszielen; nicht z-only."),
+"expansion_z":("B","Nur z verändert, x/y und Kontakte erhalten; anderes lineares Optimierungsproblem. Zusammenlegung könnte NumPy/BLAS-Initialisierungsreihenfolge durch Thread-Umgebung ändern."),
+"expansion_diffusion":("B,C","Zwei Varianten bereits in einer Datei; isotrope/z-expandierte Eingaben und Boxen getrennt erhalten, bisheriger Umgebungsselektor unverändert."),
+"expansion_z_diffusion":("B,C","Bereits früher integriert; z-expandierte anisotrope Box ist nicht isotrope Expansion."),
+"figures":("E,F","Referenzlauf konkret blockiert: historische state_wet/state_sem_fit-Caches unvollständig. Historische Abbildungen bleiben reproduzierbar erreichbar."),
+"figures_apartment_dummy":("E,F","Referenzlauf konkret blockiert: apartment_dummy/summary.json fehlt. Andere Einheiten (cm/m²) als nm-Netzberichte."),
+"figures_data_chapter":("E","Eigenes Kapitelbündel aus Crops, Expansion und Durchmessern; echter Referenzexport mit 22 Dateien bestanden. Kein zweiter identischer Ablauf; Sammeldatei wäre unnötig groß."),
+"network_states":("B,F","Historische wet-/sem_fit-Zustände nach altem SEM-Fit; andere Hypothesen als heutiges kalibriertes Netz."),
+"sem_parameter_fit":("B,F","Historische q-/Lp-Gittersuche mit ursprünglicher Scoregewichtung; Entfernung verhindert historische Ergebnisreproduktion."),
+"sem_parameter_refine":("B,F","Andere Tiefen-, Preprocessing- und Scorevarianten als erster Fit, keine identischen Zielfunktionen."),
+"apartment_dummy":("C,D,F","Benchmark mit periodischen Räumen/Türen in cm statt nm-Netz; andere Geometrie und Partikelgrößen."),
+"cube_calibration":("B","Generatoroptimierung gegen Rekonstruktionsstatistik, Kontakte und Schwellenwerte; nicht Simulation festgelegter Parameter."),
+"cube_measured":("B,C,D","Kalibriertes Netz mit Geometrie, Druckprüfung, BD und SEM; eigener cube_<state>_*.pkl-Cachevertrag."),
+"sem_rod_pores3d":("A,D","Begrenzter rekonstruierter sichtbarer Slab statt periodischer Würfel oder 2D-Schwellenwertanalyse; vollständige frische Workflowregression fehlt."),
+"threshold_user_rule":("D","Nutzerregel und Sensitivität bereits integriert, HyPoPy als einzige Porenmessimplementierung; bestehender Selektor erhalten."),
+"threshold_rule_sensitivity":("D","Bereits früher integriert; Tiefen-/Schwellensensitivität bleibt getrennte fachliche Variante."),
+"cube_print":("F","Periodisch generierter ausgeschnittener Würfel nach Stabdurchmesser skaliert; anderer Rand-/Skalierungsvertrag als porennormierter Druck."),
+"cube_print_pores":("D,F","Druckwürfel nach Durchmesser oder mittlerer Pore skaliert, beschnittenes Porennetz; nicht identisch mit cube_print."),
+"sem_print_model":("A,F","Rekonstruiertes Bild auf gravierter Platte mit Label/Stützen; andere Geometrie als freier Druckwürfel."),
+"renderer_calibration_auto":("A","Automatische Linien auf drei Crops, vierter Testcrop; andere Stichprobe/Linienquelle als Segment- oder Ganzbildkalibrierung."),
+"renderer_calibration_image":("A","Gebinntes Ganzbild auf GPU, linked/unlinked; andere Auflösung und Optimierungsgröße als Cropkalibrierung."),
+"run_pipeline":("A,D,E","Sechs separate Prozesse bleiben erhalten; letzter Prozess report.py --mode final. Routing getestet, kein frischer privater Sechsschrittlauf."),
+"sem_fibres_convergence":("A","Letzten Checkpoint fortsetzen statt neue Rekonstruktion; Zustands-/Checkpointvertrag und blockweise Laufzeiten brauchen eigene Regression."),
+"sem_fibres_iterative":("A","BSE/SE-Rekonstruktion mit Linken, Längenlimits und BIC-Pruning; anderer Startzustand als Konvergenzfortsetzung."),
+"sem_interactive":("A","GUI mit Ereignissen und CPT-nm/Lyo-µm-Profilen; Headless Routing beweist kein interaktives Verhalten."),
+"sem_joint_bse_se":("A","Gemeinsame Tiefen zweier Detektoren, SE-Hintergrund/Rauschmodell; andere Unbekannte als BSE-only."),
+"sem_rod_batch":("A","Eigener spawn-Prozess pro Bild und globale Pixelkonfiguration; Prozessisolation darf nicht durch In-Process-Modus ersetzt werden."),
+"sem_rod_calibration_iter1":("A","Manuell segmentierte Crops, schreibt RECON_ITER1_OUT (Seg2); eigene Kalibrierung und Bildauswahl."),
+"sem_rod_full_image":("A","Fixierter Renderer aus historischem RECON_OUT, nicht aktuellem Seg2; Umleitung würde das Referenzmodell ändern."),
+"sem_rod_full_recalibration":("A","Nachfolgende Pipelinephase mit Renderer-/Skalen-/Dickenfit und anderen freien Parametern, kein Parameteralias."),
+"detection_vs_manual":("A","Detektion gegen handgezeichnete Linien und Matchingkennzahlen, keine Rendereroptimierung."),
+"dummy_crop":("A","Kleine reale Crop-Pipeline mit zwei Varianten, kein von privaten Daten unabhängiger synthetischer Datensatz."),
+"position_refinement_test":("A","Laterale Linienposition über Gaussian-Strokes/Chi², andere Unbekannte als Tiefen-/Rendererkalibrierung."),
+"renderer_transfer_test":("A","Vergleicht historische Kalibrierer auf anderen Bildern; externe Validierung statt erneuter Kalibrierung."),
+"sem_synthetic_check":("A,B,D","Bekanntes Netz -> synthetisches SEM -> Rekonstruktion -> Wahrheit; eigener Validierungsworkflow. Gesamtworkflow nicht neu ausgeführt, kleinere bekannte Antworten in Tests."),
+}
+merged={
+"sem_final_evaluation":("A,E","final","cli","reference2","Tabellierung/Abbildung der Batchstatistik und 3D-Poren, keine Refits."),
+"sem_joint_summary":("A,E","joint_summary","cli","reference","Zusätzliche gepoolte Skalenfits der Joint-Kreuzungen, keine reine Cachevisualisierung."),
+"figures_cube":("B,E","cube","cli2","reference","Kalibriertes Netz: Tabellen, Netzansichten und Workbook, keine neuen Netzfits."),
+"figures_complete_run":("C,D,E","complete","cli2","reference","Vollständiger Lauf: echte HyPoPy-Local-Thickness-Karte aus drei Schnitten erneut berechnet."),
+"figures_cube_particles":("C,D,E","particles","cli","reference","Partikelwürfel: BD/SPT/FRAP und Amsden-/Porenplots aus bestehenden Ergebnissen."),
+"figures_diffusion_chapter":("C,E","chapter","cli","reference","Kapitel-phi-Scan und Endnetze: eigene Amsden-/Porentabellen."),
+}
+def esc(s): return str(s).replace("|","&#124;").replace("\n"," ")
+def tick(s): return chr(96)+esc(s)+chr(96)
+contracts=[]
+for i,(old,r) in enumerate((x for x in ledger.items() if x[0].startswith("scripts/") and x[1]["entry_function"]),1):
+    initial=old if old in evidence else r["target"]; e=evidence[initial]; stem=pathlib.Path(old).stem
+    comparison=None
+    if stem in merged:
+        cats,case,stage,ref,purpose=merged[stem]
+        reason="Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+        status="Alt-Neu-Ausgaberegression bestanden; keine frische BD-/Netzneuberechnung."
+        risk="mittel" if stem in ("sem_joint_summary","figures_complete_run") else "niedrig"
+        comparison=json.loads((B/stage/case/"comparison.json").read_text(encoding="utf8"))
+        shutil.copy2(B/stage/case/"comparison.json",D/f"comparison_{case}.json")
+        for s in (ref,stage):
+            dest=D/"regression_contracts"/s/case; dest.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(B/s/case/"contract.json",dest/"contract.json")
+    else:
+        cats,reason=notes[stem]; purpose=e["docstring"]
+        status="Keine neue vollständige Workflowregression; unverändert erhalten."
+        if stem=="figures_data_chapter": status="Referenzexport bestanden, kein Umbau/Alt-Neu-Vergleich."
+        if stem in ("figures","figures_apartment_dummy"): status="Referenzlauf an fehlenden Caches blockiert."
+        risk="mittel" if cats=="E" else "hoch"
+    variant=r["variant"]
+    command="python "+r["target"]
+    if variant and variant.startswith("--mode"): command+=" "+variant
+    elif variant:
+        name,value=variant.replace(" (default)","").split("=")
+        command="$env:"+name+"='"+value+"'; "+command
+    contracts.append(dict(workflow_id=f"WF-{i:03}",original_script=old,reference_source=initial,
+      target=r["target"],entry_function=r["entry_function"],selector=variant,command_powershell=command,
+      categories=cats.split(","),purpose=purpose,risk=risk,reason=reason,validation=status,
+      configuration=e["configuration_references"],source_evidence=e,comparison=comparison,
+      confidence={"mapping":"hoch: Datei und Definition geprüft","static_io":"mittel: AST-Kandidaten, kein vollständiger Laufzeitgraph","scientific_equivalence":"nur protokollierter Vergleichsumfang, sonst nicht nachgewiesen"}))
+assert len(contracts)==52
+(D/"workflow_contracts.json").write_text(json.dumps(dict(date="2026-11-16",initial_entry_files=50,workflow_count=52,contracts=contracts),ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+lines=["# Workflow-Inventar und funktionale Verträge","",
+"Stand 2026-11-16: **52 Varianten, 50 Startdateien vor dieser Phase, 47 danach.** Zusätzlich ein unabhängiges Beispiel examples/periodic_coordinates.py.",
+"Kategorien als Mehrfachzuordnung: A Rekonstruktion, B Netz/Expansion, C Diffusion, D Porengeometrie, E Berichte, F Zusatz/Historie.",
+"Belegt sind Zuordnung, AST-Definitionen, direkte Parameter und ausdrücklich ausgeführte Vergleiche. Aufruf-/I/O-/Formatsignale sind statische Kandidaten; dynamische Imports, indirekte Bibliotheksparameter und externe Nutzer können darüber hinausgehen. Keine Löschentscheidung aus fehlenden statischen Aufrufen.",
+"Vollständige maschinenlesbare Verträge mit Import-/Call-/I/O-/Pfad-/Seiteneffektbelegen: [workflow_contracts.json](docs/workflow_consolidation_2026-11-16/workflow_contracts.json). Quellzeilen beziehen sich auf den gesicherten Referenzstand, aktuelle Ziele sind separat angegeben. Transitive Bibliotheks-I/O: [Ist-Inventar](docs/phase3_2026-11-16/workflow_inventory.json).",
+"Einheiten bleiben wie im Original: fibrilläre Geometrie nm, Diffusion an den jeweiligen Schnittstellen nm²/s oder µm²/s, Zeit s/FPS; Apartment cm und m², Druck mm. Kein neues Typsystem oder Laufzeit-Schema eingeführt; vorhandene Parameter-/Dateiverträge bleiben maßgeblich.",
+"Direkte Konfigurationswerte und ihre Verwendung stehen vollständig im JSON, lokale Funktionsargumente unter definitions/signature. Formate sind Lese-/Schreibkandidaten, keine Behauptung einer Ausgabe in jedem Lauf.",
+""]
+matrix=["# Vollständige Workflow-Migrationsmatrix","",
+"Alle 52 Varianten erreichbar. Sechs alte Startdateien durch drei echte Implementierungen ersetzt, zwei frühere Zusammenführungen erhalten. Aufrufe aus Repositorywurzel mit installierter Umgebung; bei Umgebungsselektoren PowerShell-Syntax.",
+"| ID | Ursprung | Neuer Aufruf | Funktion | Risiko / Validierung |","|---|---|---|---|---|"]
+for c in contracts:
+    e=c["source_evidence"]
+    matrix.append("| "+" | ".join([c["workflow_id"],tick(c["original_script"]),tick(c["command_powershell"]),tick(c["entry_function"]),c["risk"]+"; "+c["validation"]])+" |")
+    lines += [f"## {c['workflow_id']} — {pathlib.Path(c['original_script']).stem}","",
+      "| Attribut | Vertrag / Evidenz |","|---|---|",
+      "| Ursprung → Ziel | "+tick(c["original_script"])+" → "+tick(c["target"])+" |",
+      "| Einstieg | "+tick(c["command_powershell"])+"; "+tick(c["entry_function"])+" |",
+      "| Bereich / Zweck / Modelle | "+esc(",".join(c["categories"])+"; "+str(c["purpose"]))+" |",
+      "| Eingaben / Konfiguration | "+("; ".join(tick(p["name"])+" = "+tick(p["declaration"]) for p in c["configuration"]) or "Keine direkte C-Referenz; transitive/lokale Parameter im JSON.")+" |",
+      "| Ergebnis-/Cachewurzeln | "+("; ".join(tick(k)+" = "+tick(v) for k,v in e["module_bindings"].items() if any(x in k for x in ("OUT","DIR","CACHE","ROOT","SRC","FIG","LOG"))) or "Lokale Pfadbindungen/delegierte I/O im JSON.")+" |",
+      "| Formatsignale | "+esc(", ".join(e["all_literal_format_candidates"]))+" |",
+      "| Interne/externe Abhängigkeiten | "+esc("; ".join(x["source"] for x in e["imports"]))+" |",
+      "| Cache / Seiteneffekte | Originale Lese-/Schreib-/Existenzprüfungen erhalten. Konkrete Operationen im JSON unter io_candidates, module_side_effects, global_context_access, local_and_global_path_bindings; keine vollständige dynamische Zusicherung für nicht ausgeführte Workflows. |",
+      "| Validierung | "+c["validation"]+" |",
+      "| Risiko / Entscheidung | "+esc(c["risk"]+"; "+c["reason"])+" |",
+      "| Konfidenz | Zuordnung hoch, statische I/O mittel, Äquivalenz nur im Umfang protokollierter Vergleiche. |",""]
+    ledger[c["original_script"]]["reason"]=c["reason"]
+(R/"WORKFLOW_INVENTORY.md").write_text("\n".join(lines)+"\n",encoding="utf8")
+(R/"WORKFLOW_MIGRATION_MATRIX.md").write_text("\n".join(matrix)+"\n",encoding="utf8")
+lp.write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+lm=["# Migrationsbilanz aller ursprünglichen Python-Dateien","",
+"Fortgeschrieben 2026-11-16. Historischer Ausgangsbestand 113 Dateien, sämtliche Schlüssel erhalten. Herkunftspfade sind keine weiterhin vorhandenen Einstiegspunkte. Aktuelle fachliche Varianten: WORKFLOW_MIGRATION_MATRIX.md.",
+"| Ursprung | Ziel | Funktion / Variante | Status / Begründung |","|---|---|---|---|"]
+for p,r in ledger.items():
+    lm.append("| "+" | ".join([tick(p),tick(r["target"]),esc(str(r["entry_function"] or "")+" "+str(r["variant"] or "")),esc(r["status"]+": "+r["reason"])])+" |")
+(R/"docs/migration_2026-11-15/migration_ledger.md").write_text("\n".join(lm)+"\n",encoding="utf8")
+print("52 contracts, matrix and complete ledger written")

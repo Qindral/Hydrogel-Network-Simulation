@@ -1,0 +1,123 @@
+[
+  {
+    "original_file": "scripts/figures/figures_cube_particles.py",
+    "original_symbol": "user_amsden",
+    "target": "src/hydrosim/transport_analysis.py",
+    "symbol": "user_amsden",
+    "allowed_identifier_changes": {
+      "OUT": "PARTICLE_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "272576ee44feebf0f0cebf77dfc3657576140020b03ec4f13e92b8b910fc6d2b"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube_particles.py",
+    "original_symbol": "density",
+    "target": "src/hydrosim/transport_analysis.py",
+    "symbol": "density",
+    "allowed_identifier_changes": {
+      "OUT": "PARTICLE_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "07a9d05e00eb066c761a87af477aaf128006ecaf7e75801896fd535ccfcf52eb"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube_particles.py",
+    "original_symbol": "main",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "run_particles",
+    "allowed_identifier_changes": {
+      "OUT": "PARTICLE_OUT"
+    },
+    "allowed_function_rename": "run_particles",
+    "ast_sha256": "04830c6669d8c6465db3fdae02ea8a1c01acdb8b3dbda7f289e0b6dcd6536b3f"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "load",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "load",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "202b78a5f6ad9f1b51211a639bc737d74c86b6d925b3428bbc9d5082e60330f4"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "user_amsden",
+    "target": "src/hydrosim/transport_analysis.py",
+    "symbol": "user_amsden",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "272576ee44feebf0f0cebf77dfc3657576140020b03ec4f13e92b8b910fc6d2b"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "rebin",
+    "target": "src/hydrosim/transport_analysis.py",
+    "symbol": "rebin",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "f3220c894f436f974d42a55a9f03e08cd2dcf3fa8c89548e14b3b8899d2ba071"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "kr",
+    "target": "src/hydrosim/transport_analysis.py",
+    "symbol": "kr",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "34455cb81afc9a94b0915a4cf824dc37983b258d00f2b0729f55236b7d80d193"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "scan_figure",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "scan_figure",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "5749a53273d8969af1765bc3dad97a67924a94644db73729e19cdb5beb5b0f0d"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "final_figure",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "final_figure",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "b5a5dd43edd7fd8a31eb7ad8765345f89e3aeb1357fe21a0e8af6edb077c1ced"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "table",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "table",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "06277dd6aad2bba8335a2f7a51bea9e118572b83b72c5442a64b76e5de8eb0b8"
+  },
+  {
+    "original_file": "scripts/figures/figures_diffusion_chapter.py",
+    "original_symbol": "main",
+    "target": "scripts/figures/transport_report.py",
+    "symbol": "run_chapter",
+    "allowed_identifier_changes": {
+      "OUT": "CHAPTER_OUT"
+    },
+    "allowed_function_rename": "run_chapter",
+    "ast_sha256": "0e902bb454d0965cc7fff5b9b02f36ec3a0d4cadc751b0ef21234c47c9a95c82"
+  }
+]

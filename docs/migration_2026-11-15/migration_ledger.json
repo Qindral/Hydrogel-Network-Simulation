@@ -1,0 +1,793 @@
+{
+  "hydrosim/apartment.py": {
+    "target": "src/hydrosim/apartment.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/config.py": {
+    "target": "src/hydrosim/config.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/diffusion.py": {
+    "target": "src/hydrosim/diffusion.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/dynamic.py": {
+    "target": "src/hydrosim/dynamic.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/expand.py": {
+    "target": "src/hydrosim/expand.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/field.py": {
+    "target": "src/hydrosim/field.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/geometry.py": {
+    "target": "src/hydrosim/geometry.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/hypopy_bridge.py": {
+    "target": "src/hydrosim/hypopy_bridge.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/network.py": {
+    "target": "src/hydrosim/network.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/plotting.py": {
+    "target": "src/hydrosim/plotting.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/printmodel.py": {
+    "target": "src/hydrosim/printmodel.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/reference.py": {
+    "target": "src/hydrosim/reference.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/segmentation.py": {
+    "target": "src/hydrosim/segmentation.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/sem.py": {
+    "target": "src/hydrosim/sem.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/spt.py": {
+    "target": "src/hydrosim/spt.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/transport_analysis.py": {
+    "target": "src/hydrosim/transport_analysis.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/__init__.py": {
+    "target": "src/hydrosim/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "scripts/__init__.py": {
+    "target": "scripts/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "tests/layout_support.py": {
+    "target": "tests/layout_support.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "tests/test_architecture.py": {
+    "target": "tests/test_architecture.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "tests/test_validation.py": {
+    "target": "tests/test_validation.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "hydrosim/recon/backend_full.py": {
+    "target": "src/hydrosim/recon/backend_full.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/centerlines.py": {
+    "target": "src/hydrosim/recon/centerlines.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/data.py": {
+    "target": "src/hydrosim/recon/data.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/fibres_iter.py": {
+    "target": "src/hydrosim/recon/fibres_iter.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/fibrils.py": {
+    "target": "src/hydrosim/recon/fibrils.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/initial_guess.py": {
+    "target": "src/hydrosim/recon/initial_guess.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/initial_guess_full.py": {
+    "target": "src/hydrosim/recon/initial_guess_full.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/interactive.py": {
+    "target": "src/hydrosim/recon/interactive.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/joint.py": {
+    "target": "src/hydrosim/recon/joint.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/model.py": {
+    "target": "src/hydrosim/recon/model.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/optimize.py": {
+    "target": "src/hydrosim/recon/optimize.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/pipeline.py": {
+    "target": "src/hydrosim/recon/pipeline.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/pores3d.py": {
+    "target": "src/hydrosim/recon/pores3d.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/position.py": {
+    "target": "src/hydrosim/recon/position.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/renderer.py": {
+    "target": "src/hydrosim/recon/renderer.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/renderer_sparse.py": {
+    "target": "src/hydrosim/recon/renderer_sparse.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report.py": {
+    "target": "src/hydrosim/recon/report.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report_batch.py": {
+    "target": "src/hydrosim/recon/report_batch.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report_full.py": {
+    "target": "src/hydrosim/recon/report_full.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report_full_text.py": {
+    "target": "src/hydrosim/recon/report_full_text.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report_recal.py": {
+    "target": "src/hydrosim/recon/report_recal.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/report_text.py": {
+    "target": "src/hydrosim/recon/report_text.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/scale.py": {
+    "target": "src/hydrosim/recon/scale.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/score.py": {
+    "target": "src/hydrosim/recon/score.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/synthetic.py": {
+    "target": "src/hydrosim/recon/synthetic.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/tiles.py": {
+    "target": "src/hydrosim/recon/tiles.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/truthcheck.py": {
+    "target": "src/hydrosim/recon/truthcheck.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/uncertainty.py": {
+    "target": "src/hydrosim/recon/uncertainty.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/z_placement.py": {
+    "target": "src/hydrosim/recon/z_placement.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "hydrosim/recon/__init__.py": {
+    "target": "src/hydrosim/recon/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "moved",
+    "reason": "Physical src relocation; public module names preserved."
+  },
+  "scripts/analysis/data_chapter_crops.py": {
+    "target": "scripts/analysis/data_chapter_crops.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Private TIFF/ROI-Crops, Kreuzungsfits und 3D-Ansichten statt reiner Berichterstellung; kein synthetischer Gesamtvergleich."
+  },
+  "scripts/analysis/diameter_comparison.py": {
+    "target": "scripts/analysis/diameter_comparison.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Gleiches Skelett gegenüber neu generiertem Netz ist wissenschaftlicher Vergleichsmodus. Wiederverwendung von cube_particles.run bereits vorhanden."
+  },
+  "scripts/analysis/sem_final_evaluation.py": {
+    "target": "scripts/reconstruction/report.py",
+    "entry_function": "run_final",
+    "variant": "--mode final",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/analysis/sem_joint_summary.py": {
+    "target": "scripts/reconstruction/report.py",
+    "entry_function": "run_joint",
+    "variant": "--mode joint",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/analysis/__init__.py": {
+    "target": "scripts/analysis/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/diffusion/amsden_fit.py": {
+    "target": "scripts/diffusion/amsden_fit.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Anpassung mit Unsicherheitsauswertung und eigener Mess-/Wassernormalisierung; keine reine Exportvariante."
+  },
+  "scripts/diffusion/cube_complete_run.py": {
+    "target": "scripts/diffusion/cube_complete_run.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Geometrische Schnitte in drei Richtungen, HyPoPy und sechs SPT-Größen; andere Geometriequelle und Stichprobe als frei parametrierter Würfel."
+  },
+  "scripts/diffusion/cube_particles.py": {
+    "target": "scripts/diffusion/cube_particles.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Wiederverwendbarer run(cfg,out,net) existiert bereits. Weitere Startfassade bringt keine belegte Redundanzreduktion."
+  },
+  "scripts/diffusion/cube_uncertainty.py": {
+    "target": "scripts/diffusion/cube_uncertainty.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Seed-/Parameterbereichsensemble; neue statistische Gesamtregression fehlt, Einzel-Seed-Test genügt nicht."
+  },
+  "scripts/diffusion/diffusion_match.py": {
+    "target": "scripts/diffusion/diffusion_match.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "phi-/Konturlängensuche gegen sechs Messgrößen; GPU, Wasser-/Trackcaches und externe MSD-Pipeline. Keine neue Gesamtreferenz der Suche."
+  },
+  "scripts/diffusion/diffusion_match_chapter.py": {
+    "target": "scripts/diffusion/diffusion_match_chapter.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Andere Zielfunktion und Stichprobe: Durchmesser/phi gegen Kapitel-Amsdenziele der 35/50-nm-Partikel."
+  },
+  "scripts/diffusion/diffusion_match_loc.py": {
+    "target": "scripts/diffusion/diffusion_match_loc.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Bestehende Netze mit/ohne gemessenen Lokalisierungsfehler, andere Trackseeds und ausgewählte Punkte; keine neue vollständige BD/MSD-Referenz."
+  },
+  "scripts/diffusion/dynamic_scan.py": {
+    "target": "scripts/diffusion/dynamic_scan.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Monte Carlo beweglicher Fibrillen mit dynamischen Bindungen statt starrer Brownian Dynamics; anderes physikalisches Modell."
+  },
+  "scripts/diffusion/spt_comparison.py": {
+    "target": "scripts/diffusion/spt_comparison.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Messvergleich und phi-Scan als Schwellungsdiagnostik, eigene Referenzen; andere Zielfunktion als Parameter-Matching."
+  },
+  "scripts/diffusion/__init__.py": {
+    "target": "scripts/diffusion/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/expansion/expansion_diffusion.py": {
+    "target": "scripts/expansion/expansion_diffusion.py",
+    "entry_function": "main",
+    "variant": "HYDROSIM_EXPANSION_WORKFLOW=isotropic (default)",
+    "status": "retained",
+    "reason": "Zwei Varianten bereits in einer Datei; isotrope/z-expandierte Eingaben und Boxen getrennt erhalten, bisheriger Umgebungsselektor unverändert."
+  },
+  "scripts/expansion/expansion_network.py": {
+    "target": "scripts/expansion/expansion_network.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Isotrope Expansion von sieben Slabs und SEM-Würfel mit verschiedenen Erhaltungs-/Gewichtungszielen; nicht z-only."
+  },
+  "scripts/expansion/expansion_z.py": {
+    "target": "scripts/expansion/expansion_z.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Nur z verändert, x/y und Kontakte erhalten; anderes lineares Optimierungsproblem. Zusammenlegung könnte NumPy/BLAS-Initialisierungsreihenfolge durch Thread-Umgebung ändern."
+  },
+  "scripts/expansion/expansion_z_diffusion.py": {
+    "target": "scripts/expansion/expansion_diffusion.py",
+    "entry_function": "run_z",
+    "variant": "HYDROSIM_EXPANSION_WORKFLOW=z",
+    "status": "consolidated",
+    "reason": "Bereits früher integriert; z-expandierte anisotrope Box ist nicht isotrope Expansion."
+  },
+  "scripts/expansion/__init__.py": {
+    "target": "scripts/expansion/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/figures/figures.py": {
+    "target": "scripts/figures/figures.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Referenzlauf konkret blockiert: historische state_wet/state_sem_fit-Caches unvollständig. Historische Abbildungen bleiben reproduzierbar erreichbar."
+  },
+  "scripts/figures/figures_apartment_dummy.py": {
+    "target": "scripts/figures/figures_apartment_dummy.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Referenzlauf konkret blockiert: apartment_dummy/summary.json fehlt. Andere Einheiten (cm/m²) als nm-Netzberichte."
+  },
+  "scripts/figures/figures_complete_run.py": {
+    "target": "scripts/figures/network_report.py",
+    "entry_function": "run_complete",
+    "variant": "--mode complete",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/figures/figures_cube.py": {
+    "target": "scripts/figures/network_report.py",
+    "entry_function": "run_calibrated",
+    "variant": "--mode calibrated",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/figures/figures_cube_particles.py": {
+    "target": "scripts/figures/transport_report.py",
+    "entry_function": "run_particles",
+    "variant": "--mode particles",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/figures/figures_data_chapter.py": {
+    "target": "scripts/figures/figures_data_chapter.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Eigenes Kapitelbündel aus Crops, Expansion und Durchmessern; echter Referenzexport mit 22 Dateien bestanden. Kein zweiter identischer Ablauf; Sammeldatei wäre unnötig groß."
+  },
+  "scripts/figures/figures_diffusion_chapter.py": {
+    "target": "scripts/figures/transport_report.py",
+    "entry_function": "run_chapter",
+    "variant": "--mode chapter",
+    "status": "consolidated",
+    "reason": "Echte Implementierungen in fachlichem Bericht mit getrennten Profilen integriert; ursprüngliche Startdatei erst nach Vergleich entfernt."
+  },
+  "scripts/figures/__init__.py": {
+    "target": "scripts/figures/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/historical_fits/network_states.py": {
+    "target": "scripts/historical_fits/network_states.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Historische wet-/sem_fit-Zustände nach altem SEM-Fit; andere Hypothesen als heutiges kalibriertes Netz."
+  },
+  "scripts/historical_fits/sem_parameter_fit.py": {
+    "target": "scripts/historical_fits/sem_parameter_fit.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Historische q-/Lp-Gittersuche mit ursprünglicher Scoregewichtung; Entfernung verhindert historische Ergebnisreproduktion."
+  },
+  "scripts/historical_fits/sem_parameter_refine.py": {
+    "target": "scripts/historical_fits/sem_parameter_refine.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Andere Tiefen-, Preprocessing- und Scorevarianten als erster Fit, keine identischen Zielfunktionen."
+  },
+  "scripts/historical_fits/__init__.py": {
+    "target": "scripts/historical_fits/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/networks/apartment_dummy.py": {
+    "target": "scripts/networks/apartment_dummy.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Benchmark mit periodischen Räumen/Türen in cm statt nm-Netz; andere Geometrie und Partikelgrößen."
+  },
+  "scripts/networks/cube_calibration.py": {
+    "target": "scripts/networks/cube_calibration.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Generatoroptimierung gegen Rekonstruktionsstatistik, Kontakte und Schwellenwerte; nicht Simulation festgelegter Parameter."
+  },
+  "scripts/networks/cube_measured.py": {
+    "target": "scripts/networks/cube_measured.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Kalibriertes Netz mit Geometrie, Druckprüfung, BD und SEM; eigener cube_<state>_*.pkl-Cachevertrag."
+  },
+  "scripts/networks/__init__.py": {
+    "target": "scripts/networks/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/pores/sem_rod_pores3d.py": {
+    "target": "scripts/pores/sem_rod_pores3d.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Begrenzter rekonstruierter sichtbarer Slab statt periodischer Würfel oder 2D-Schwellenwertanalyse; vollständige frische Workflowregression fehlt."
+  },
+  "scripts/pores/threshold_rule_sensitivity.py": {
+    "target": "scripts/pores/threshold_user_rule.py",
+    "entry_function": "run_sensitivity",
+    "variant": "HYDROSIM_THRESHOLD_WORKFLOW=sensitivity",
+    "status": "consolidated",
+    "reason": "Bereits früher integriert; Tiefen-/Schwellensensitivität bleibt getrennte fachliche Variante."
+  },
+  "scripts/pores/threshold_user_rule.py": {
+    "target": "scripts/pores/threshold_user_rule.py",
+    "entry_function": "main",
+    "variant": "HYDROSIM_THRESHOLD_WORKFLOW=user_rule (default)",
+    "status": "retained",
+    "reason": "Nutzerregel und Sensitivität bereits integriert, HyPoPy als einzige Porenmessimplementierung; bestehender Selektor erhalten."
+  },
+  "scripts/pores/__init__.py": {
+    "target": "scripts/pores/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/printing/cube_print.py": {
+    "target": "scripts/printing/cube_print.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Periodisch generierter ausgeschnittener Würfel nach Stabdurchmesser skaliert; anderer Rand-/Skalierungsvertrag als porennormierter Druck."
+  },
+  "scripts/printing/cube_print_pores.py": {
+    "target": "scripts/printing/cube_print_pores.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Druckwürfel nach Durchmesser oder mittlerer Pore skaliert, beschnittenes Porennetz; nicht identisch mit cube_print."
+  },
+  "scripts/printing/sem_print_model.py": {
+    "target": "scripts/printing/sem_print_model.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Rekonstruiertes Bild auf gravierter Platte mit Label/Stützen; andere Geometrie als freier Druckwürfel."
+  },
+  "scripts/printing/__init__.py": {
+    "target": "scripts/printing/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/reconstruction/renderer_calibration_auto.py": {
+    "target": "scripts/reconstruction/renderer_calibration_auto.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Automatische Linien auf drei Crops, vierter Testcrop; andere Stichprobe/Linienquelle als Segment- oder Ganzbildkalibrierung."
+  },
+  "scripts/reconstruction/renderer_calibration_image.py": {
+    "target": "scripts/reconstruction/renderer_calibration_image.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Gebinntes Ganzbild auf GPU, linked/unlinked; andere Auflösung und Optimierungsgröße als Cropkalibrierung."
+  },
+  "scripts/reconstruction/run_pipeline.py": {
+    "target": "scripts/reconstruction/run_pipeline.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Sechs separate Prozesse bleiben erhalten; letzter Prozess report.py --mode final. Routing getestet, kein frischer privater Sechsschrittlauf."
+  },
+  "scripts/reconstruction/sem_fibres_convergence.py": {
+    "target": "scripts/reconstruction/sem_fibres_convergence.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Letzten Checkpoint fortsetzen statt neue Rekonstruktion; Zustands-/Checkpointvertrag und blockweise Laufzeiten brauchen eigene Regression."
+  },
+  "scripts/reconstruction/sem_fibres_iterative.py": {
+    "target": "scripts/reconstruction/sem_fibres_iterative.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "BSE/SE-Rekonstruktion mit Linken, Längenlimits und BIC-Pruning; anderer Startzustand als Konvergenzfortsetzung."
+  },
+  "scripts/reconstruction/sem_interactive.py": {
+    "target": "scripts/reconstruction/sem_interactive.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "GUI mit Ereignissen und CPT-nm/Lyo-µm-Profilen; Headless Routing beweist kein interaktives Verhalten."
+  },
+  "scripts/reconstruction/sem_joint_bse_se.py": {
+    "target": "scripts/reconstruction/sem_joint_bse_se.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Gemeinsame Tiefen zweier Detektoren, SE-Hintergrund/Rauschmodell; andere Unbekannte als BSE-only."
+  },
+  "scripts/reconstruction/sem_rod_batch.py": {
+    "target": "scripts/reconstruction/sem_rod_batch.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Eigener spawn-Prozess pro Bild und globale Pixelkonfiguration; Prozessisolation darf nicht durch In-Process-Modus ersetzt werden."
+  },
+  "scripts/reconstruction/sem_rod_calibration_iter1.py": {
+    "target": "scripts/reconstruction/sem_rod_calibration_iter1.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Manuell segmentierte Crops, schreibt RECON_ITER1_OUT (Seg2); eigene Kalibrierung und Bildauswahl."
+  },
+  "scripts/reconstruction/sem_rod_full_image.py": {
+    "target": "scripts/reconstruction/sem_rod_full_image.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Fixierter Renderer aus historischem RECON_OUT, nicht aktuellem Seg2; Umleitung würde das Referenzmodell ändern."
+  },
+  "scripts/reconstruction/sem_rod_full_recalibration.py": {
+    "target": "scripts/reconstruction/sem_rod_full_recalibration.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Nachfolgende Pipelinephase mit Renderer-/Skalen-/Dickenfit und anderen freien Parametern, kein Parameteralias."
+  },
+  "scripts/reconstruction/__init__.py": {
+    "target": "scripts/reconstruction/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  },
+  "scripts/validation/detection_vs_manual.py": {
+    "target": "scripts/validation/detection_vs_manual.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Detektion gegen handgezeichnete Linien und Matchingkennzahlen, keine Rendereroptimierung."
+  },
+  "scripts/validation/dummy_crop.py": {
+    "target": "scripts/validation/dummy_crop.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Kleine reale Crop-Pipeline mit zwei Varianten, kein von privaten Daten unabhängiger synthetischer Datensatz."
+  },
+  "scripts/validation/position_refinement_test.py": {
+    "target": "scripts/validation/position_refinement_test.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Laterale Linienposition über Gaussian-Strokes/Chi², andere Unbekannte als Tiefen-/Rendererkalibrierung."
+  },
+  "scripts/validation/renderer_transfer_test.py": {
+    "target": "scripts/validation/renderer_transfer_test.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Vergleicht historische Kalibrierer auf anderen Bildern; externe Validierung statt erneuter Kalibrierung."
+  },
+  "scripts/validation/sem_synthetic_check.py": {
+    "target": "scripts/validation/sem_synthetic_check.py",
+    "entry_function": "main",
+    "variant": null,
+    "status": "retained",
+    "reason": "Bekanntes Netz -> synthetisches SEM -> Rekonstruktion -> Wahrheit; eigener Validierungsworkflow. Gesamtworkflow nicht neu ausgeführt, kleinere bekannte Antworten in Tests."
+  },
+  "scripts/validation/__init__.py": {
+    "target": "scripts/validation/__init__.py",
+    "entry_function": null,
+    "variant": null,
+    "status": "retained",
+    "reason": "Existing implementation retained; no evidence justifies removing scientific/history variants."
+  }
+}

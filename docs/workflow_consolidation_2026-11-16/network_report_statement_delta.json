@@ -1,0 +1,301 @@
+{
+  "removed": [
+    {
+      "sha256": "9ed5b8ff8ed602808f0b160bc52816158489b98bc7de47bd0ad9e8bc7cb411b3",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "FIG = STATE_DIR / 'figures_cube'"
+        }
+      ]
+    },
+    {
+      "sha256": "ba7fc10efe9a186400cb82158f593375b80931f566266effb6b533eaa57364ab",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_sem(img_meas, img_syn, thr_meas, thr_syn, px):\n    \"\"\"Measured image 013 and the synthetic image of the calibrated network (block, no tiling), each with the\n    HyPoPy masks of the rule thresholds (loose yellow, restrictive blue).\"\"\"\n    from hydrosim import hypopy_bridge as hb\n    lo, hi = np.percentile(img_meas, [0.5, 99.9])\n    w = P.WIDTH['full'] / 2\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['full'], w / P.RATIO), layout=None)\n        for i, (img, thr) in enumerate(((img_meas, thr_meas), (img_syn, thr_syn))):\n            ax = fig.add_axes([i / 2, 0, 0.5 - 0.004, 1])\n            ax.imshow(_crop(img), cmap='gray', vmin=lo, vmax=hi, interpolation='nearest')\n            ax.set_axis_off()\n            for t, colr in ((thr[0], P.LOOSE_CONTOUR), (thr[1], P.STRICT_CONTOUR)):\n                ax.contour(_crop(hb.cleaned_mask(img, t)).astype(float), levels=[0.5], colors=[colr], linewidths=0.4)\n            P.panel_label(ax, 'AB'[i], color='white')\n            P.scalebar(ax, SCALEBAR_NM / px, f'{SCALEBAR_NM:.0f} nm')\n        P.save(fig, FIG / 'sem_measured_vs_synthetic.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "196d1043badfe4dc70674227e909ee9076266f034f824371ece7f869f3d0d3c7",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_calibration(cal, meas):\n    \"\"\"z = (simulation - mean of the measured images) / their sd for every target and calibration network.\"\"\"\n    keys = list(C.CUBE_CAL_TARGETS)\n    groups = [('cube300_D85', 'cube, 85 nm', 's', P.CAT_A), ('block_D85', 'block, 85 nm', '^', P.CAT_B)]\n    if D != 'D60':\n        groups.append(('block_D60', 'block, 60 nm', 'D', P.SINGLE))\n    groups.append((f'block_{D}', f'block, {C.SEM_VISIBLE_DEPTH_NM:g} nm', 'o', P.REFERENCE))\n    off = {g[0]: 0.18 * (i - (len(groups) - 1) / 2) for i, g in enumerate(groups)}\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.axvspan(-1, 1, color='0.85', lw=0)\n        ax.axvspan(-2, -1, color='0.93', lw=0)\n        ax.axvspan(1, 2, color='0.93', lw=0)\n        y = np.arange(len(keys))[::-1]\n        for gi, (g, lab, mk, (fc, ec)) in enumerate(groups):\n            sub = cal[(cal['group'] == g) & (cal['adhesion_gap_nm'] == 0)]\n            if sub.empty:\n                continue\n            for j, (_, r) in enumerate(sub.iterrows()):\n                z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]\n                ax.plot(z, y + off[g], mk, color=ec, mfc=fc, alpha=0.7, label=lab if j == 0 else None)\n        sel = cal[(cal['group'] == f'block_{D}') & np.isclose(cal['phi_target'], C.CUBE_PHI) & (cal['Lp_nm'] == C.CUBE_PERSISTENCE_NM) & (cal['adhesion_gap_nm'] == C.CUBE_ADHESION_GAP_NM)]\n        for j, (_, r) in enumerate(sel.iterrows()):\n            z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]\n            ax.plot(z, y + off[f'block_{D}'], 'o', ms=7, mfc='none', mec='black', mew=1.0, label=f'chosen, \u03c6 = {C.CUBE_PHI:g}' if j == 0 else None)\n        ax.axvline(0, color='black', lw=0.8)\n        ax.set_yticks(y)\n        ax.set_yticklabels([TARGET_LABELS[k] for k in keys])\n        ax.set_xlabel('(simulation \u2212 measured mean) / measured SD')\n        ax.set_xlim(-4, 4)\n        ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7, handletextpad=0.2, columnspacing=0.6)\n        P.save(fig, FIG / 'calibration_z_scores.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "492a4d1aaba3119dc206adc839754178277b123a0fb070f064cc2c2488611733",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_lp(cal, meas):\n    \"\"\"Reconstructed persistence length against the true one of the network (block, no adhesion).\"\"\"\n    sub = cal[cal['group'].str.startswith('block') & (cal['adhesion_gap_nm'] == 0)].sort_values('Lp_nm')\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['half'], P.WIDTH['half'] / P.RATIO))\n        for key, (fc, ec), mk, lab in (('Lp3d_nm', P.CAT_A, 'o', '3D'), ('Lp2d_nm', P.CAT_B, 's', '2D')):\n            mu, sd = (meas[key].mean(), meas[key].std(ddof=1))\n            ax.axhspan(mu - sd, mu + sd, color=fc, alpha=0.2, lw=0)\n            ax.axhline(mu, color=ec, lw=0.8, ls=':')\n            ax.plot(sub['Lp_nm'], sub[key], mk, color=ec, mfc=fc, label=f'{lab}, simulated')\n        ax.axvline(C.CUBE_PERSISTENCE_NM, color='black', lw=1.2, ls=P.DASH_THEORY)\n        ax.set_xscale('log')\n        P.add_log_minor_ticks(ax, 'x')\n        from matplotlib.ticker import FixedLocator, FixedFormatter\n        ticks = [200, 300, 500, 1000]\n        ax.xaxis.set_major_locator(FixedLocator(ticks))\n        ax.xaxis.set_major_formatter(FixedFormatter([str(t) for t in ticks]))\n        ax.set_xlim(220, 1150)\n        ax.set_xlabel('True persistence length (nm)')\n        ax.set_ylabel('Reconstructed $L_p$ (nm)')\n        ax.legend(loc='lower right')\n        P.save(fig, FIG / 'persistence_length_calibration.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "0f7350f62358b0e29b27440d6bd892d4b2cfb7fa780becbe8bfdae7431b31c07",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_pores(geo, hyp_cube, hyp_meas, pores3d_meas):\n    \"\"\"3D cavity size distribution of the cube with the 2D HyPoPy local thickness (rule thresholds).\"\"\"\n    counts, edges = geo['lt_hist']\n    n2 = len(counts) // 2 * 2\n    counts, edges = (counts[:n2].reshape(-1, 2).sum(1), edges[:n2 + 1:2])\n    x = 0.5 * (edges[1:] + edges[:-1])\n    w = counts / counts.sum() / np.diff(edges)\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.fill_between(x, w, step='mid', color=P.SINGLE[0], alpha=0.6, lw=0.5, ec=P.SINGLE[1], label='3D cavity size, cube')\n        top = 1.15 * w.max()\n        rows = [('restrictive, measured', hyp_meas['lt_mean_restriktiv_nm'], P.CAT_B, 's', 0.9), ('restrictive, cube', [hyp_cube['lt_mean_restriktiv_nm'], 0], P.CAT_B, 'o', 0.8), ('loose, measured', hyp_meas['lt_mean_lose_nm'], P.CAT_A, 's', 0.7), ('loose, cube', [hyp_cube['lt_mean_lose_nm'], 0], P.CAT_A, 'o', 0.6), ('3D visible layer, measured', pores3d_meas, P.REFERENCE, 's', 0.5)]\n        for lab, (mu, sd), (fc, ec), mk, yf in rows:\n            ax.errorbar(mu, yf * top, xerr=sd if sd else None, fmt=mk, color=ec, mfc=fc, elinewidth=0.8, capsize=2.0, capthick=0.8, label=f'{lab}: {mu:.0f} nm', zorder=3)\n        ax.set_xlabel('Pore size (nm)')\n        ax.set_ylabel('Volume fraction density (nm$^{-1}$)')\n        ax.set_xlim(0, max(120.0, hyp_meas['lt_mean_lose_nm'][0] * 1.4))\n        ax.set_ylim(0, 1.05 * top)\n        ax.legend(loc='upper right', fontsize=7)\n        P.save(fig, FIG / 'pore_sizes_cube_vs_measured.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "62bdd5d0a35939920e3ac15b5b246c678289b9880e872edfeba6c0af66268405",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_diffusion(bd, geo, dls, spt):\n    t = pd.DataFrame(bd)\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.errorbar(t['diameter_nm'], t['D_steric'], yerr=t['D_steric_err'], fmt='o-', color=P.CAT_A[1], mfc=P.CAT_A[0], lw=1.0, elinewidth=0.8, capsize=2.0, capthick=0.8, label='steric (Brownian dynamics)', zorder=3)\n        ax.plot(t['diameter_nm'], t['F_hydro'], 's--', color=P.CAT_B[1], mfc=P.CAT_B[0], lw=1.0, label='hydrodynamic (Brinkman)')\n        ax.plot(t['diameter_nm'], t['D_total'], '^-', color=P.SINGLE[1], mfc=P.SINGLE[0], lw=1.2, label='total')\n        g = geo['geometry']\n        for key, ls, lab, ha in (('throat_diameter_mean_nm', '-', 'throat ', 'right'), ('cavity_lt_mean_nm', '--', ' cavity', 'left')):\n            ax.axvline(g[key], color='black', lw=0.8, ls=ls)\n            ax.text(g[key], 1.02, lab, transform=ax.get_xaxis_transform(), fontsize=7, ha=ha)\n        for d in dls.values():\n            ax.axvline(d, color=P.size_color(d, dls)[1], lw=0.8, alpha=0.7)\n        for i, m in enumerate(spt):\n            ax.errorbar(m['dls_diameter_nm'], m['D_ratio'], yerr=m['D_ratio_err'], fmt='s', ms=5, color=P.REFERENCE[1], mfc=P.REFERENCE[0], elinewidth=0.8, capsize=2.0, capthick=0.8, zorder=4, label='SPT, 20 mg/mL (measured)' if i == 0 else None)\n        ax.set_xscale('log')\n        P.add_log_minor_ticks(ax, 'x')\n        ax.set_xlim(0.8, 2000)\n        ax.set_ylim(-0.03, 1.05)\n        ax.set_xlabel('Particle diameter d (nm)')\n        ax.set_ylabel('$D$ / $D_0$')\n        ax.legend(loc='upper right', fontsize=7)\n        P.save(fig, FIG / 'diffusion_vs_particle_size.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "86398f73bac21d81070158b344e950ff8d479e1ef10144e221dff50f5274ef68",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def fig_network(net):\n    box = net.box\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['half'], P.WIDTH['half']))\n        ax = fig.add_subplot(111, projection='3d')\n        cmap = plt.get_cmap('viridis')\n        for line, k in zip(net.lines, net.kinds):\n            if k not in ('fibril', 'end'):\n                continue\n            p = line - box * np.floor(line[:1] / box)\n            p = p - box * np.floor(p / box)\n            cut = np.flatnonzero(np.abs(np.diff(p, axis=0)).max(1) > 0.5 * box.min()) + 1\n            for part in np.split(p, cut):\n                if len(part) > 1:\n                    ax.plot(*part.T, color=cmap(float(part[:, 2].mean() / box[2])), lw=0.4, rasterized=True)\n        for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):\n            setter(0, box[0])\n        ax.set_box_aspect((1, 1, 1))\n        ax.grid(False)\n        ax.set_xlabel('x (nm)', labelpad=-6)\n        ax.set_ylabel('y (nm)', labelpad=-6)\n        ax.set_zlabel('z (nm)', labelpad=-6)\n        ax.tick_params(labelsize=6, pad=-2)\n        P.save(fig, FIG / 'cube_network_3d.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "2123ad3afd0f23907fb463d873a129e3f553a18af0c0cc448052a676da5fe77a",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "def main():\n    warnings.filterwarnings('ignore')\n    sys.path.insert(0, str(C.HYDRO_ANALYSIS_ROOT))\n    from hydro_analysis.core.io import get_dls_labels\n    from hydrosim.recon import pipeline\n    FIG.mkdir(parents=True, exist_ok=True)\n    net, geo, pr, bd, sem = (cache('network'), cache('geometry'), cache('print'), cache('diffusion'), cache(f'sem_{D}'))\n    meas = measured()\n    cal = calibration()\n    rule = json.loads((C.CUBE_CAL_OUT / f'block_{D}' / 'measured_hypopy_rule.json').read_text(encoding='utf-8'))\n    rule = pd.DataFrame([dict(v, image=k) for k, v in rule.items()])\n    hk = ('lt_mean_lose_nm', 'lt_mean_restriktiv_nm', 'Porenanteil_lose', 'Porenanteil_restriktiv')\n    hyp_meas = {k: [rule[k].mean(), rule[k].std(ddof=1)] for k in hk}\n    por = json.loads((C.RECON_BATCH_OUT / 'pores3d.json').read_text(encoding='utf-8'))\n    p3 = [v['lt_mean_nm'] for v in por.values() if v['signal'] == 'BSE' and v['pixel_nm'] < 1]\n    dls = {k: float(v) for k, v in get_dls_labels().items()}\n    pt = cal[(cal['group'] == f'block_{D}') & np.isclose(cal['phi_target'], C.CUBE_PHI) & (cal['Lp_nm'] == C.CUBE_PERSISTENCE_NM) & (cal['adhesion_gap_nm'] == C.CUBE_ADHESION_GAP_NM)]\n    img_meas, meta = pipeline.load_image(C.RECON_BATCH_IN / f'{REF}.tif')\n    if len(pt):\n        r = pt.iloc[0]\n        img_syn = np.load(Path(r['path']) / 'synthetic_sem.npy')\n        thr_syn = (r['hyp_rec_low'], r['hyp_rec_high'])\n    else:\n        img_syn = np.load(C.OUTPUT_ROOT / C.CUBE_STATE / f'synthetic_sem_{D}.npy')\n        thr_syn = (sem['hypopy']['low'], sem['hypopy']['high'])\n    thr_meas = (rule.set_index('image').loc[REF, 'low'], rule.set_index('image').loc[REF, 'high'])\n    fig_sem(img_meas, img_syn, thr_meas, thr_syn, meta['pixel_nm'])\n    fig_calibration(cal, meas)\n    fig_lp(cal, meas)\n    fig_pores(geo, sem['hypopy'], hyp_meas, [float(np.mean(p3)), float(np.std(p3, ddof=1))])\n    spt = json.loads((C.OUTPUT_ROOT / 'spt_comparison' / 'spt_comparison.json').read_text(encoding='utf-8'))['measured']\n    fig_diffusion(bd, geo, dls, spt)\n    fig_network(net)\n    print_sum = json.loads(next((C.OUTPUT_ROOT / f'print_{C.PRINT_EDGE_MM:g}mm').glob('*_summary.json')).read_text(encoding='utf-8'))\n    path = STATE_DIR / 'hydrogel_cube_results.xlsx'\n    with pd.ExcelWriter(path) as xw:\n        pd.DataFrame([{'parameter': k, 'value': getattr(C, k)} for k in dir(C) if k.isupper()]).astype(str).to_excel(xw, sheet_name='config', index=False)\n        meas.to_excel(xw, sheet_name='measured_network_stats', index=False)\n        rule.to_excel(xw, sheet_name='measured_hypopy_rule', index=False)\n        cal.drop(columns=['path']).to_excel(xw, sheet_name='calibration_points', index=False)\n        pd.DataFrame([geo['geometry']]).to_excel(xw, sheet_name='cube_geometry_3d', index=False)\n        pd.DataFrame(geo['access']).to_excel(xw, sheet_name='cube_accessible_volume', index=False)\n        pd.DataFrame(bd).to_excel(xw, sheet_name='cube_diffusion', index=False)\n        pd.DataFrame([{k: v for k, v in sem['hypopy'].items() if np.isscalar(v)}]).to_excel(xw, sheet_name='cube_hypopy_rule', index=False)\n        pd.DataFrame([{k: v for k, v in pr.items() if np.isscalar(v)}]).to_excel(xw, sheet_name='cube_print_check', index=False)\n        pd.DataFrame([{k: v for k, v in print_sum.items() if np.isscalar(v)}]).to_excel(xw, sheet_name='print_200mm', index=False)\n    print('workbook:', path)\n    print('figures:', FIG)"
+        }
+      ]
+    },
+    {
+      "sha256": "7db030370d138adc713fcb135096ed7544945d4125f8b8168e0faa3ecfcd65bd",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_cube.py",
+          "statement": "if __name__ == '__main__':\n    main()"
+        },
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "if __name__ == '__main__':\n    main()"
+        }
+      ]
+    },
+    {
+      "sha256": "ee34ed1e672e4a7ebacf8717eb9aea61d8a6f6ffa5f3b5942f46e69f48af5449",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "FIG = RUN / 'figures'"
+        }
+      ]
+    },
+    {
+      "sha256": "9b7259e1f816ce2aa90c7b279900b849fbb661e94b0abc52eedfc60cc487f5d7",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "def fig_sections(examples):\n    \"\"\"Cross-sections x, y, z through the cube centre: fibrils black, pores coloured by HyPoPy local thickness.\"\"\"\n    from hydrosim import hypopy_bridge as hb\n    LT = hb.batch_unthresholded.lt\n    maps = {k: LT.local_thickness(v) * C.FIELD_H_NM for k, v in examples.items()}\n    vmax = max((float(m.max()) for m in maps.values()))\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['full'], P.WIDTH['full'] / 3 + 0.6), layout=None)\n        cmap = plt.get_cmap('viridis').copy()\n        cmap.set_bad('black')\n        for i, (name, m) in enumerate(maps.items()):\n            ax = fig.add_axes([i / 3 + 0.005, 0.25, 1 / 3 - 0.01, 0.74])\n            img = np.ma.masked_where(~examples[name], m)\n            im = ax.imshow(img.T, origin='lower', cmap=cmap, vmin=0, vmax=vmax, interpolation='nearest')\n            ax.set_axis_off()\n            P.panel_label(ax, 'ABC'[i], color='white')\n            ax.text(0.97, 0.03, f'{name} = 150 nm', transform=ax.transAxes, color='white', fontsize=8, ha='right', va='bottom')\n        cax = fig.add_axes([0.25, 0.19, 0.5, 0.035])\n        cb = fig.colorbar(im, cax=cax, orientation='horizontal')\n        cb.set_label('Local thickness (nm)')\n        P.save(fig, FIG / 'cross_sections_local_thickness.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "65db9017dd104e46eb43d38d2dc3a1813edec3e791c5615961e4b65558abdaf1",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "def fig_pores(run, geo):\n    counts, edges = geo['lt_hist']\n    n2 = len(counts) // 2 * 2\n    counts, edges = (counts[:n2].reshape(-1, 2).sum(1), edges[:n2 + 1:2])\n    x = 0.5 * (edges[1:] + edges[:-1])\n    w = counts / counts.sum() / np.diff(edges)\n    cuts = run['cuts']\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.fill_between(x, w, step='mid', color=P.SINGLE[0], alpha=0.6, lw=0.5, ec=P.SINGLE[1], label='3D cavity size (volume)')\n        top = 1.15 * w.max()\n        v = run['volume']\n        for val, ls, lab in ((v['cavity_lt_mean_nm'], '-', '3D mean'), (v['throat_diameter_mean_nm'], '--', '3D throat')):\n            ax.axvline(val, color=P.SINGLE[1], lw=1.2, ls=ls, label=f'{lab}: {val:.0f} nm')\n        for i, (axis, (fc, ec), mk) in enumerate((('x', P.CAT_A, 'o'), ('y', P.CAT_B, 's'), ('z', P.REFERENCE, '^'))):\n            vals = [c['lt_mean_nm'] for c in cuts if c['axis'] == axis]\n            ax.plot(vals, np.full(len(vals), top * (0.95 - 0.07 * i)), mk, color=ec, mfc=fc, alpha=0.8, label=f'2D cross-sections normal to {axis} (HyPoPy LT)')\n        ax.set_xlabel('Pore size (nm)')\n        ax.set_ylabel('Volume fraction density (nm$^{-1}$)')\n        ax.set_xlim(0, 130)\n        ax.set_ylim(0, 1.05 * top)\n        ax.legend(loc='center right', fontsize=7)\n        P.save(fig, FIG / 'pore_size_2d_vs_3d.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "2ffc067e56a1bdced3107ba1114e1847402de18b75f5a6ed1ed1d5cb19cff6e4",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "def fig_msd(run):\n    sys.path.insert(0, str(C.HYDRO_ANALYSIS_ROOT))\n    from hydro_analysis.core.io import get_dls_labels\n    dls = {k: float(v) for k, v in get_dls_labels().items()}\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['full'], P.WIDTH['full'] / 2.1))\n        for r in run['spt']:\n            if r.get('status') != 'simulated':\n                continue\n            base, dark = P.size_color(dls[r['nominal_nm']], dls)\n            s = r['sim']\n            t = np.asarray(s['emsd_t_s'])\n            ax.plot(t, s['emsd_um2'], 'o-', color=dark, mfc=base, lw=1.2, label=f\"{r['label_nm']} nm, simulated\")\n            if r.get('sim_with_loc'):\n                sl = r['sim_with_loc']\n                ax.plot(sl['emsd_t_s'], sl['emsd_um2'], 'o--', color=dark, mfc='none', lw=1.0, alpha=0.8, label=f\"{r['label_nm']} nm, simulated + localisation error\")\n            m = r.get('measured')\n            if m and m.get('D_um2_per_s'):\n                tt = t[:6]\n                ax.plot(tt, 4 * m['D_um2_per_s'] * tt ** m['exponent'], color=dark, lw=1.5, ls=P.DASH_THEORY, label=f\"{r['label_nm']} nm, SPT fit (measured)\")\n        ax.set_xscale('log')\n        ax.set_yscale('log')\n        P.add_log_minor_ticks(ax)\n        from matplotlib.ticker import FixedFormatter, FixedLocator\n        ticks = [0.02, 0.05, 0.1, 0.2]\n        ax.xaxis.set_major_locator(FixedLocator(ticks))\n        ax.xaxis.set_major_formatter(FixedFormatter([f'{t:g}' for t in ticks]))\n        ax.set_xlabel('Lag time $\\\\tau$ (s)')\n        ax.set_ylabel('MSD (\u00b5m$^2$)')\n        ax.legend(loc='upper left', bbox_to_anchor=(1.02, 1.0), fontsize=7)\n        P.save(fig, FIG / 'msd_simulated_vs_spt.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "d6a2983a0536d1716d8aa147fe5b5490e640ae3087d6f16e4a6f3da19f44a4df",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/figures_complete_run.py",
+          "statement": "def main():\n    warnings.filterwarnings('ignore')\n    run = json.loads((RUN / 'complete_run.json').read_text(encoding='utf-8'))\n    ex = dict(np.load(RUN / 'cross_sections_examples.npz'))\n    geo = pickle.load(open(C.CACHE_DIR / f'cube_{C.CUBE_STATE}_geometry.pkl', 'rb'))\n    fig_sections(ex)\n    fig_pores(run, geo)\n    fig_msd(run)\n    print('figures:', FIG)"
+        }
+      ]
+    }
+  ],
+  "added": [
+    {
+      "sha256": "f5f3f161d557be81c0e2136a067005b7d54f7a9b4fe00a1a3278b46acfd6e6dd",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "CUBE_FIG = STATE_DIR / 'figures_cube'"
+        }
+      ]
+    },
+    {
+      "sha256": "3a89dbfc84b778ba16843a19abddbcd04ef44c15f5f053c2889d21a1f8173604",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_sem(img_meas, img_syn, thr_meas, thr_syn, px):\n    \"\"\"Measured image 013 and the synthetic image of the calibrated network (block, no tiling), each with the\n    HyPoPy masks of the rule thresholds (loose yellow, restrictive blue).\"\"\"\n    from hydrosim import hypopy_bridge as hb\n    lo, hi = np.percentile(img_meas, [0.5, 99.9])\n    w = P.WIDTH['full'] / 2\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['full'], w / P.RATIO), layout=None)\n        for i, (img, thr) in enumerate(((img_meas, thr_meas), (img_syn, thr_syn))):\n            ax = fig.add_axes([i / 2, 0, 0.5 - 0.004, 1])\n            ax.imshow(_crop(img), cmap='gray', vmin=lo, vmax=hi, interpolation='nearest')\n            ax.set_axis_off()\n            for t, colr in ((thr[0], P.LOOSE_CONTOUR), (thr[1], P.STRICT_CONTOUR)):\n                ax.contour(_crop(hb.cleaned_mask(img, t)).astype(float), levels=[0.5], colors=[colr], linewidths=0.4)\n            P.panel_label(ax, 'AB'[i], color='white')\n            P.scalebar(ax, SCALEBAR_NM / px, f'{SCALEBAR_NM:.0f} nm')\n        P.save(fig, CUBE_FIG / 'sem_measured_vs_synthetic.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "8520d45dd81c4b9217edccc8c94bef851703d76e48985630b33931770bad46ba",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_calibration(cal, meas):\n    \"\"\"z = (simulation - mean of the measured images) / their sd for every target and calibration network.\"\"\"\n    keys = list(C.CUBE_CAL_TARGETS)\n    groups = [('cube300_D85', 'cube, 85 nm', 's', P.CAT_A), ('block_D85', 'block, 85 nm', '^', P.CAT_B)]\n    if D != 'D60':\n        groups.append(('block_D60', 'block, 60 nm', 'D', P.SINGLE))\n    groups.append((f'block_{D}', f'block, {C.SEM_VISIBLE_DEPTH_NM:g} nm', 'o', P.REFERENCE))\n    off = {g[0]: 0.18 * (i - (len(groups) - 1) / 2) for i, g in enumerate(groups)}\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.axvspan(-1, 1, color='0.85', lw=0)\n        ax.axvspan(-2, -1, color='0.93', lw=0)\n        ax.axvspan(1, 2, color='0.93', lw=0)\n        y = np.arange(len(keys))[::-1]\n        for gi, (g, lab, mk, (fc, ec)) in enumerate(groups):\n            sub = cal[(cal['group'] == g) & (cal['adhesion_gap_nm'] == 0)]\n            if sub.empty:\n                continue\n            for j, (_, r) in enumerate(sub.iterrows()):\n                z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]\n                ax.plot(z, y + off[g], mk, color=ec, mfc=fc, alpha=0.7, label=lab if j == 0 else None)\n        sel = cal[(cal['group'] == f'block_{D}') & np.isclose(cal['phi_target'], C.CUBE_PHI) & (cal['Lp_nm'] == C.CUBE_PERSISTENCE_NM) & (cal['adhesion_gap_nm'] == C.CUBE_ADHESION_GAP_NM)]\n        for j, (_, r) in enumerate(sel.iterrows()):\n            z = [(r[k] - meas[k].mean()) / meas[k].std(ddof=1) for k in keys]\n            ax.plot(z, y + off[f'block_{D}'], 'o', ms=7, mfc='none', mec='black', mew=1.0, label=f'chosen, \u03c6 = {C.CUBE_PHI:g}' if j == 0 else None)\n        ax.axvline(0, color='black', lw=0.8)\n        ax.set_yticks(y)\n        ax.set_yticklabels([TARGET_LABELS[k] for k in keys])\n        ax.set_xlabel('(simulation \u2212 measured mean) / measured SD')\n        ax.set_xlim(-4, 4)\n        ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7, handletextpad=0.2, columnspacing=0.6)\n        P.save(fig, CUBE_FIG / 'calibration_z_scores.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "7b4cddb6d76015cd68f13dadaec572db7f95313ad8d0a48e8d1251a348253b9b",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_lp(cal, meas):\n    \"\"\"Reconstructed persistence length against the true one of the network (block, no adhesion).\"\"\"\n    sub = cal[cal['group'].str.startswith('block') & (cal['adhesion_gap_nm'] == 0)].sort_values('Lp_nm')\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['half'], P.WIDTH['half'] / P.RATIO))\n        for key, (fc, ec), mk, lab in (('Lp3d_nm', P.CAT_A, 'o', '3D'), ('Lp2d_nm', P.CAT_B, 's', '2D')):\n            mu, sd = (meas[key].mean(), meas[key].std(ddof=1))\n            ax.axhspan(mu - sd, mu + sd, color=fc, alpha=0.2, lw=0)\n            ax.axhline(mu, color=ec, lw=0.8, ls=':')\n            ax.plot(sub['Lp_nm'], sub[key], mk, color=ec, mfc=fc, label=f'{lab}, simulated')\n        ax.axvline(C.CUBE_PERSISTENCE_NM, color='black', lw=1.2, ls=P.DASH_THEORY)\n        ax.set_xscale('log')\n        P.add_log_minor_ticks(ax, 'x')\n        from matplotlib.ticker import FixedLocator, FixedFormatter\n        ticks = [200, 300, 500, 1000]\n        ax.xaxis.set_major_locator(FixedLocator(ticks))\n        ax.xaxis.set_major_formatter(FixedFormatter([str(t) for t in ticks]))\n        ax.set_xlim(220, 1150)\n        ax.set_xlabel('True persistence length (nm)')\n        ax.set_ylabel('Reconstructed $L_p$ (nm)')\n        ax.legend(loc='lower right')\n        P.save(fig, CUBE_FIG / 'persistence_length_calibration.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "ae0d41f0dadea276b871ad509dd0b757629b9db3fece71bb49de5c6dff9f7a75",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_pores(geo, hyp_cube, hyp_meas, pores3d_meas):\n    \"\"\"3D cavity size distribution of the cube with the 2D HyPoPy local thickness (rule thresholds).\"\"\"\n    counts, edges = geo['lt_hist']\n    n2 = len(counts) // 2 * 2\n    counts, edges = (counts[:n2].reshape(-1, 2).sum(1), edges[:n2 + 1:2])\n    x = 0.5 * (edges[1:] + edges[:-1])\n    w = counts / counts.sum() / np.diff(edges)\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.fill_between(x, w, step='mid', color=P.SINGLE[0], alpha=0.6, lw=0.5, ec=P.SINGLE[1], label='3D cavity size, cube')\n        top = 1.15 * w.max()\n        rows = [('restrictive, measured', hyp_meas['lt_mean_restriktiv_nm'], P.CAT_B, 's', 0.9), ('restrictive, cube', [hyp_cube['lt_mean_restriktiv_nm'], 0], P.CAT_B, 'o', 0.8), ('loose, measured', hyp_meas['lt_mean_lose_nm'], P.CAT_A, 's', 0.7), ('loose, cube', [hyp_cube['lt_mean_lose_nm'], 0], P.CAT_A, 'o', 0.6), ('3D visible layer, measured', pores3d_meas, P.REFERENCE, 's', 0.5)]\n        for lab, (mu, sd), (fc, ec), mk, yf in rows:\n            ax.errorbar(mu, yf * top, xerr=sd if sd else None, fmt=mk, color=ec, mfc=fc, elinewidth=0.8, capsize=2.0, capthick=0.8, label=f'{lab}: {mu:.0f} nm', zorder=3)\n        ax.set_xlabel('Pore size (nm)')\n        ax.set_ylabel('Volume fraction density (nm$^{-1}$)')\n        ax.set_xlim(0, max(120.0, hyp_meas['lt_mean_lose_nm'][0] * 1.4))\n        ax.set_ylim(0, 1.05 * top)\n        ax.legend(loc='upper right', fontsize=7)\n        P.save(fig, CUBE_FIG / 'pore_sizes_cube_vs_measured.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "41a19239d882876d06c117e6a2b58a1cf12de3724ef0854b0a2658e460cbb9fc",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_diffusion(bd, geo, dls, spt):\n    t = pd.DataFrame(bd)\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.errorbar(t['diameter_nm'], t['D_steric'], yerr=t['D_steric_err'], fmt='o-', color=P.CAT_A[1], mfc=P.CAT_A[0], lw=1.0, elinewidth=0.8, capsize=2.0, capthick=0.8, label='steric (Brownian dynamics)', zorder=3)\n        ax.plot(t['diameter_nm'], t['F_hydro'], 's--', color=P.CAT_B[1], mfc=P.CAT_B[0], lw=1.0, label='hydrodynamic (Brinkman)')\n        ax.plot(t['diameter_nm'], t['D_total'], '^-', color=P.SINGLE[1], mfc=P.SINGLE[0], lw=1.2, label='total')\n        g = geo['geometry']\n        for key, ls, lab, ha in (('throat_diameter_mean_nm', '-', 'throat ', 'right'), ('cavity_lt_mean_nm', '--', ' cavity', 'left')):\n            ax.axvline(g[key], color='black', lw=0.8, ls=ls)\n            ax.text(g[key], 1.02, lab, transform=ax.get_xaxis_transform(), fontsize=7, ha=ha)\n        for d in dls.values():\n            ax.axvline(d, color=P.size_color(d, dls)[1], lw=0.8, alpha=0.7)\n        for i, m in enumerate(spt):\n            ax.errorbar(m['dls_diameter_nm'], m['D_ratio'], yerr=m['D_ratio_err'], fmt='s', ms=5, color=P.REFERENCE[1], mfc=P.REFERENCE[0], elinewidth=0.8, capsize=2.0, capthick=0.8, zorder=4, label='SPT, 20 mg/mL (measured)' if i == 0 else None)\n        ax.set_xscale('log')\n        P.add_log_minor_ticks(ax, 'x')\n        ax.set_xlim(0.8, 2000)\n        ax.set_ylim(-0.03, 1.05)\n        ax.set_xlabel('Particle diameter d (nm)')\n        ax.set_ylabel('$D$ / $D_0$')\n        ax.legend(loc='upper right', fontsize=7)\n        P.save(fig, CUBE_FIG / 'diffusion_vs_particle_size.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "52414bd67bc022243565a6ab1f13230f6144d617425bb6dfb2778e13cf7b9658",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_network(net):\n    box = net.box\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['half'], P.WIDTH['half']))\n        ax = fig.add_subplot(111, projection='3d')\n        cmap = plt.get_cmap('viridis')\n        for line, k in zip(net.lines, net.kinds):\n            if k not in ('fibril', 'end'):\n                continue\n            p = line - box * np.floor(line[:1] / box)\n            p = p - box * np.floor(p / box)\n            cut = np.flatnonzero(np.abs(np.diff(p, axis=0)).max(1) > 0.5 * box.min()) + 1\n            for part in np.split(p, cut):\n                if len(part) > 1:\n                    ax.plot(*part.T, color=cmap(float(part[:, 2].mean() / box[2])), lw=0.4, rasterized=True)\n        for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):\n            setter(0, box[0])\n        ax.set_box_aspect((1, 1, 1))\n        ax.grid(False)\n        ax.set_xlabel('x (nm)', labelpad=-6)\n        ax.set_ylabel('y (nm)', labelpad=-6)\n        ax.set_zlabel('z (nm)', labelpad=-6)\n        ax.tick_params(labelsize=6, pad=-2)\n        P.save(fig, CUBE_FIG / 'cube_network_3d.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "8ba61899f8a0251816387b47d220c1b4ad64291faa55f1b17df63cacb66df08b",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def run_calibrated():\n    warnings.filterwarnings('ignore')\n    sys.path.insert(0, str(C.HYDRO_ANALYSIS_ROOT))\n    from hydro_analysis.core.io import get_dls_labels\n    from hydrosim.recon import pipeline\n    CUBE_FIG.mkdir(parents=True, exist_ok=True)\n    net, geo, pr, bd, sem = (cache('network'), cache('geometry'), cache('print'), cache('diffusion'), cache(f'sem_{D}'))\n    meas = measured()\n    cal = calibration()\n    rule = json.loads((C.CUBE_CAL_OUT / f'block_{D}' / 'measured_hypopy_rule.json').read_text(encoding='utf-8'))\n    rule = pd.DataFrame([dict(v, image=k) for k, v in rule.items()])\n    hk = ('lt_mean_lose_nm', 'lt_mean_restriktiv_nm', 'Porenanteil_lose', 'Porenanteil_restriktiv')\n    hyp_meas = {k: [rule[k].mean(), rule[k].std(ddof=1)] for k in hk}\n    por = json.loads((C.RECON_BATCH_OUT / 'pores3d.json').read_text(encoding='utf-8'))\n    p3 = [v['lt_mean_nm'] for v in por.values() if v['signal'] == 'BSE' and v['pixel_nm'] < 1]\n    dls = {k: float(v) for k, v in get_dls_labels().items()}\n    pt = cal[(cal['group'] == f'block_{D}') & np.isclose(cal['phi_target'], C.CUBE_PHI) & (cal['Lp_nm'] == C.CUBE_PERSISTENCE_NM) & (cal['adhesion_gap_nm'] == C.CUBE_ADHESION_GAP_NM)]\n    img_meas, meta = pipeline.load_image(C.RECON_BATCH_IN / f'{REF}.tif')\n    if len(pt):\n        r = pt.iloc[0]\n        img_syn = np.load(Path(r['path']) / 'synthetic_sem.npy')\n        thr_syn = (r['hyp_rec_low'], r['hyp_rec_high'])\n    else:\n        img_syn = np.load(C.OUTPUT_ROOT / C.CUBE_STATE / f'synthetic_sem_{D}.npy')\n        thr_syn = (sem['hypopy']['low'], sem['hypopy']['high'])\n    thr_meas = (rule.set_index('image').loc[REF, 'low'], rule.set_index('image').loc[REF, 'high'])\n    fig_sem(img_meas, img_syn, thr_meas, thr_syn, meta['pixel_nm'])\n    fig_calibration(cal, meas)\n    fig_lp(cal, meas)\n    fig_pores(geo, sem['hypopy'], hyp_meas, [float(np.mean(p3)), float(np.std(p3, ddof=1))])\n    spt = json.loads((C.OUTPUT_ROOT / 'spt_comparison' / 'spt_comparison.json').read_text(encoding='utf-8'))['measured']\n    fig_diffusion(bd, geo, dls, spt)\n    fig_network(net)\n    print_sum = json.loads(next((C.OUTPUT_ROOT / f'print_{C.PRINT_EDGE_MM:g}mm').glob('*_summary.json')).read_text(encoding='utf-8'))\n    path = STATE_DIR / 'hydrogel_cube_results.xlsx'\n    with pd.ExcelWriter(path) as xw:\n        pd.DataFrame([{'parameter': k, 'value': getattr(C, k)} for k in dir(C) if k.isupper()]).astype(str).to_excel(xw, sheet_name='config', index=False)\n        meas.to_excel(xw, sheet_name='measured_network_stats', index=False)\n        rule.to_excel(xw, sheet_name='measured_hypopy_rule', index=False)\n        cal.drop(columns=['path']).to_excel(xw, sheet_name='calibration_points', index=False)\n        pd.DataFrame([geo['geometry']]).to_excel(xw, sheet_name='cube_geometry_3d', index=False)\n        pd.DataFrame(geo['access']).to_excel(xw, sheet_name='cube_accessible_volume', index=False)\n        pd.DataFrame(bd).to_excel(xw, sheet_name='cube_diffusion', index=False)\n        pd.DataFrame([{k: v for k, v in sem['hypopy'].items() if np.isscalar(v)}]).to_excel(xw, sheet_name='cube_hypopy_rule', index=False)\n        pd.DataFrame([{k: v for k, v in pr.items() if np.isscalar(v)}]).to_excel(xw, sheet_name='cube_print_check', index=False)\n        pd.DataFrame([{k: v for k, v in print_sum.items() if np.isscalar(v)}]).to_excel(xw, sheet_name='print_200mm', index=False)\n    print('workbook:', path)\n    print('figures:', CUBE_FIG)"
+        }
+      ]
+    },
+    {
+      "sha256": "e20d2805a0829fe9fbf1d93250716e3e0e71fa106704058598b37f0f241a463e",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "COMPLETE_FIG = RUN / 'figures'"
+        }
+      ]
+    },
+    {
+      "sha256": "21b8e0e80a0d94782cae1663a12b12c832bc86ec629786f652bdbb81d7b5992d",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_sections(examples):\n    \"\"\"Cross-sections x, y, z through the cube centre: fibrils black, pores coloured by HyPoPy local thickness.\"\"\"\n    from hydrosim import hypopy_bridge as hb\n    LT = hb.batch_unthresholded.lt\n    maps = {k: LT.local_thickness(v) * C.FIELD_H_NM for k, v in examples.items()}\n    vmax = max((float(m.max()) for m in maps.values()))\n    with P.style():\n        fig = plt.figure(figsize=(P.WIDTH['full'], P.WIDTH['full'] / 3 + 0.6), layout=None)\n        cmap = plt.get_cmap('viridis').copy()\n        cmap.set_bad('black')\n        for i, (name, m) in enumerate(maps.items()):\n            ax = fig.add_axes([i / 3 + 0.005, 0.25, 1 / 3 - 0.01, 0.74])\n            img = np.ma.masked_where(~examples[name], m)\n            im = ax.imshow(img.T, origin='lower', cmap=cmap, vmin=0, vmax=vmax, interpolation='nearest')\n            ax.set_axis_off()\n            P.panel_label(ax, 'ABC'[i], color='white')\n            ax.text(0.97, 0.03, f'{name} = 150 nm', transform=ax.transAxes, color='white', fontsize=8, ha='right', va='bottom')\n        cax = fig.add_axes([0.25, 0.19, 0.5, 0.035])\n        cb = fig.colorbar(im, cax=cax, orientation='horizontal')\n        cb.set_label('Local thickness (nm)')\n        P.save(fig, COMPLETE_FIG / 'cross_sections_local_thickness.png')"
+        }
+      ]
+    },
+    {
+      "sha256": "34ced196645f2ebdfaef0e4e86ba8ddc2f4c60012d9d1c27bdd743d0f6311974",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_sections_pores(run, geo):\n    counts, edges = geo['lt_hist']\n    n2 = len(counts) // 2 * 2\n    counts, edges = (counts[:n2].reshape(-1, 2).sum(1), edges[:n2 + 1:2])\n    x = 0.5 * (edges[1:] + edges[:-1])\n    w = counts / counts.sum() / np.diff(edges)\n    cuts = run['cuts']\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['narrow'], P.WIDTH['narrow'] / P.RATIO))\n        ax.fill_between(x, w, step='mid', color=P.SINGLE[0], alpha=0.6, lw=0.5, ec=P.SINGLE[1], label='3D cavity size (volume)')\n        top = 1.15 * w.max()\n        v = run['volume']\n        for val, ls, lab in ((v['cavity_lt_mean_nm'], '-', '3D mean'), (v['throat_diameter_mean_nm'], '--', '3D throat')):\n            ax.axvline(val, color=P.SINGLE[1], lw=1.2, ls=ls, label=f'{lab}: {val:.0f} nm')\n        for i, (axis, (fc, ec), mk) in enumerate((('x', P.CAT_A, 'o'), ('y', P.CAT_B, 's'), ('z', P.REFERENCE, '^'))):\n            vals = [c['lt_mean_nm'] for c in cuts if c['axis'] == axis]\n            ax.plot(vals, np.full(len(vals), top * (0.95 - 0.07 * i)), mk, color=ec, mfc=fc, alpha=0.8, label=f'2D cross-sections normal to {axis} (HyPoPy LT)')\n        ax.set_xlabel('Pore size (nm)')\n        ax.set_ylabel('Volume fraction density (nm$^{-1}$)')\n        ax.set_xlim(0, 130)\n        ax.set_ylim(0, 1.05 * top)\n        ax.legend(loc='center right', fontsize=7)\n        P.save(fig, COMPLETE_FIG / 'pore_size_2d_vs_3d.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "de93290f24700bf5e1bcb4b53dd80ccf5c86f924bcd4e2263c057c2f91e355e5",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def fig_msd(run):\n    sys.path.insert(0, str(C.HYDRO_ANALYSIS_ROOT))\n    from hydro_analysis.core.io import get_dls_labels\n    dls = {k: float(v) for k, v in get_dls_labels().items()}\n    with P.style():\n        fig, ax = plt.subplots(figsize=(P.WIDTH['full'], P.WIDTH['full'] / 2.1))\n        for r in run['spt']:\n            if r.get('status') != 'simulated':\n                continue\n            base, dark = P.size_color(dls[r['nominal_nm']], dls)\n            s = r['sim']\n            t = np.asarray(s['emsd_t_s'])\n            ax.plot(t, s['emsd_um2'], 'o-', color=dark, mfc=base, lw=1.2, label=f\"{r['label_nm']} nm, simulated\")\n            if r.get('sim_with_loc'):\n                sl = r['sim_with_loc']\n                ax.plot(sl['emsd_t_s'], sl['emsd_um2'], 'o--', color=dark, mfc='none', lw=1.0, alpha=0.8, label=f\"{r['label_nm']} nm, simulated + localisation error\")\n            m = r.get('measured')\n            if m and m.get('D_um2_per_s'):\n                tt = t[:6]\n                ax.plot(tt, 4 * m['D_um2_per_s'] * tt ** m['exponent'], color=dark, lw=1.5, ls=P.DASH_THEORY, label=f\"{r['label_nm']} nm, SPT fit (measured)\")\n        ax.set_xscale('log')\n        ax.set_yscale('log')\n        P.add_log_minor_ticks(ax)\n        from matplotlib.ticker import FixedFormatter, FixedLocator\n        ticks = [0.02, 0.05, 0.1, 0.2]\n        ax.xaxis.set_major_locator(FixedLocator(ticks))\n        ax.xaxis.set_major_formatter(FixedFormatter([f'{t:g}' for t in ticks]))\n        ax.set_xlabel('Lag time $\\\\tau$ (s)')\n        ax.set_ylabel('MSD (\u00b5m$^2$)')\n        ax.legend(loc='upper left', bbox_to_anchor=(1.02, 1.0), fontsize=7)\n        P.save(fig, COMPLETE_FIG / 'msd_simulated_vs_spt.pdf')"
+        }
+      ]
+    },
+    {
+      "sha256": "5a15a0c54beaea915345e82cdc1e00e9094f55b52a7341f105627faf833a0497",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def run_complete():\n    warnings.filterwarnings('ignore')\n    run = json.loads((RUN / 'complete_run.json').read_text(encoding='utf-8'))\n    ex = dict(np.load(RUN / 'cross_sections_examples.npz'))\n    geo = pickle.load(open(C.CACHE_DIR / f'cube_{C.CUBE_STATE}_geometry.pkl', 'rb'))\n    fig_sections(ex)\n    fig_sections_pores(run, geo)\n    fig_msd(run)\n    print('figures:', COMPLETE_FIG)"
+        }
+      ]
+    },
+    {
+      "sha256": "e8dfe2381cd973d17f176608f03762cbdc09c280efc587b1f712f8ebe980fe14",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/figures/network_report.py",
+          "statement": "def main(argv=None):\n    \"\"\"Export the calibrated network or the complete-run report without changing its profile.\"\"\"\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--mode', choices=('calibrated', 'complete'), default='calibrated')\n    args = parser.parse_args(argv)\n    return {'calibrated': run_calibrated, 'complete': run_complete}[args.mode]()"
+        }
+      ]
+    }
+  ],
+  "function_contracts": "network_report_function_contracts.json",
+  "regressions": [
+    {
+      "stage": "cli2",
+      "case": "cube"
+    },
+    {
+      "stage": "cli2",
+      "case": "complete"
+    }
+  ]
+}

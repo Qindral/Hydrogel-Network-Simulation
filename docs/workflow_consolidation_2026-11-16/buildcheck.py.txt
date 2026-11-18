@@ -1,0 +1,23 @@
+import pathlib,shutil,subprocess,sys,json,os
+R=pathlib.Path.cwd(); D=R/"docs/workflow_consolidation_2026-11-16"
+B=pathlib.Path((D/"reference_location.txt").read_text(encoding="utf8").strip())
+T=pathlib.Path(sys.argv[1]); T.mkdir(exist_ok=True)
+for folder in ("src","scripts","tests","docs","examples"):
+    shutil.copytree(R/folder,T/folder,ignore=shutil.ignore_patterns("__pycache__","*.pyc"),dirs_exist_ok=True)
+for p in R.iterdir():
+    if p.is_file() and (p.suffix in (".toml",".md") or p.name in ("MANIFEST.in","requirements.txt")): shutil.copy2(p,T/p.name)
+out=B/"package";out.mkdir(exist_ok=True)
+env=os.environ.copy()
+for kind in ("wheel","sdist"):
+    fn="build_"+kind
+    p=subprocess.run([sys.executable,"-c",f"import setuptools.build_meta as b; print(b.{fn}({str(out)!r}))"],cwd=T,env=env,capture_output=True,text=True)
+    (out/f"{kind}.log").write_text(p.stdout+p.stderr,encoding="utf8")
+    if p.returncode: raise RuntimeError((kind,p.stderr[-1800:]))
+    print(kind,"passed")
+wheel=next(out.glob("*.whl")); install=T.parent/(T.name+"-installed")
+subprocess.run([sys.executable,"-m","pip","install","--no-deps","--target",str(install),str(wheel)],check=True)
+env["PYTHONPATH"]=str(install);env["HYDROSIM_REPO_ROOT"]=str(R)
+p=subprocess.run([sys.executable,"-c","from hydrosim import network,transport_analysis; import numpy as np; assert network.__file__.startswith("+repr(str(install))+"); x,y=transport_analysis.density(([2,2],[0,1,2]),1); np.testing.assert_array_equal(x,[.5,1.5]); np.testing.assert_array_equal(y,[.5,.5]); print(network.__file__)"],cwd=out,env=env,capture_output=True,text=True)
+(out/"wheel_import.log").write_text(p.stdout+p.stderr,encoding="utf8");assert p.returncode==0,p.stderr
+(D/"package_verification.json").write_text(json.dumps(dict(wheel=True,sdist=True,isolated_wheel_import=True,installation="--no-deps --target outside checkout",fresh_dependency_resolution=False),indent=2),encoding="utf8")
+print("isolated installed wheel numerical helper passed")

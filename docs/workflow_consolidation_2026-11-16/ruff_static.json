@@ -1,0 +1,40 @@
+[
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 34,
+      "row": 233
+    },
+    "filename": "C:\\Users\\Jonas\\Documents\\GitHub\\Hydrogel-Network-Simulation\\src\\hydrosim\\recon\\centerlines.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 233
+    },
+    "message": "Undefined name `prev`",
+    "name": "undefined-name",
+    "noqa_row": 233,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 45,
+      "row": 233
+    },
+    "filename": "C:\\Users\\Jonas\\Documents\\GitHub\\Hydrogel-Network-Simulation\\src\\hydrosim\\recon\\centerlines.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 233
+    },
+    "message": "Undefined name `prev_exit`",
+    "name": "undefined-name",
+    "noqa_row": 233,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  }
+]

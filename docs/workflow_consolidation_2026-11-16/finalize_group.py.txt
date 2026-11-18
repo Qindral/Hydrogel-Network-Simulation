@@ -1,0 +1,40 @@
+import ast,json,runpy,sys,zipfile
+from collections import Counter
+from pathlib import Path
+ROOT=Path.cwd();DOC=ROOT/"docs/workflow_consolidation_2026-11-16";OUT=Path((DOC/"reference_location.txt").read_text(encoding="utf8"))
+group=sys.argv[1];config=json.loads((DOC/(group+"_migration.json")).read_text(encoding="utf8"))
+for r in config["comparisons"]:
+    result=json.loads((OUT/r["stage"]/r["case"]/"comparison.json").read_text(encoding="utf8"))
+    assert result["status"]=="passed" and not result["numerical_stubs"]
+contracts=json.loads((DOC/config["contracts"]).read_text(encoding="utf8"))
+for c in contracts:
+    t=ast.parse((ROOT/c["target"]).read_text(encoding="utf8"))
+    n=next(x for x in t.body if isinstance(x,ast.FunctionDef) and x.name==c["symbol"])
+    import hashlib
+    assert hashlib.sha256(ast.dump(n,include_attributes=False).encode()).hexdigest()==c["ast_sha256"]
+support=runpy.run_path(str(ROOT/"tests/layout_support.py"));fp=ROOT/"tests/fixtures/function_layout.json";f=json.loads(fp.read_text(encoding="utf8"))
+def rows(file,text):
+    t=ast.parse(text);b=support["import_bindings"](t,support["module_name"](file));out=[]
+    for n in t.body:
+        if isinstance(n,ast.Expr) and isinstance(n.value,ast.Constant) and isinstance(n.value.value,str):continue
+        h=support["normalized"](n,b,f["moves"],f["module_renames"])
+        if h:out.append((h,file,ast.unparse(n)))
+    return out
+with zipfile.ZipFile(OUT/"reference.zip") as z:old=[x for file in config["old_files"] for x in rows(file,z.read(file).decode("utf-8-sig"))]
+new=[x for file in config["new_files"] for x in rows(file,(ROOT/file).read_text(encoding="utf8"))]
+oldc,newc=Counter(h for h,_,_ in old),Counter(h for h,_,_ in new);removed,added=oldc-newc,newc-oldc
+expected=Counter(f["statements"]);assert not (removed-expected)
+expected.subtract(removed);expected.update(added);f["statements"]={k:v for k,v in expected.items() if v}
+f["sources"]=[p for p in f["sources"] if p not in config["old_files"]]
+for file in config["new_files"]:
+    if file not in f["sources"]:f["sources"].append(file)
+fp.write_text(json.dumps(f,indent=2),encoding="utf8")
+(DOC/(group+"_statement_delta.json")).write_text(json.dumps({"removed":[{"sha256":h,"count":v,"source":[{"file":p,"statement":s} for hh,p,s in old if hh==h]} for h,v in removed.items()],"added":[{"sha256":h,"count":v,"source":[{"file":p,"statement":s} for hh,p,s in new if hh==h]} for h,v in added.items()],"function_contracts":config["contracts"],"regressions":config["comparisons"]},indent=2),encoding="utf8")
+lp=ROOT/"docs/migration_2026-11-15/migration_ledger.json";ledger=json.loads(lp.read_text(encoding="utf8"))
+for original,mapping in config["entry_updates"].items():
+    ledger[original].update(mapping,status="consolidated",reason="Phase 3: actual implementations consolidated after recorded original/candidate numerical/output regression; all variants retained.")
+lp.write_text(json.dumps(ledger,indent=2),encoding="utf8")
+for file in config["old_files"]:
+    if file in config["new_files"]:continue
+    p=(ROOT/file).resolve();assert p.is_relative_to(ROOT.resolve()) and p.suffix==".py";p.unlink()
+print(json.dumps({"group":group,"old_files":config["old_files"],"new_files":config["new_files"],"original_function_contracts":len(contracts),"reviewed_removed_statements":sum(removed.values()),"reviewed_added_statements":sum(added.values())},indent=2))

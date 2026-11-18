@@ -1,0 +1,8 @@
+{
+  "src/hydrosim/transport_analysis.py": {
+    "original_prefix_bytes": 4365,
+    "original_prefix_sha256": "1bf6657684bfc1ce14dc662ce86311bc2a17a7ade628dee991352edf6a933633",
+    "reason": "Append-only relocation of the four original plot-data/integration helpers; existing scientific source byte prefix untouched.",
+    "contracts": "docs/workflow_consolidation_2026-11-16/transport_function_contracts.json"
+  }
+}

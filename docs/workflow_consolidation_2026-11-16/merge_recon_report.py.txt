@@ -1,0 +1,43 @@
+import ast,copy,hashlib,json,zipfile
+from pathlib import Path
+ROOT=Path.cwd();DOC=ROOT/"docs/workflow_consolidation_2026-11-16";OUT=Path((DOC/"reference_location.txt").read_text(encoding="utf8"))
+files=["scripts/analysis/sem_final_evaluation.py","scripts/analysis/sem_joint_summary.py"]
+with zipfile.ZipFile(OUT/"reference.zip") as z:original={f:z.read(f).decode("utf-8-sig").replace("\r\n","\n") for f in files}
+def funcs(s):return {n.name:n for n in ast.parse(s).body if isinstance(n,ast.FunctionDef)}
+def chunk(s,n):return "".join(s.splitlines(keepends=True)[n.lineno-1:n.end_lineno]).rstrip()
+base=original[files[0]]
+t=ast.parse(base);lines=base.splitlines(keepends=True)
+for n in sorted([n for n in t.body if isinstance(n,ast.If) and "__name__" in ast.unparse(n.test) or isinstance(n,ast.ImportFrom) and n.module=="hydrosim" and any(a.name=="plotting" for a in n.names)],key=lambda n:n.lineno,reverse=True):del lines[n.lineno-1:n.end_lineno]
+base="".join(lines).replace("from __future__ import annotations","from __future__ import annotations\n\nimport argparse\nimport pickle\nimport warnings",1)
+base=base.replace("def main():","def run_final():",1).replace("def figure(t, pores):","def figure(t, pores):\n    from hydrosim import plotting as PL",1)
+joint=original[files[1]]
+parts=[chunk(joint,n) for n in ast.parse(joint).body if isinstance(n,ast.FunctionDef)]
+parts=[p.replace("def main():","def run_joint():\n    sys.stdout.reconfigure(encoding=\"utf-8\", line_buffering=True)\n    warnings.filterwarnings(\"ignore\")",1) for p in parts]
+parser='''
+def main(argv=None):
+    """Choose final cache-based evaluation or a new pooled joint-depth scale fit."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("final", "joint"), default="final")
+    args = parser.parse_args(argv)
+    return {"final": run_final, "joint": run_joint}[args.mode]()
+
+
+if __name__ == "__main__":
+    main()
+'''
+candidate=base.rstrip()+"\n\n\n"+"\n\n\n".join(parts)+"\n\n"+parser
+target=ROOT/"scripts/reconstruction/report.py";assert not target.exists();target.write_text(candidate,encoding="utf8",newline="\n")
+actual=funcs(target.read_text(encoding="utf8"));contracts=[]
+for file in files:
+    for name,node in funcs(original[file]).items():
+        exp=copy.deepcopy(node);newname={"main":"run_final" if file==files[0] else "run_joint"}.get(name,name);exp.name=newname
+        additions=[]
+        if file==files[0] and name=="figure":
+            additions=ast.parse("from hydrosim import plotting as PL").body
+        if file==files[1] and name=="main":
+            additions=ast.parse('sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)\nwarnings.filterwarnings("ignore")').body
+        exp.body=additions+exp.body
+        assert ast.dump(exp,include_attributes=False)==ast.dump(actual[newname],include_attributes=False),(file,name)
+        contracts.append({"original_file":file,"original_symbol":name,"target":target.relative_to(ROOT).as_posix(),"symbol":newname,"approved_import_or_diagnostic_relocation":[ast.unparse(n) for n in additions],"ast_sha256":hashlib.sha256(ast.dump(exp,include_attributes=False).encode()).hexdigest()})
+(DOC/"reconstruction_report_function_contracts.json").write_text(json.dumps(contracts,indent=2),encoding="utf8")
+print(json.dumps({"candidate":str(target),"verified_functions":len(contracts),"models":"final aggregation and pooled joint scale remain separate, unchanged modes","originals_retained_until_comparison":files},indent=2))

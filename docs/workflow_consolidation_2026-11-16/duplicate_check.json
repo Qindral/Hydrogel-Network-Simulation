@@ -1,0 +1,114 @@
+{
+  "method": "Top-level function AST, function name normalized only; no claim of semantic near-duplicate detection",
+  "new_duplicate_multiplicity_increases": {},
+  "before_duplicate_groups": {
+    "15692f0dd2f9d4780c60250a532fa600ac8557b0886605e08daa2700d04569ed": [
+      "scripts/diffusion/cube_complete_run.py:cache",
+      "scripts/figures/figures_cube.py:cache"
+    ],
+    "255ef02876b6fad64088b5d389bafe2e2cd98d8b3d89ea87a0105a88e38d9226": [
+      "scripts/figures/figures.py:_crop",
+      "scripts/figures/figures_cube.py:_crop"
+    ],
+    "eba18946fa2ca15a8baab4f14bcee7a8341221e2d9db17e86abdd7f4d9bd72ef": [
+      "scripts/figures/figures_cube_particles.py:user_amsden",
+      "scripts/figures/figures_diffusion_chapter.py:user_amsden"
+    ],
+    "58a616e2d490df2d35c048ad3accb8c897df72140f905de7a0b47cfad1bcdf00": [
+      "scripts/networks/cube_calibration.py:log",
+      "scripts/networks/cube_measured.py:log"
+    ],
+    "bf9f232d004c7bb6f1beb972294c9a6814f56a2ab7327d7c4958932dae2600d2": [
+      "scripts/networks/cube_measured.py:done",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:done",
+      "scripts/reconstruction/sem_rod_full_image.py:done",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:done"
+    ],
+    "3794fe025d9ca8a2e3ac4c7a67ad3be2c2d29eb0793676673b2175883e9638d5": [
+      "scripts/printing/cube_print_pores.py:log",
+      "scripts/printing/sem_print_model.py:log",
+      "scripts/reconstruction/sem_fibres_iterative.py:log"
+    ],
+    "531b25e9a1821f25fe9b5cee73af917407743c867317b07ffa7e03313d505d25": [
+      "scripts/reconstruction/renderer_calibration_auto.py:log",
+      "scripts/reconstruction/renderer_calibration_image.py:log",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:log",
+      "scripts/reconstruction/sem_rod_full_image.py:log",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:log"
+    ],
+    "e13864943c42b13a4ef9fa1cbbbebf77b3092352abcb6b506d4da02306b62b5e": [
+      "scripts/reconstruction/renderer_calibration_auto.py:cached",
+      "scripts/reconstruction/renderer_calibration_image.py:cached"
+    ],
+    "db80195ef25e77a33b1b94850c36794a6eaab201115a6c59745d418fc4d28c17": [
+      "scripts/reconstruction/renderer_calibration_auto.py:rebuild",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:rebuild"
+    ],
+    "a369aee45a6294ef49f213eedab612ad5641cf41b241609d3b29af54c1f352d7": [
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:cached",
+      "scripts/reconstruction/sem_rod_full_image.py:cached",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:cached"
+    ],
+    "2017168d4d1ca49220768e5f76e70d44496e5a832a29f3de9ec631b915476782": [
+      "src/hydrosim/recon/backend_full.py:_t",
+      "src/hydrosim/recon/renderer.py:_t"
+    ],
+    "393dd8587df604ea3852b0617e2bd3f47240c2ab46a15000971dae8c8fa361ed": [
+      "src/hydrosim/recon/pipeline.py:_wq",
+      "src/hydrosim/recon/report_recal.py:_wq"
+    ]
+  },
+  "after_duplicate_groups": {
+    "2017168d4d1ca49220768e5f76e70d44496e5a832a29f3de9ec631b915476782": [
+      "src/hydrosim/recon/backend_full.py:_t",
+      "src/hydrosim/recon/renderer.py:_t"
+    ],
+    "393dd8587df604ea3852b0617e2bd3f47240c2ab46a15000971dae8c8fa361ed": [
+      "src/hydrosim/recon/pipeline.py:_wq",
+      "src/hydrosim/recon/report_recal.py:_wq"
+    ],
+    "15692f0dd2f9d4780c60250a532fa600ac8557b0886605e08daa2700d04569ed": [
+      "scripts/diffusion/cube_complete_run.py:cache",
+      "scripts/figures/network_report.py:cache"
+    ],
+    "255ef02876b6fad64088b5d389bafe2e2cd98d8b3d89ea87a0105a88e38d9226": [
+      "scripts/figures/figures.py:_crop",
+      "scripts/figures/network_report.py:_crop"
+    ],
+    "58a616e2d490df2d35c048ad3accb8c897df72140f905de7a0b47cfad1bcdf00": [
+      "scripts/networks/cube_calibration.py:log",
+      "scripts/networks/cube_measured.py:log"
+    ],
+    "bf9f232d004c7bb6f1beb972294c9a6814f56a2ab7327d7c4958932dae2600d2": [
+      "scripts/networks/cube_measured.py:done",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:done",
+      "scripts/reconstruction/sem_rod_full_image.py:done",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:done"
+    ],
+    "3794fe025d9ca8a2e3ac4c7a67ad3be2c2d29eb0793676673b2175883e9638d5": [
+      "scripts/printing/cube_print_pores.py:log",
+      "scripts/printing/sem_print_model.py:log",
+      "scripts/reconstruction/sem_fibres_iterative.py:log"
+    ],
+    "531b25e9a1821f25fe9b5cee73af917407743c867317b07ffa7e03313d505d25": [
+      "scripts/reconstruction/renderer_calibration_auto.py:log",
+      "scripts/reconstruction/renderer_calibration_image.py:log",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:log",
+      "scripts/reconstruction/sem_rod_full_image.py:log",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:log"
+    ],
+    "e13864943c42b13a4ef9fa1cbbbebf77b3092352abcb6b506d4da02306b62b5e": [
+      "scripts/reconstruction/renderer_calibration_auto.py:cached",
+      "scripts/reconstruction/renderer_calibration_image.py:cached"
+    ],
+    "db80195ef25e77a33b1b94850c36794a6eaab201115a6c59745d418fc4d28c17": [
+      "scripts/reconstruction/renderer_calibration_auto.py:rebuild",
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:rebuild"
+    ],
+    "a369aee45a6294ef49f213eedab612ad5641cf41b241609d3b29af54c1f352d7": [
+      "scripts/reconstruction/sem_rod_calibration_iter1.py:cached",
+      "scripts/reconstruction/sem_rod_full_image.py:cached",
+      "scripts/reconstruction/sem_rod_full_recalibration.py:cached"
+    ]
+  }
+}

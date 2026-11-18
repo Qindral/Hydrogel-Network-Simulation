@@ -1,0 +1,2705 @@
+{
+  "stage": "reference",
+  "case": "particles",
+  "source": "scripts/figures/figures_cube_particles.py",
+  "function": "main",
+  "test_class": "actual consumer with real read-only reference inputs; output adapter only; no numerical stubs",
+  "comparison_contract": {
+    "parameters": "unchanged config/source constants",
+    "plot_data": "exact arrays, labels, scales, limits and camera",
+    "json_csv": "exact contents",
+    "png": "exact decoded pixels",
+    "xlsx": "exact sheet names/cell values",
+    "pdf": "plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"
+  },
+  "status": "passed",
+  "figures": [
+    {
+      "file": "o\\cube_particles\\chapter_d10\\cube_particles.pdf",
+      "data": {
+        "size": [
+          6.3,
+          4.914
+        ],
+        "axes": [
+          {
+            "xlabel": "Particle diameter (nm)",
+            "ylabel": "$D_\\mathrm{eff}$ / $D_0$",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              112.75000000000001
+            ],
+            "ylim": [
+              -0.02,
+              1.02
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6631642846853609"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6575592048720315"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6687693644986904"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6664835677392004"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6417753300857639"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.6911918053926368"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.4008293380698184"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.3973688771985791"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.4042897989410577"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.4097251947630734"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.39758091819179625"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.42186947133435054"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.18882812207763466"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.18714982690841342"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.1905064172468559"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.1787912371803048"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.1720780089433445"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.1855044654172651"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.06524472068979868"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.06455796412062184"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.06593147725897552"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.05783565193193256"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.05624326741808725"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.05942803644577787"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.012123074452902989"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.011915759280395719"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.012330389625410259"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.003243939627526938"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0031184886631623453"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0033693905918915305"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0014386468312188197"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0013887723768753362"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0014885212855623032"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.002694872830803235"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0016437630712188274"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.0037459825903876426"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      0
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  },
+                  {
+                    "shape": [
+                      0
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  }
+                ],
+                "label": "long-time BD",
+                "color": "0.3",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      0
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  },
+                  {
+                    "shape": [
+                      0
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  }
+                ],
+                "label": "SPT-like, user pipeline",
+                "color": "0.3",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.1343194317338458",
+                      "0.06899291755440362"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.10913916628640322",
+                      "0.058971053658218295"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.1594996971812884",
+                      "0.07901478145058895"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.86"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9400000000000001"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "00a4aff69491420d22721248b3ccc35fb96c4bebc4a0ac42ba33d6c7e57d014f"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7d3b8670cb366bbb941dff07e9b62d67850eb641ac412115bedb98c464d19c7d"
+                  }
+                ],
+                "label": "_child58",
+                "color": "#9b5191",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "00a4aff69491420d22721248b3ccc35fb96c4bebc4a0ac42ba33d6c7e57d014f"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1918557c19c97ac3a33963bfb92f18954f2644ed0ed81a4785f91839690e52d4"
+                  }
+                ],
+                "label": "Amsden BD: \u03be 21.9 nm",
+                "color": "0.3",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "00a4aff69491420d22721248b3ccc35fb96c4bebc4a0ac42ba33d6c7e57d014f"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "713d16c215487054076d11d858331050a4da8e044216b14a5206615074adcb94"
+                  }
+                ],
+                "label": "Amsden SPT: \u03be 20.0 nm",
+                "color": "0.3",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "863a54834ba821f12fdcaa0e8edfe6ac5d4ab1e876df9d14b9ef72530a98aee8"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e4982e534c18100e944ebdc08b78a4c296cd52985d07153689335694001df88e"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9700e68914f3735494513ea2eace0e8b5265fcd28d14c10ce98732cb1d80f745"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8ae5cefb83590bec6da42d620bfbe2aa85496e6efd71e2619faaf7e6d515df32"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5041abfe8405c01cc325d46c55d73e4ae96378fc648e9a0f6795ad5751460661"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d0d554f4a3e8b60d40904ea61062b3efc77d624c3585900b2d8bee6f70f6ee9c"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "489a496814f22726df8caf38670bc5052eaaa0c79c046aabae05acb7497d5c71"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d0ec50a56179959824ba7e70b66f973157701f8f5296c61a42bf9e60e5f36a13"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "63cdda5dbacb94f79baadbee74c43083b43234bae05fae6df2c8068d6441565d"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3fa0f4ce8e9cba106c5eb9ae2824c2169d306c157e4e9833b3827fa56833a5f5"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2e0ca1853d0d2e5ff2b42c5183eac3e994070f945392236f1dabba0d906a7d5b"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "13627112c5355f021aadc89da5b806b4f9168bfa88973206dc21b426924a1973"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6d5636ee2c7fc099a60d582c5d666195066abee2547023eef84776b0fab23b70"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5fbfc792632969b2f783fa016d32c2287225d6986f6c8a153827b8c1388226b3"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b7302a23839b3f854cbb6db482793106bd194f9cc4fb548e4809b5a4d489b06b"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "A"
+            ],
+            "legend": [
+              "long-time BD",
+              "SPT-like, user pipeline",
+              "Amsden BD: \u03be 21.9 nm",
+              "Amsden SPT: \u03be 20.0 nm",
+              "measured SPT (\u03be 20.9 nm)",
+              "measured FRAP"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Particle diameter (nm)",
+            "ylabel": "Exponent n",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              112.75000000000001
+            ],
+            "ylim": [
+              0.0,
+              1.2
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "1.0022335935378832"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9925597395956174"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "1.011907447480149"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "1.003446546202881"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.994275052619848"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "20.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "1.012618039785914"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.991801478287968"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9809431095538574"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "34.8"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "1.0026598470220787"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9454987345494787"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9370679920044189"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "50.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9539294770945386"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.44018481569839035"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.42599643700771767"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "70.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.45437319438906304"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.04761735380111933"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.03434494152322411"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "102.5"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.06088976607901456"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.8001999701025122",
+                      "0.3101512467755731"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.7363684999263364",
+                      "0.2550289871970489"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "34.7879490226862",
+                      "50.53914916768523"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.8640314402786881",
+                      "0.3652735063540973"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7"
+                  }
+                ],
+                "label": "_child28",
+                "color": "black",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a9ac33f648df596f0f2904f92f388f486fc54c55219d45f0915b64bc419d1711"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "dbab114ff8b9ff810ef66c98e5a3858876072fa013c923413860aa512af207fe"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "67eb1d8e04909d8f03130288e6034ac04a223935c4c3eb21b39df8db0933c31b"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7ecb25ce9985101be4962336da9eb9306d9fc4c31cb69ee63ffe73877f228acf"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bd7a0e29ed2df0ded8e18c598ba592622123c4ac4c1a8d9e2f914914491d71bf"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e86e736bc1d82d51175585e3159e123e6c58bdb842f03d3f69ca240a11c3ade4"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2dab664bef7869d71d493ea53d0181f2d54bce7a61cec5f39f5a7e1f8befdfe7"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "10e3c7f309e529bf7ed852d5f82b9e13e8b34cd22f980e18d7c133e9b526d913"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "B"
+            ],
+            "legend": [
+              "measured SPT"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Lag time (s)",
+            "ylabel": "2D MSD (\u00b5m$^2$)",
+            "title": "",
+            "xscale": "log",
+            "yscale": "log",
+            "xlim": [
+              0.014606371684799398,
+              0.26624605841955856
+            ],
+            "ylim": [
+              0.0005834670176878214,
+              55.076533161408044
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9697198b6c6a48cad28b7fb671cd12e09ca25983de726ac992a67a59f73deecf"
+                  }
+                ],
+                "label": "9 nm",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "92cee8034c905a56ba121256ea698093364fb2b5538fef45c65c6f081cefc316"
+                  }
+                ],
+                "label": "_child1",
+                "color": "[0.280267 0.073417 0.397163 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5723c236443dfa4a1edbaa69e3b93d67b4f0b8a4d8e848becef46a0af50abadd"
+                  }
+                ],
+                "label": "20 nm",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "682d258e13f54a82fd9e34d411b399d1f92c61b0b7155619c7906ef3e64c26a9"
+                  }
+                ],
+                "label": "_child3",
+                "color": "[0.250425 0.27429  0.533103 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0928398ad4091b78124a2ecbe6732f89aa1c7357086661a3974a5ebbb9f0b60b"
+                  }
+                ],
+                "label": "34.8 nm",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "79745523bf317253f0c51258e522790412a07d20ac263e742079b7fae6874bf7"
+                  }
+                ],
+                "label": "_child5",
+                "color": "[0.175841 0.44129  0.557685 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "eb79ae53f6b078cc2166b936c2b1e80b4ea4541a9cd33194484a5d6f981a6b69"
+                  }
+                ],
+                "label": "50.5 nm",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6c6519be8b0c62b06c9e461cda019a7ed085d2962c03a8e63cecbd24e8dca6dd"
+                  }
+                ],
+                "label": "_child7",
+                "color": "[0.121148 0.592739 0.544641 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a0199b6c590cf9c9050e9daebfb58b62b5603e135aa124d2f1d56ad84b2ee114"
+                  }
+                ],
+                "label": "70 nm",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "adce73dbf1773ef5c585d8ed8adeacfd79c16b73ea6c7bbc085499447499db16"
+                  }
+                ],
+                "label": "_child9",
+                "color": "[0.24607  0.73891  0.452024 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6e044ac9e68f7ea7dadd656bcbc721b6c544572d2ae7ec3f27b5e660f8d42450"
+                  }
+                ],
+                "label": "102.5 nm",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "126543f129895daf1097f25f69a597ca7d220d79c054bdecf7559c133580c39d"
+                  },
+                  {
+                    "shape": [
+                      14
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8eebf835401b516dd12b78d48ac7c36fb71207edb66e00a1edaec1ef1db4c5b7"
+                  }
+                ],
+                "label": "_child11",
+                "color": "[0.606045 0.850733 0.236712 1.      ]",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "C"
+            ],
+            "legend": [
+              "9 nm",
+              "20 nm",
+              "34.8 nm",
+              "50.5 nm",
+              "70 nm",
+              "102.5 nm"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Pore diameter (nm)",
+            "ylabel": "Volume / area density (1/nm)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              315.0
+            ],
+            "ylim": [
+              0.0,
+              0.024170235546038546
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      18
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0aa1fa66e2f070dff629864309b340699d6f2f67d25ae9691326b1261d8b7082"
+                  },
+                  {
+                    "shape": [
+                      18
+                    ],
+                    "dtype": "float64",
+                    "sha256": "10dc0c059dcc05e0cb08c908648cef7293f4b8f538b75ec08648cf1642085f8a"
+                  }
+                ],
+                "label": "3D max. inscribed sphere",
+                "color": "#2A4F66",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      38
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8591f3c96bdf748783343017a40706bb9e223724b2e19067eeb194ceca6d16f4"
+                  },
+                  {
+                    "shape": [
+                      38
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b685131cb9ee089bbfe8a6447e44d11bc1ba80e32b1272ff7e62b79559698eeb"
+                  }
+                ],
+                "label": "HyPoPy LT (cuts)",
+                "color": "#2A4F66",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a32d362bbbefc521dc52a5007c8dd60ebacd64bed5a49c71d509e5c0c0f672b7"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "throat 71 nm",
+                "color": "0.3",
+                "linestyle": ":",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "D"
+            ],
+            "legend": [
+              "3D max. inscribed sphere",
+              "HyPoPy LT (cuts)",
+              "SNOW pores",
+              "throat 71 nm"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "o\\cube_particles\\chapter_d10\\cross_section.png",
+      "data": {
+        "size": [
+          2.01,
+          2.01
+        ],
+        "axes": [
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              599.5
+            ],
+            "ylim": [
+              -0.5,
+              599.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  600,
+                  600
+                ],
+                "dtype": "bool",
+                "sha256": "cde7e2affc9d168f21cbf3ff3ea465b5e98cf9a0403542c7d1424291c1e069a9"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "100 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\cross_sections_examples.npz": {
+      "sha256": "65ba81da8737f12bb9c360d75f23f76331c283537de45dc141d3ea346d1fe4d3",
+      "bytes": 15429
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\cube.json": {
+      "sha256": "fa24eef1daebd30ff5a702df26cc688a26d018bb21ce09ca389a6195f1c5db29",
+      "bytes": 67462
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d102.5.json": {
+      "sha256": "d1beadcf05a45624c61f2e3712b986e49008521d1d58fe43b3e3a88fae0ac485",
+      "bytes": 7303
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d20.json": {
+      "sha256": "9d81e174a2d85ca2e05d9a44f2c7034445f1139c0a0c85d8d309cb01d1cd547f",
+      "bytes": 8220
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d34.8.json": {
+      "sha256": "7f15d22034d77571070d0ea2237097e4e001e9ffd17a1e19f42acf64d494ace9",
+      "bytes": 8421
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d50.5.json": {
+      "sha256": "db1bbf5fbb804389561641184a26ab970baa67cfeff54054ae613ab389c75b9f",
+      "bytes": 8441
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d70.json": {
+      "sha256": "27d9681c8109928e871b85dd22b8771346d5b24a0d2ec6160a81d24842b98901",
+      "bytes": 8301
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\particle_d9.json": {
+      "sha256": "f2555510ecca7c89fdd3fb24aa08585494ddc1c81aa3bd135dc99a4c88d65007",
+      "bytes": 8198
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\cube_particles\\chapter_d10\\summary.json": {
+      "sha256": "b4848586ac21182176152c7eb8c415da4c1e8869621ae870d14218b50136db33",
+      "bytes": 6621
+    }
+  },
+  "outputs": {
+    "o/cube_particles/chapter_d10/cross_section.png": {
+      "format": "PNG",
+      "pixels": {
+        "shape": [
+          1206,
+          1206,
+          4
+        ],
+        "dtype": "uint8",
+        "sha256": "4cd40997c24fdd638876a33b24c604abe2a92026b044b5e521fb3ee09d2395c5"
+      }
+    },
+    "o/cube_particles/chapter_d10/cube_particles.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    }
+  }
+}

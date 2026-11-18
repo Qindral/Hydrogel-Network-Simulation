@@ -1,0 +1,32 @@
+{
+  "old_files": [
+    "scripts/figures/figures_cube.py",
+    "scripts/figures/figures_complete_run.py"
+  ],
+  "new_files": [
+    "scripts/figures/network_report.py"
+  ],
+  "contracts": "network_report_function_contracts.json",
+  "comparisons": [
+    {
+      "stage": "cli2",
+      "case": "cube"
+    },
+    {
+      "stage": "cli2",
+      "case": "complete"
+    }
+  ],
+  "entry_updates": {
+    "scripts/figures/figures_cube.py": {
+      "target": "scripts/figures/network_report.py",
+      "entry_function": "run_calibrated",
+      "variant": "--mode calibrated"
+    },
+    "scripts/figures/figures_complete_run.py": {
+      "target": "scripts/figures/network_report.py",
+      "entry_function": "run_complete",
+      "variant": "--mode complete"
+    }
+  }
+}

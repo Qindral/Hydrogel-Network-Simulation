@@ -1,0 +1,115 @@
+"""Run actual consumer implementations with output-only filesystem redirection."""
+import builtins, hashlib, io, json, os, sys, traceback, zipfile
+from pathlib import Path
+ROOT=Path.cwd();sys.path.insert(0,str(ROOT))
+from hydrosim import config as C
+BASE=C.OUTPUT_ROOT/"workflow_consolidation_20261116"
+stage,case,filename,function=sys.argv[1:5]
+DEST=BASE/stage/case;DEST.mkdir(parents=True,exist_ok=False)
+reference=stage.startswith("reference")
+if reference:
+    with zipfile.ZipFile(BASE/"reference.zip") as z:source=z.read(filename).decode("utf-8-sig")
+else:source=(ROOT/filename).read_text(encoding="utf-8-sig")
+old_open,old_io_open,old_mkdir=builtins.open,io.open,Path.mkdir
+input_paths=set();writes=set();figures=[]
+roots=[(C.OUTPUT_ROOT,"o"),(C.SEM_DATA_ROOT,"sem")]
+def routed(name,write=False):
+    if isinstance(name,int):return name
+    try:p=Path(os.fspath(name))
+    except (TypeError,ValueError):return name
+    if not p.is_absolute():p=Path.cwd()/p
+    p=p.resolve()
+    if p.is_relative_to(BASE):return p
+    if write:
+        for root,tag in roots:
+            if p.is_relative_to(root.resolve()):
+                q=DEST/tag/p.relative_to(root.resolve())
+                old_mkdir(q.parent,parents=True,exist_ok=True)
+                writes.add(q)
+                return q
+        if p.drive.upper() in ("E:","H:"):
+            raise PermissionError("Refusing an unclassified write to measured/result drive: "+str(p))
+    elif any(p.is_relative_to(root.resolve()) for root,_ in roots) and p.is_file():
+        input_paths.add(p)
+    return name
+def opener(original):
+    def opened(name,mode="r",*args,**kw):
+        return original(routed(name,any(x in mode for x in "wax+")),mode,*args,**kw)
+    return opened
+def mkdir(p,*args,**kw):return old_mkdir(routed(p,True),*args,**kw)
+builtins.open=opener(old_open);io.open=opener(old_io_open);Path.mkdir=mkdir
+os.environ.setdefault("MPLBACKEND","Agg")
+import numpy as np
+import pandas.io.common as pandas_io
+check_parent=pandas_io.check_parent_directory
+pandas_io.check_parent_directory=lambda path: check_parent(routed(path,True))
+from matplotlib.figure import Figure
+savefig=Figure.savefig
+def array(v):
+    a=np.ma.asarray(v)
+    if a.dtype.kind in "biufc":
+        a=np.asarray(a.filled(np.nan) if np.ma.isMaskedArray(a) and np.ma.getmaskarray(a).any() else a)
+        a=np.ascontiguousarray(a)
+        return {"shape":list(a.shape),"dtype":str(a.dtype),"sha256":hashlib.sha256(a.tobytes()).hexdigest()}
+    return {"shape":list(a.shape),"values":a.astype(str).tolist()}
+def snapshot(fig):
+    axes=[]
+    for ax in fig.axes:
+        lines=[]
+        for l in ax.lines:
+            xyz=l.get_data_3d() if hasattr(l,"get_data_3d") else l.get_data()
+            lines.append({"data":[array(v) for v in xyz],"label":l.get_label(),"color":str(l.get_color()),"linestyle":str(l.get_linestyle()),"marker":str(l.get_marker())})
+        collections=[]
+        for col in ax.collections:
+            arr=col.get_array()
+            collections.append({"offsets":array(col.get_offsets()),"array":array(arr) if arr is not None else None,"paths":[array(p.vertices) for p in col.get_paths()]})
+        legend=ax.get_legend()
+        axes.append({"xlabel":ax.get_xlabel(),"ylabel":ax.get_ylabel(),"title":ax.get_title(),"xscale":ax.get_xscale(),"yscale":ax.get_yscale(),"xlim":list(ax.get_xlim()),"ylim":list(ax.get_ylim()),"lines":lines,"images":[array(im.get_array()) for im in ax.images],"collections":collections,"texts":[t.get_text() for t in ax.texts],"legend":[t.get_text() for t in legend.get_texts()] if legend else [],"camera":[getattr(ax,"elev",None),getattr(ax,"azim",None)]})
+    return {"size":list(fig.get_size_inches()),"axes":axes}
+def saved(fig,name,*a,**kw):
+    path=routed(name,True)
+    figures.append({"file":str(Path(path).relative_to(DEST)),"data":snapshot(fig)})
+    return savefig(fig,path,*a,**kw)
+Figure.savefig=saved
+result={"stage":stage,"case":case,"source":filename,"function":function,"test_class":"actual consumer with real read-only reference inputs; output adapter only; no numerical stubs","comparison_contract":{"parameters":"unchanged config/source constants","plot_data":"exact arrays, labels, scales, limits and camera","json_csv":"exact contents","png":"exact decoded pixels","xlsx":"exact sheet names/cell values","pdf":"plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"}}
+try:
+    g={"__name__":"workflow_reference" if reference else "workflow_candidate","__file__":str(ROOT/filename)}
+    exec(compile(source,filename,"exec"),g)
+    if ":" in function:
+        name, mode = function.split(":", 1)
+        g[name](["--mode", mode])
+    else:
+        g[function]()
+    result["status"]="passed"
+except Exception:
+    result["status"]="blocked_reference" if reference else "failed"
+    result["error"]=traceback.format_exc()
+finally:
+    Figure.savefig=savefig;pandas_io.check_parent_directory=check_parent;builtins.open=old_open;io.open=old_io_open;Path.mkdir=old_mkdir
+result["figures"]=figures
+inputs={}
+for p in sorted(input_paths):
+    h=hashlib.sha256()
+    with old_open(p,"rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+    inputs[str(p)]={"sha256":h.hexdigest(),"bytes":p.stat().st_size}
+result["inputs"]=inputs
+outputs={}
+for p in sorted(DEST.rglob("*")):
+    if not p.is_file():continue
+    rel=p.relative_to(DEST).as_posix()
+    if p.suffix.lower()==".png":
+        from PIL import Image
+        a=np.asarray(Image.open(p));summary={"format":"PNG","pixels":array(a)}
+    elif p.suffix.lower()==".xlsx":
+        import openpyxl
+        wb=openpyxl.load_workbook(p,read_only=True,data_only=True)
+        summary={"format":"XLSX","sheets":{w.title:[list(row) for row in w.iter_rows(values_only=True)] for w in wb}}
+        wb.close()
+    elif p.suffix.lower()==".pdf":summary={"format":"PDF","nonempty_pdf":p.read_bytes().startswith(b"%PDF") and p.stat().st_size>100}
+    else:summary={"format":p.suffix,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()}
+    outputs[rel]=summary
+result["outputs"]=outputs
+(DEST/"contract.json").write_text(json.dumps(result,indent=2,default=str),encoding="utf8")
+print(json.dumps({"case":case,"status":result["status"],"inputs":len(inputs),"outputs":len(outputs),"error":result.get("error","")[-1800:]},indent=2))
+if result["status"]=="failed":sys.exit(1)

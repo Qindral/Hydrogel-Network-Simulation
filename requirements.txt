@@ -63,3 +63,7 @@ typing_extensions==4.16.0
 tzdata==2026.5
 urllib3==2.8.0
 vtk==9.7.1
+
+# Direct reconstruction dependencies present in the reference environment.
+torch==2.11.0
+roifile==2026.9.22

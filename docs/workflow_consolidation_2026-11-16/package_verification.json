@@ -1,0 +1,7 @@
+{
+  "wheel": true,
+  "sdist": true,
+  "isolated_wheel_import": true,
+  "installation": "--no-deps --target outside checkout",
+  "fresh_dependency_resolution": false
+}

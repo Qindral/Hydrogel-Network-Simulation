@@ -1,0 +1,47 @@
+[
+  {
+    "original_file": "scripts/analysis/sem_final_evaluation.py",
+    "original_symbol": "load",
+    "target": "scripts/reconstruction/report.py",
+    "symbol": "load",
+    "approved_import_or_diagnostic_relocation": [],
+    "ast_sha256": "f7e7c8e4782a7904cf206c6d3f71603ba256be9ec02a99a138ad280d2e1395c7"
+  },
+  {
+    "original_file": "scripts/analysis/sem_final_evaluation.py",
+    "original_symbol": "figure",
+    "target": "scripts/reconstruction/report.py",
+    "symbol": "figure",
+    "approved_import_or_diagnostic_relocation": [
+      "from hydrosim import plotting as PL"
+    ],
+    "ast_sha256": "ac2fb2efbaab7a9d3c4d09a602f501c246db987006c980a226fe9f0205725627"
+  },
+  {
+    "original_file": "scripts/analysis/sem_final_evaluation.py",
+    "original_symbol": "main",
+    "target": "scripts/reconstruction/report.py",
+    "symbol": "run_final",
+    "approved_import_or_diagnostic_relocation": [],
+    "ast_sha256": "0610d59545ecc2f2f5148955f2e1eef5b393794cb5f9a4f28ed1ae38d13fa666"
+  },
+  {
+    "original_file": "scripts/analysis/sem_joint_summary.py",
+    "original_symbol": "crossings",
+    "target": "scripts/reconstruction/report.py",
+    "symbol": "crossings",
+    "approved_import_or_diagnostic_relocation": [],
+    "ast_sha256": "d507ce9eeef0828a7ad5b0c1bdf25cfa870bf6643d493bba25aa235850020817"
+  },
+  {
+    "original_file": "scripts/analysis/sem_joint_summary.py",
+    "original_symbol": "main",
+    "target": "scripts/reconstruction/report.py",
+    "symbol": "run_joint",
+    "approved_import_or_diagnostic_relocation": [
+      "sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)",
+      "warnings.filterwarnings('ignore')"
+    ],
+    "ast_sha256": "5d71752ba8c66d9786c35409ab439cadbf73d59b2ba74280a0256cb7a33a561b"
+  }
+]

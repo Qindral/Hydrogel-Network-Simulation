@@ -1,0 +1,171 @@
+[
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "cache",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "cache",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "58c2a3dfb9a5b4e1e10387fae4d56bde0af2d50fb6f555009fe28ef690a2de4f"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "measured",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "measured",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "93d5e1524ad19779e334c032d37f6dc7d1c9e8f953435eb454aeee8084d46284"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "calibration",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "calibration",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "7d0a232d9cb1101d0a9a6e47c2431d506040d1eaf068e1dc3cf0d8777a879b4f"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "_crop",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "_crop",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "8dda12e7fa3a3a617bc8d79e702d488b758cee0891478adb8fc08829e24ae81d"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_sem",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_sem",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "ca83340f681e1e16a6b6c6de9fa7bf5b96b5e3b61f974dcdfcf28b2630173091"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_calibration",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_calibration",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "0fa104e30a6d0e90f9cae9a2af20c20dacdb118cbc90370bbc26917516068e94"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_lp",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_lp",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "9932003874e07f52956aabac58a4c058d67e6d4ad91c84468150570bdafa801a"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_pores",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_pores",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "3af2de2c5e26963230a100ce585a1ef02f620ccdc18476e0eba331d792f3fdab"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_diffusion",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_diffusion",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "8856074f843d36355569fddb0d15e9afcb3a422c90e09a46811a3dbea797710f"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "fig_network",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_network",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "1ec726ccfb38e075590b35c73f28e418bed5c80e7a29c6626aa536fd21bbca98"
+  },
+  {
+    "original_file": "scripts/figures/figures_cube.py",
+    "original_symbol": "main",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "run_calibrated",
+    "allowed_identifier_changes": {
+      "FIG": "CUBE_FIG"
+    },
+    "allowed_function_rename": "run_calibrated",
+    "ast_sha256": "b3247549b155ce9ab95ae671f95f44dd87595e97560628ce1c4076231b89977d"
+  },
+  {
+    "original_file": "scripts/figures/figures_complete_run.py",
+    "original_symbol": "fig_sections",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_sections",
+    "allowed_identifier_changes": {
+      "FIG": "COMPLETE_FIG",
+      "fig_pores": "fig_sections_pores"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "495644507431ff55863cb8b4b66bc1ef7114ea1d5d97ef6a21c2f3dda558b4cd"
+  },
+  {
+    "original_file": "scripts/figures/figures_complete_run.py",
+    "original_symbol": "fig_pores",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_sections_pores",
+    "allowed_identifier_changes": {
+      "FIG": "COMPLETE_FIG",
+      "fig_pores": "fig_sections_pores"
+    },
+    "allowed_function_rename": "fig_sections_pores",
+    "ast_sha256": "5c9867dadfc8201847b19893b482eeaff8e2653255c1a7d962f7b11b9e3940e3"
+  },
+  {
+    "original_file": "scripts/figures/figures_complete_run.py",
+    "original_symbol": "fig_msd",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "fig_msd",
+    "allowed_identifier_changes": {
+      "FIG": "COMPLETE_FIG",
+      "fig_pores": "fig_sections_pores"
+    },
+    "allowed_function_rename": null,
+    "ast_sha256": "1120dedad6e06a4b29e92129ca330e0a457e394629b9f61ecfd246b741ea6abd"
+  },
+  {
+    "original_file": "scripts/figures/figures_complete_run.py",
+    "original_symbol": "main",
+    "target": "scripts/figures/network_report.py",
+    "symbol": "run_complete",
+    "allowed_identifier_changes": {
+      "FIG": "COMPLETE_FIG",
+      "fig_pores": "fig_sections_pores"
+    },
+    "allowed_function_rename": "run_complete",
+    "ast_sha256": "157f3e07bc6d852d2b78514852e5e1d23f3b81ad8e204677369a86ba449bdd58"
+  }
+]

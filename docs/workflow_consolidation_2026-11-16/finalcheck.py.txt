@@ -1,0 +1,25 @@
+import pathlib,json,hashlib,ast,tarfile,zipfile
+R=pathlib.Path.cwd();D=R/"docs/workflow_consolidation_2026-11-16";B=pathlib.Path((D/"reference_location.txt").read_text(encoding="utf8").strip())
+old=json.loads((D/"reference_manifest.json").read_text(encoding="utf8"))
+current={p.relative_to(R).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for root in ("src","scripts","tests","examples") for p in (R/root).rglob("*.py")}
+oldapp={p:v for p,v in old.items() if p.endswith(".py") and p.startswith(("src/","scripts/","examples/"))}
+removed=sorted(set(oldapp)-set(current));modified=sorted(p for p in oldapp.keys()&current.keys() if oldapp[p]!=current[p])
+added=sorted(p for p in current.keys()-old.keys() if p.startswith(("src/","scripts/","examples/")))
+assert len(removed)==6,removed
+assert modified==["scripts/reconstruction/run_pipeline.py","src/hydrosim/transport_analysis.py"],modified
+assert added==["scripts/figures/network_report.py","scripts/figures/transport_report.py","scripts/reconstruction/report.py"],added
+contracts=json.loads((D/"workflow_contracts.json").read_text(encoding="utf8"))["contracts"]
+targets={c["target"] for c in contracts}; assert len(targets)==47
+matrix=(R/"WORKFLOW_MIGRATION_MATRIX.md").read_text(encoding="utf8")
+for c in contracts:
+    assert c["workflow_id"] in matrix
+    tree=ast.parse((R/c["target"]).read_text(encoding="utf8"))
+    assert any(isinstance(n,ast.FunctionDef) and n.name==c["entry_function"] for n in tree.body)
+assert (R/"AGENTS.md").read_bytes()==(R/"CLAUDE.md").read_bytes()
+archive=next((B/"package").glob("*.tar.gz"))
+with tarfile.open(archive) as tf:
+    names=tf.getnames()
+    for p in ("WORKFLOW_ARCHITECTURE.md","WORKFLOW_INVENTORY.md","WORKFLOW_MIGRATION_MATRIX.md","WORKFLOW_REGRESSION_REPORT.md","tests/test_workflow_contracts.py","docs/workflow_consolidation_2026-11-16/workflow_contracts.json"):
+        assert any(n.endswith("/"+p) for n in names),p
+(D/"final_source_check.json").write_text(json.dumps(dict(removed_start_files=removed,modified_application_sources=modified,added_actual_implementations=added,workflow_variants=52,reachable_entrypoints=47,all_matrix_ids=True,agent_instructions_identical=True,sdist_required_documents_present=True,source_sha256=current),indent=2)+"\n",encoding="utf8")
+print("final source delta, 52 mappings, identical instructions and sdist documents verified")

@@ -1,0 +1,39 @@
+[
+  {
+    "old_file": "scripts/pores/threshold_rule_sensitivity.py",
+    "old_function": "main",
+    "new_file": "scripts/pores/threshold_user_rule.py",
+    "new_function": "run_sensitivity",
+    "allowed_global_renames": {},
+    "expected_ast_sha256": "3845a93cb668caf4cfb11fa4fc5a4c34e00c8549e2efcbf38cb16ad3fc8f1df7"
+  },
+  {
+    "old_file": "scripts/pores/threshold_user_rule.py",
+    "old_function": "main",
+    "new_file": "scripts/pores/threshold_user_rule.py",
+    "new_function": "main",
+    "allowed_global_renames": {},
+    "expected_ast_sha256": "2539aa414914c9301bc495b6b265311dc8b47a4567489e24e661b816ddd596e0"
+  },
+  {
+    "old_file": "scripts/expansion/expansion_diffusion.py",
+    "old_function": "main",
+    "new_file": "scripts/expansion/expansion_diffusion.py",
+    "new_function": "main",
+    "allowed_global_renames": {},
+    "expected_ast_sha256": "0bfa44297e86548d209753beca25f37927465d34afeaa4abc28b2d27b3c04f12",
+    "additional_allowed_change": "identical nested xi(key) -> xi_summary(s,key), eight calls checked against pre-extraction AST"
+  },
+  {
+    "old_file": "scripts/expansion/expansion_z_diffusion.py",
+    "old_function": "main",
+    "new_file": "scripts/expansion/expansion_diffusion.py",
+    "new_function": "run_z",
+    "allowed_global_renames": {
+      "SRC": "SRC_Z",
+      "OUT": "OUT_Z"
+    },
+    "expected_ast_sha256": "93784e0651b485ee56179f1bcd650d1c96a553e330f3ecb3decbc4661af75b08",
+    "additional_allowed_change": "identical nested xi(key) -> xi_summary(s,key), eight calls checked against pre-extraction AST"
+  }
+]

@@ -2,3 +2,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Packaging metadata and build products
+*.egg-info/
+build/
+dist/

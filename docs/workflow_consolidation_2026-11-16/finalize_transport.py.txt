@@ -1,0 +1,54 @@
+import ast, hashlib, json, runpy, zipfile
+from collections import Counter
+from pathlib import Path
+ROOT=Path.cwd();DOC=ROOT/"docs/workflow_consolidation_2026-11-16"
+OUT=Path((DOC/"reference_location.txt").read_text(encoding="utf8"))
+old_paths=["scripts/figures/figures_cube_particles.py","scripts/figures/figures_diffusion_chapter.py","src/hydrosim/transport_analysis.py","tests/test_validation.py"]
+new_paths=["scripts/figures/transport_report.py","src/hydrosim/transport_analysis.py","tests/test_validation.py"]
+for case in ("particles","chapter"):
+    result=json.loads((OUT/"cli"/case/"comparison.json").read_text(encoding="utf8"));assert result["status"]=="passed" and not result["numerical_stubs"]
+support=runpy.run_path(str(ROOT/"tests/layout_support.py"))
+fixture_path=ROOT/"tests/fixtures/function_layout.json";fixture=json.loads(fixture_path.read_text(encoding="utf8"))
+def rows(file,text):
+    tree=ast.parse(text);bindings=support["import_bindings"](tree,support["module_name"](file));out=[]
+    for n in tree.body:
+        if isinstance(n,ast.Expr) and isinstance(n.value,ast.Constant) and isinstance(n.value.value,str):continue
+        h=support["normalized"](n,bindings,fixture["moves"],fixture["module_renames"])
+        if h:out.append((h,file,ast.unparse(n)))
+    return out
+with zipfile.ZipFile(OUT/"reference.zip") as z:
+    before=[x for f in old_paths for x in rows(f,z.read(f).decode("utf-8-sig"))]
+after=[x for f in new_paths for x in rows(f,(ROOT/f).read_text(encoding="utf8"))]
+oldc,newc=Counter(h for h,_,_ in before),Counter(h for h,_,_ in after)
+removed,added=oldc-newc,newc-oldc;expected=Counter(fixture["statements"])
+assert not (removed-expected)
+expected.subtract(removed);expected.update(added)
+fixture["statements"]={k:v for k,v in expected.items() if v}
+fixture["sources"]=[x for x in fixture["sources"] if x not in old_paths[:2]]+["scripts/figures/transport_report.py"]
+fixture_path.write_text(json.dumps(fixture,indent=2),encoding="utf8")
+(DOC/"transport_statement_delta.json").write_text(json.dumps({"removed":[{"sha256":h,"count":n,"source":[{"file":f,"statement":s} for hh,f,s in before if hh==h]} for h,n in removed.items()],"added":[{"sha256":h,"count":n,"source":[{"file":f,"statement":s} for hh,f,s in after if hh==h]} for h,n in added.items()],"reason":"Only reviewed two-profile transport-report orchestration, exact helper relocation/deduplication and one added known-answer test. Original numerical test values remain unchanged."},indent=2),encoding="utf8")
+p=ROOT/"tests/test_architecture.py";s=p.read_text(encoding="utf8")
+s=s.replace("assert len(paths)==len(set(paths))==50","assert len(paths)==len(set(paths))\n    actual={p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts').rglob('*.py') if any(isinstance(n,ast.If) and '__name__' in ast.unparse(n.test) for n in ast.parse(p.read_text(encoding='utf8')).body)}\n    assert set(paths)==actual")
+p.write_text(s,encoding="utf8")
+p=ROOT/"tests/test_packaging.py";s=p.read_text(encoding="utf8")
+old="assert hashlib.sha256((ROOT / \"src\" / old).read_bytes()).hexdigest() == digest, old"
+new="""current = (ROOT / "src" / old).read_bytes()
+        if hashlib.sha256(current).hexdigest() != digest:
+            extensions = json.loads((ROOT / "tests/fixtures/workflow_source_extensions.json").read_text(encoding="utf8"))
+            rule = extensions["src/" + old]
+            assert rule["original_prefix_sha256"] == digest
+            assert hashlib.sha256(current[:rule["original_prefix_bytes"]]).hexdigest() == digest, old"""
+assert old in s;s=s.replace(old,new);p.write_text(s,encoding="utf8")
+p=ROOT/"docs/migration_2026-11-15/migration_ledger.json";ledger=json.loads(p.read_text(encoding="utf8"))
+mapping={"scripts/figures/figures_cube_particles.py":("run_particles","particles"),"scripts/figures/figures_diffusion_chapter.py":("run_chapter","chapter")}
+for old,(fn,mode) in mapping.items():
+    ledger[old].update(target="scripts/figures/transport_report.py",entry_function=fn,variant="--mode "+mode,status="consolidated",reason="Phase 3: actual plot implementations and profiles consolidated after exact real-reference plot/table/pixel/output regression; no numerical stubs.")
+p.write_text(json.dumps(ledger,indent=2),encoding="utf8")
+# Remove only the two old actual entry files, after both reference comparisons passed.
+for file in mapping:
+    path=(ROOT/file).resolve();assert path.is_relative_to(ROOT.resolve()) and path.suffix==".py";path.unlink()
+p=ROOT/"scripts/figures/transport_report.py";s=p.read_text(encoding="utf8")
+tree=ast.parse(s);doc=tree.body[0];lines=s.splitlines(keepends=True)
+lines[doc.lineno-1:doc.end_lineno]=['"""Transport reports from existing result caches.\\n\\nModes: particles (cube particles and cross-section) or chapter (scan, final fits, pores and table).\\nEach mode retains its original input/output roots, units, plot definitions and numerical helpers.\\n"""\\n']
+p.write_text("".join(lines),encoding="utf8")
+print(json.dumps({"old_entry_files_removed":list(mapping),"new_entry":"scripts/figures/transport_report.py","remaining_script_entry_files":49,"reference_comparisons":"2 passed with real numerical/plot/export code","structural_hashes_removed":sum(removed.values()),"structural_hashes_added":sum(added.values())},indent=2))

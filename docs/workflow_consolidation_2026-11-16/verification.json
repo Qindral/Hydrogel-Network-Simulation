@@ -1,0 +1,23 @@
+{
+  "branch": "refactor/scientific-workflows-phase3-20261116",
+  "original_entrypoints": 50,
+  "original_workflow_variants": 52,
+  "current_entrypoints": 47,
+  "current_workflow_variants": 52,
+  "groups_consolidated": 3,
+  "variants_consolidated": 6,
+  "unchanged_entry_files": 44,
+  "variants_not_newly_consolidated": 46,
+  "full_suite": {
+    "tests": 74,
+    "passed": 74,
+    "skipped": 0,
+    "warnings": 11,
+    "seconds": 260.887
+  },
+  "actual_consumer_comparisons": 6,
+  "exported_files_compared": 20,
+  "pdf_bytes_compared": false,
+  "portable_contract_tests": 15,
+  "publication_ready": false
+}

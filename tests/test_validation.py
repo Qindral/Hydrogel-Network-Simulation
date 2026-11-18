@@ -17,6 +17,10 @@ warnings.filterwarnings("ignore")
 
 from hydrosim import diffusion, field, geometry, sem  # noqa: E402
 from hydrosim.network import Network, NetworkParams  # noqa: E402
+import hydrosim.recon.backend_full as B
+import hydrosim.recon.initial_guess as IG
+import hydrosim.recon.initial_guess_full as IGF
+import hydrosim.recon.z_placement as ZP
 
 
 def make_net(box, lines, radius):
@@ -315,7 +319,7 @@ def test_rod_depth_recovery_fixed_renderer():
     crops, truth, g, noise = _synthetic_scene()
     cts = [RD.CropTensors(c, noise) for c in crops]
     gu = M.unconstrained("exp", g)
-    scenes = [OP.start_scene(ct, "exp", g) for ct in cts]
+    scenes = [IG.start_scene(ct, "exp", g) for ct in cts]
     f = OP.Fit("exp", cts, gu, scenes, gauge=False)
     f.z_step(hops=True)
     errs = []
@@ -358,14 +362,14 @@ def test_rod_calibration_recovers_renderer(spec):
     assert max(errs) < 1.0
 
 
-# ── whole image: sparse renderer, centre lines, fit (hydrosim/recon/sparse.py, centerlines.py) ──
+# ── whole image: sparse renderer, centre lines, fit (hydrosim/recon/renderer_sparse.py, centerlines.py) ──
 
 _G_FULL = {"A0": 48800.0, "sigma0": 4.2, "k": 0.0}
 
 
 def _sparse_image(shape, lines, image=None, noise=None):
     from hydrosim import config as C
-    from hydrosim.recon import data, sparse as SP, renderer as RD
+    from hydrosim.recon import data, renderer_sparse as SP, renderer as RD
     noise = RD.Noise(9e5, 142.0) if noise is None else noise
     rods = [data.build_rod(0, k, np.asarray(l, float), shape, C.RECON_PIXEL_NM, window_nm=C.RECON_FULL_ENTRY_NM)
             for k, l in enumerate(lines)]
@@ -375,13 +379,13 @@ def _sparse_image(shape, lines, image=None, noise=None):
 
 def _render_sparse(si, knots_list, b, spec="lin", g=None):
     import torch
-    from hydrosim.recon import model as M, sparse as SP
+    from hydrosim.recon import model as M, renderer_sparse as SP
     g = _G_FULL if g is None else g
-    kn = torch.zeros((si.R, 4), dtype=SP.DT, device=SP.DEVICE)
+    kn = torch.zeros((si.R, 4), dtype=B.DT, device=B.DEVICE)
     for k, v in enumerate(knots_list):
-        kn[k, :len(v)] = torch.as_tensor(v, dtype=SP.DT)
-    bg = torch.full(si.bg_shape, float(b), dtype=SP.DT, device=SP.DEVICE)
-    gt = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in g.items()}
+        kn[k, :len(v)] = torch.as_tensor(v, dtype=B.DT)
+    bg = torch.full(si.bg_shape, float(b), dtype=B.DT, device=B.DEVICE)
+    gt = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in g.items()}
     with torch.no_grad():
         return SP.render(si, spec, gt, kn, bg).cpu().numpy()
 
@@ -439,7 +443,7 @@ def test_sparse_fit_recovers_depths():
     """Known renderer, true centre lines, unknown z and background: the sparse fit recovers the
     depths of noisy synthetic rods."""
     import torch
-    from hydrosim.recon import sparse as SP, renderer as RD
+    from hydrosim.recon import renderer_sparse as SP, renderer as RD
     rng = np.random.default_rng(4)
     shape = (220, 220)
     lines = [[[-0.5, 60.0], [219.5, 90.0]], [[100.0, -0.5], [120.0, 219.5]], [[20.0, 200.0], [200.0, 150.0]],
@@ -451,9 +455,9 @@ def test_sparse_fit_recovers_depths():
     mu = _render_sparse(si, kn, 3000.0)
     img = np.maximum(mu + rng.normal(size=shape) * np.sqrt(noise.var(mu)), 0)
     si = _sparse_image(shape, lines, image=img, noise=noise)
-    g = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in _G_FULL.items()}
-    knots, bg = SP.start_values(si, "lin", _G_FULL)
-    fit = SP.FullFit(si, "lin", g, knots, bg)
+    g = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in _G_FULL.items()}
+    knots, bg = IGF.start_values(si, "lin", _G_FULL)
+    fit = ZP.FullFit(si, "lin", g, knots, bg)
     fit.optimise(log=lambda *a: None)
     errs = []
     for k, r in enumerate(si.rods):
@@ -735,7 +739,7 @@ def test_joint_bse_se_fit_recovers_depths_and_q():
     """Two detector images of the same rods: BSE with the lin law, SE with the depth axis stretched by q = 1.5
     (and its own A0, background). The joint fit (renderers known) recovers the depths of all rods and q."""
     import torch
-    from hydrosim.recon import joint as JT, renderer as RD, sparse as SP
+    from hydrosim.recon import joint as JT, renderer as RD, renderer_sparse as SP
     rng = np.random.default_rng(7)
     shape = (220, 220)
     lines = [[[-0.5, 60.0], [219.5, 90.0]], [[100.0, -0.5], [120.0, 219.5]], [[20.0, 200.0], [200.0, 150.0]],
@@ -751,10 +755,10 @@ def test_joint_bse_se_fit_recovers_depths_and_q():
     img_s = np.maximum(mu_s + rng.normal(size=shape) * np.sqrt(noise.var(mu_s)), 0)
     si_b = _sparse_image(shape, lines, image=img_b, noise=noise)
     si_s = _sparse_image(shape, lines, image=img_s, noise=noise)
-    gb = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in _G_FULL.items()}
-    gs = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in g_s.items()}
-    knots, bg_b = SP.start_values(si_b, "lin", _G_FULL)
-    _, bg_s = SP.start_values(si_s, "lin", g_s)
+    gb = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in _G_FULL.items()}
+    gs = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in g_s.items()}
+    knots, bg_b = IGF.start_values(si_b, "lin", _G_FULL)
+    _, bg_s = IGF.start_values(si_s, "lin", g_s)
     fit = JT.JointFit(si_b, si_s, "lin", knots, bg_b, bg_s, None, g_b=gb, g_s=gs, q=1.0, fit_globals=False, fit_eta=False,
                       vis=False)
     fit.optimise(log=lambda *a: None)
@@ -773,7 +777,7 @@ def test_iterative_fibres_link_prune_and_length():
     reservoir (< FIBRE_MIN_NM), the joint fit recovers the depth and pruning removes the decoy (BIC penalty)."""
     import torch
     from hydrosim import config as C
-    from hydrosim.recon import fibres_iter as FI, model as M, renderer as RD, sparse as SP
+    from hydrosim.recon import fibres_iter as FI, model as M, renderer as RD, renderer_sparse as SP
     rng = np.random.default_rng(11)
     shape = (240, 240)
     px = C.RECON_PIXEL_NM
@@ -798,13 +802,13 @@ def test_iterative_fibres_link_prune_and_length():
     assert len(chains) == 3 and len(long_) == 2
     rods, k0 = FI.build_fibre_rods(long_, shape, px)
     si_b = SP.SparseImage(img_b, rods, noise)
-    state = {"gu_b": M.unconstrained("lin", _G_FULL, SP.DEVICE), "gu_s": M.unconstrained("lin", g_s, SP.DEVICE),
-             "bg_b": torch.full(si_b.bg_shape, 3000.0, dtype=SP.DT, device=SP.DEVICE),
-             "bg_s": torch.full(si_b.bg_shape, 6000.0, dtype=SP.DT, device=SP.DEVICE), "q": 1.5}
+    state = {"gu_b": M.unconstrained("lin", _G_FULL, B.DEVICE), "gu_s": M.unconstrained("lin", g_s, B.DEVICE),
+             "bg_b": torch.full(si_b.bg_shape, 3000.0, dtype=B.DT, device=B.DEVICE),
+             "bg_s": torch.full(si_b.bg_shape, 6000.0, dtype=B.DT, device=B.DEVICE), "q": 1.5}
     fit = FI.make_fit(img_b, img_s, noise, noise, rods, k0, state)
     fit.fit_globals = False
-    fit.g_b = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in _G_FULL.items()}
-    fit.g_s = {k: torch.tensor(v, dtype=SP.DT, device=SP.DEVICE) for k, v in g_s.items()}
+    fit.g_b = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in _G_FULL.items()}
+    fit.g_s = {k: torch.tensor(v, dtype=B.DT, device=B.DEVICE) for k, v in g_s.items()}
     fit.vis = True                # real setting: hiding a fibre (depth below the visible limit) removes it completely
     fit.optimise(max_iter=300, log=lambda *a: None)
     m = FI.metrics(fit, rods, px)
@@ -1062,3 +1066,247 @@ def test_apartment_bd_slit_two_thirds():
     (r, e), ax = out[0.5 * h]
     assert abs(r - 2 / 3) < max(0.02, 3 * e) and abs(ax[2]) < 0.01
     assert out[0.0][1][2] > 0.1
+
+
+def test_expand_junctions_crossing_and_parallel_run():
+    """expand.find_junctions: two straight chains crossing at right angles with axes 9 nm apart give exactly one junction of
+    degree 4 (both pass through); two parallel chains 9 nm apart over 100 nm give one junction per contact zone (2 x 13.5 nm along
+    both chains, zone 14 beads = 28 nm): 3-4 junctions."""
+    from hydrosim import expand as E
+    x = np.linspace(-50, 50, 51)
+    a = np.column_stack([x, 0 * x, 0 * x])
+    b = np.column_stack([0 * x, x, 0 * x + 9.0])
+    G = E.build([a, b], [4.5, 4.5], 13.5, step=2.0, bounds=((-60, 60), (-60, 60), (-20, 20)), anchor_margin=1.0)
+    lab, deg = E.junction_nodes(G)
+    print(f"\ncrossing: {len(G.junctions)} junction(s), degree {deg.tolist()} (exact 1, [4])")
+    assert len(G.junctions) == 1 and deg.tolist() == [4]
+    c = np.column_stack([x, 0 * x + 9.0, 0 * x])
+    G2 = E.build([a, c], [4.5, 4.5], 13.5, step=2.0, bounds=((-60, 60), (-60, 60), (-20, 20)), anchor_margin=1.0)
+    print(f"parallel run 100 nm: {len(G2.junctions)} junctions (expected 3-4)")
+    assert 3 <= len(G2.junctions) <= 4
+
+
+def test_expand_chain_slack_then_uniform_stretch():
+    """expand.expand with only the length term on a planar zigzag chain (contour L, end-to-end R0 = 100 nm) whose two end beads are
+    anchors: up to lambda = L / R0 the chain unfolds without strain; beyond it the minimum is the straight chain with the uniform
+    strain lambda R0 / L - 1 (exact)."""
+    from hydrosim import expand as E
+    xs = np.arange(0, 101, 10.0)
+    zig = np.column_stack([xs, np.where(np.arange(len(xs)) % 2 == 0, 0.0, 8.0), 0 * xs])
+    zig[-1, 1] = 0.0
+    G = E.build([zig], [4.5], 13.5, step=2.0, bounds=((-1e3, 1e3),) * 3, anchor_margin=0.0)
+    G.anchors[:] = False
+    G.anchors[[0, -1]] = True
+    G.centre = np.array([50.0, 0.0, 0.0])
+    L = np.linalg.norm(np.diff(G.X0, axis=0), axis=1).sum()
+    R0 = np.linalg.norm(G.X0[-1] - G.X0[0])
+    w = {"length": 1.0, "curvature": 0.0, "junction_distance": 0.0, "contact": 0.0}
+    lam1, lam2 = 0.5 * (1 + L / R0), 1.2 * L / R0
+    res = E.expand(G, [lam1, lam2], w, device="cpu", step=0.02)
+    s1 = res[round(lam1, 6)][1]["length_strain_rms"]
+    s2 = res[round(lam2, 6)][1]["length_strain_rms"]
+    print(f"\nzigzag L/R0 = {L / R0:.3f}: strain rms at lambda {lam1:.3f} = {s1:.2e} (exact 0), at {lam2:.3f} = {s2:.4f} "
+          f"(exact {lam2 * R0 / L - 1:.4f})")
+    assert s1 < 2e-3 and abs(s2 - (lam2 * R0 / L - 1)) < 2e-3
+
+
+def test_expand_free_chains_periodic_volume_fraction():
+    """Periodic box without junctions: every chain can keep its shape, so all residuals go to zero and the volume fraction falls
+    exactly as phi0 / lambda^3."""
+    from hydrosim import expand as E
+    rng = np.random.default_rng(4)
+    curves = []
+    for k in range(4):
+        s = np.linspace(0, 1, 40)[:, None]
+        p0 = np.array([10.0 + 25 * k, 10.0, 10.0])
+        curves.append(p0 + s * np.array([0, 60.0, 40.0]) + 3 * np.sin(6 * s) * np.array([1.0, 0, 0]) + rng.normal(0, 0.2, (40, 3)))
+    G = E.build(curves, [2.0] * 4, 6.0, step=2.0, box=(100.0, 100.0, 100.0))
+    assert len(G.junctions) == 0
+    lam = 1.5
+    _, m = E.expand(G, [lam], {"length": 1.0, "curvature": 1.0, "junction_distance": 1.0, "contact": 100.0}, device="cpu")[lam]
+    print(f"\nfree chains, lambda {lam}: strain rms {m['length_strain_rms']:.1e}, curvature rel rms {m['curvature_rel_rms']:.1e}, "
+          f"phi / phi0 {m['phi'] / m['phi0']:.5f} (exact {lam ** -3:.5f})")
+    assert m["length_strain_rms"] < 1e-4 and m["curvature_rel_rms"] < 1e-3
+    assert abs(m["phi"] / m["phi0"] - lam ** -3) < 1e-4 * lam ** -3
+
+
+def test_expand_z_tilted_chain_contact_kept_and_lambda_for_phi():
+    """Expansion along z only. (1) A tilted chain A (x 0..100, z 0..50) crossed by a flat chain B lying 9 nm above it at x = 50
+    (one contact): with lambda_z = 2 every bond of A can take its doubled z increment while B moves up as a whole, so A ends at
+    z extent 100 nm (3D length sqrt(100^2 + 100^2)), B stays flat and the contact keeps its offset of 9 nm; x and y are untouched.
+    (2) Flat chains in a periodic box (no z increments): the contour does not change, so phi = phi0 / lambda_z and
+    lambda_z_for_phi(phi0 / 3) = 3."""
+    from hydrosim import expand as E
+    s = np.linspace(0, 1, 51)[:, None]
+    A = s * np.array([100.0, 0.0, 50.0])
+    B = np.array([50.0, -40.0, 34.0]) + s * np.array([0.0, 80.0, 0.0])
+    G = E.build([A, B], [2.0, 2.0], 13.5, step=2.0, bounds=((-10, 110), (-50, 50), (-10, 60)), anchor_margin=0.0)
+    assert len(G.junctions) == 1
+    T = E.topology(G)
+    X = E.expand_z(G, 2.0, T)
+    a, b = G.junctions[0]
+    zA = X[G.starts[0]:G.starts[1], 2]
+    zB = X[G.starts[1]:G.starts[2], 2]
+    L_A = np.linalg.norm(np.diff(X[G.starts[0]:G.starts[1]], axis=0), axis=1).sum()
+    print(f"\nz expansion 2x: A z extent {np.ptp(zA):.4f} (exact 100), A length {L_A:.4f} (exact {np.hypot(100, 100):.4f}), "
+          f"B z spread {np.ptp(zB):.2e}, contact dz {X[b, 2] - X[a, 2]:.4f} (was {G.X0[b, 2] - G.X0[a, 2]:.4f})")
+    assert np.allclose(X[:, :2], G.X0[:, :2])
+    assert abs(np.ptp(zA) - 100.0) < 1e-3 and abs(L_A - np.hypot(100, 100)) < 1e-3 and np.ptp(zB) < 1e-3
+    assert abs((X[b, 2] - X[a, 2]) - (G.X0[b, 2] - G.X0[a, 2])) < 1e-3
+    flat = [np.array([5.0, 10.0 + 20 * k, 20.0 + 15 * k]) + s * np.array([80.0, 0, 0]) for k in range(4)]
+    Gp = E.build(flat, [2.0] * 4, 6.0, step=2.0, box=(100.0, 100.0, 100.0))
+    phi0 = E.volume_fraction_z(Gp, Gp.X0, 1.0)
+    m = E.metrics_z(Gp, E.topology(Gp), E.expand_z(Gp, 3.0), 3.0)
+    lz = E.lambda_z_for_phi(Gp, phi0 / 3)
+    print(f"flat chains: phi / phi0 at 3x {m['phi'] / phi0:.6f} (exact 1/3), lambda_z for phi0/3 {lz:.4f} (exact 3)")
+    assert abs(m["phi"] / phi0 - 1 / 3) < 1e-6 and abs(lz - 3.0) < 1e-3 and abs(m["contour_change"]) < 1e-9
+
+
+def test_expand_jacobian_against_finite_differences():
+    """The analytic sparse Jacobian of expand (length, three curvature scales, junction distances, contacts across the periodic box)
+    equals central finite differences of the residual vector."""
+    from hydrosim import expand as E
+    rng = np.random.default_rng(7)
+    curves = [np.cumsum(rng.normal(0, 1.5, (25, 3)), axis=0) + rng.uniform(0, 30, 3) for _ in range(5)]
+    G = E.build(curves, [2.0] * 5, 8.0, step=2.0, box=(40.0, 40.0, 40.0), scales_nm=(2.0, 4.0, 8.0))
+    T = E.topology(G)
+    assert len(G.junctions) > 0 and len(T["jd"]) > 0
+    w = {"length": 1.0, "curvature": 1.0, "junction_distance": 1.0, "contact": 10.0}
+    lam = 1.3
+    X = G.X0 * lam + rng.normal(0, 0.3, G.X0.shape)
+    wf = E._weights(T, w)
+    Jn = E._jacobian(E._parts(X, T, G, lam), T, G, wf, len(X)).toarray()
+    f = lambda Y: E._residual_vector(E._parts(Y, T, G, lam), wf)
+    Jfd = np.zeros_like(Jn)
+    h = 1e-6
+    for j in range(X.size):
+        Xp, Xm = X.copy().ravel(), X.copy().ravel()
+        Xp[j] += h
+        Xm[j] -= h
+        Jfd[:, j] = (f(Xp.reshape(-1, 3)) - f(Xm.reshape(-1, 3))) / (2 * h)
+    err = np.abs(Jn - Jfd).max() / np.abs(Jfd).max()
+    p = E._parts(X, T, G, lam)
+    r = E._residual_vector(p, wf)
+    gerr = np.abs(E._gradient(p, T, G, wf, r, len(X)).ravel() - 2 * Jn.T @ r).max() / np.abs(2 * Jn.T @ r).max()
+    print(f"\nexpand Jacobian: {Jn.shape}, max relative deviation from finite differences {err:.1e}; gradient vs 2 J^T r {gerr:.1e}")
+    assert err < 1e-5 and gerr < 1e-10
+
+
+def _stroke_image(lines, amps, shape, px, sigma_nm, bg, noise_ab, seed):
+    """Additive Gaussian strokes (sd sigma_nm) around dense polylines (x, y px) + background + detector noise var = a + b I."""
+    from scipy.spatial import cKDTree
+    jj, ii = np.mgrid[0:shape[0], 0:shape[1]]
+    P = np.column_stack([ii.ravel(), jj.ravel()]).astype(float)
+    img = np.full(P.shape[0], float(bg))
+    for ln, A in zip(lines, amps):
+        d = cKDTree(ln).query(P)[0] * px
+        img += A * np.exp(-0.5 * (d / sigma_nm) ** 2)
+    rng = np.random.default_rng(seed)
+    img += rng.normal(size=img.shape) * np.sqrt(noise_ab[0] + noise_ab[1] * img)
+    return np.clip(img, 0, None).reshape(shape)
+
+
+def test_fit_position_two_crossing_rods_displaced():
+    """position.fit_position on two crossing synthetic fibrils (additive Gaussian strokes sd 4.9 nm, pixel 0.54 nm, noise of
+    image 013; bright curved one, dim straight one): start lines displaced by +3.0 and -2.5 nm along their normals come back
+    to the true axes, the width is recovered and chi2 per pixel falls to ~1."""
+    from scipy.spatial import cKDTree
+    from hydrosim.recon import position as PS
+    from hydrosim.recon.data import resample
+    px, sig, ab = 0.54, 4.9, (9.1e5, 142.0)
+    s = np.linspace(-30, 230, 2601)
+    t1 = np.column_stack([s, 95 + 18 * np.sin(s / 80.0)])
+    t2 = np.column_stack([60 + 0.45 * s, 200 - s])
+    img = _stroke_image([t1, t2], [12000.0, 5000.0], (200, 200), px, sig, 800.0, ab, 3)
+    var = ab[0] + ab[1] * np.clip(img, 0, None)
+    start, rms0 = [], []
+    for tr, off in ((t1, 3.0), (t2, -2.5)):
+        ins = (tr[:, 0] > 6) & (tr[:, 0] < 193) & (tr[:, 1] > 6) & (tr[:, 1] < 193)
+        start.append(PS.shift_line(tr[ins][::30], off / px))
+    res = PS.fit_position(img, start, var, px)
+    rms = lambda ln, tr: float(np.sqrt(np.mean((cKDTree(tr).query(resample(ln, 1.0)[6:-6])[0] * px) ** 2)))
+    r0 = [rms(a, b) for a, b in zip(start, (t1, t2))]
+    r1 = [rms(a, b) for a, b in zip(res["lines"], (t1, t2))]
+    print(f"\nfit_position: shifts {res['shift_nm'][0]:+.2f} / {res['shift_nm'][1]:+.2f} nm (true -3.00 / +2.50); rms distance to the "
+          f"true axes {r0[0]:.2f} / {r0[1]:.2f} -> {r1[0]:.2f} / {r1[1]:.2f} nm; sigma {res['sigma_nm']:.2f} nm (true 4.90, with the "
+          f"displaced lines {res['sigma0_nm']:.2f}); chi2/px {res['chi2_before']:.2f} -> {res['chi2_after']:.2f}")
+    assert abs(res["shift_nm"][0] + 3.0) < 0.3 and abs(res["shift_nm"][1] - 2.5) < 0.4
+    assert max(r1) < 0.4 and abs(res["sigma_nm"] - sig) < 0.2
+    assert res["chi2_after"] < 1.1 < res["chi2_before"]
+
+
+def test_bright_bridge_links_only_under_a_brighter_fibril():
+    """fibres_iter.bright_bridge with chain_units: two collinear dim fibrils (thin lines blurred with sd 4.9 nm) with a 12 nm gap are joined when a bright stroke
+    crosses the gap (the fibril runs under it) and stay apart when the gap is dark; the acceptance alone is True / False."""
+    from hydrosim import config as C
+    from scipy import ndimage as ndi
+    from hydrosim.recon import fibres_iter as FI
+    px, sig, ab = C.RECON_PIXEL_NM, 4.9, (9.1e5, 142.0)
+    g = 12.0 / px
+    xa, xb = np.arange(20.0, 100.0, 0.25), np.arange(100.0 + g, 180.0 + g, 0.25)
+    left, right = np.column_stack([xa, np.full_like(xa, 80.0)]), np.column_stack([xb, np.full_like(xb, 80.0)])
+    xc = 100.0 + g / 2
+    cross = np.column_stack([np.full(600, xc), np.linspace(5.0, 155.0, 600)])
+    units = [{"xy_px": left, "z": np.full(len(left), 10.0)}, {"xy_px": right, "z": np.full(len(right), 10.0)}]
+    link = (1.0, 0.8, 3.0)
+    out = {}
+    for name, lines, amps in (("covered", [left, right, cross], [5000.0, 5000.0, 15000.0]), ("dark", [left, right], [5000.0, 5000.0])):
+        img = np.zeros((160, 220))                               # thin lines blurred with the apparent width: ends fade as in an image
+        for ln, A in zip(lines, amps):
+            m = np.zeros_like(img)
+            m[np.round(ln[:, 1]).astype(int), np.round(ln[:, 0]).astype(int)] = 1.0
+            b = ndi.gaussian_filter(m, sig / px)
+            img += A * b / b.max()
+        img = np.clip(800.0 + img + np.random.default_rng(5).normal(size=img.shape) * np.sqrt(ab[0] + ab[1] * (800.0 + img)), 0, None)
+        acc = FI.bright_bridge(img, 0.9)
+        chains, n = FI.chain_units(units, link, accept=acc)
+        out[name] = (acc(left[-1], right[0]), n, len(chains))
+    print(f"\nbright bridge, 12 nm gap: covered by a bright fibril -> accepted {out['covered'][0]}, {out['covered'][1]} link, "
+          f"{out['covered'][2]} fibre; dark gap -> accepted {out['dark'][0]}, {out['dark'][1]} links, {out['dark'][2]} fibres")
+    assert out["covered"] == (True, 1, 1) and out["dark"] == (False, 0, 2)
+
+
+def test_sparse_renderer_step_recovers_width_and_brightness():
+    """z_placement.FullFit with fit_knots=False and k_fixed (renderer step of the alternating calibration): with the true depths
+    given and wrong start values of A0 and sigma0, the fit recovers both on noisy synthetic rods (law exp), leaves the
+    depth knots untouched and keeps k at the fixed value."""
+    import torch
+    from hydrosim.recon import model as M, renderer_sparse as SP, renderer as RD
+    rng = np.random.default_rng(8)
+    shape = (220, 220)
+    lines = [[[-0.5, 60.0], [219.5, 90.0]], [[100.0, -0.5], [120.0, 219.5]], [[20.0, 200.0], [200.0, 150.0]],
+             [[10.0, 10.0], [80.0, 130.0]]]
+    zs = [[0.0, 3.0], [6.0], [12.0], [20.0]]
+    g_true = {"A0": 40000.0, "sigma0": 5.2, "k": 1e-6}
+    noise = RD.Noise(9e5, 142.0)
+    si = _sparse_image(shape, lines, noise=noise)
+    kn = [list(np.linspace(z[0], z[-1], r.n_knots)) for z, r in zip(zs, si.rods)]
+    mu = _render_sparse(si, kn, 3000.0, spec="exp", g=g_true)
+    img = np.maximum(mu + rng.normal(size=shape) * np.sqrt(noise.var(mu)), 0)
+    si = _sparse_image(shape, lines, image=img, noise=noise)
+    knots = torch.zeros((si.R, 4), dtype=B.DT, device=B.DEVICE)
+    for k, v in enumerate(kn):
+        knots[k, :len(v)] = torch.as_tensor(v, dtype=B.DT)
+    bg = torch.full(si.bg_shape, 3000.0, dtype=B.DT, device=B.DEVICE)
+    gu = M.unconstrained("exp", {"A0": 25000.0, "sigma0": 3.0, "k": 0.3}, B.DEVICE)
+    fit = ZP.FullFit(si, "exp", None, knots.clone(), bg, gu=gu, fit_globals=True, fit_knots=False, k_fixed=1e-6)
+    fit.optimise(max_iter=300, log=lambda *a: None)
+    g = {k: float(v) for k, v in fit.renderer(fit.gu).items()}
+    print(f"\nsparse renderer step: A0 {g['A0']:.0f} (true 40000), sigma0 {g['sigma0']:.3f} nm (true 5.2), k {g['k']:.1e}; "
+          f"knots changed by {float((fit.knots - knots).abs().max()):.1e}")
+    assert abs(g["A0"] / 40000.0 - 1) < 0.02 and abs(g["sigma0"] - 5.2) < 0.08 and g["k"] == 1e-6
+    assert float((fit.knots - knots).abs().max()) == 0.0
+
+
+def test_transport_report_histogram_helpers():
+    """Original report helpers: exact bin merging, density units and tail truncation."""
+    from hydrosim.transport_analysis import density, rebin, kr
+    hist = ([2., 6., 4., 4., 99.], [0., 1., 2., 3., 4., 5.])
+    counts, edges = rebin(hist, 2)
+    np.testing.assert_array_equal(counts, [8., 8.])
+    np.testing.assert_array_equal(edges, [0., 2., 4.])
+    x, y = density(hist, 2)
+    np.testing.assert_array_equal(x, [1., 3.])
+    np.testing.assert_array_equal(y, [0.25, 0.25])
+    assert kr({"spt": {"35": {"K_ratio": 0.4}}}, "35") == 0.4
+    assert kr({"spt": {"35": {}}}, "35") == 0.0

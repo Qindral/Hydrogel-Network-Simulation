@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools==78.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydrogel-network-simulation"
+version = "0.1.0.dev0"
+description = "Scientific reconstruction, geometry and transport of fibrillar hydrogel networks"
+readme = "README.md"
+requires-python = ">=3.12"
+# No license is declared until the owner selects one and confirms upstream rights.
+dependencies = [
+  "numpy==2.3.5", "scipy==1.18.1", "pandas==3.0.6",
+  "networkx==3.6.1", "matplotlib==3.11.2", "tifffile==2026.9.20",
+  "scikit-image==0.26.0", "edt==3.1.2", "connected-components-3d==4.1.0",
+  "pillow==12.3.0", "openpyxl==3.1.5", "numba==0.68.0",
+]
+
+[project.optional-dependencies]
+reconstruction = ["torch==2.11.0", "roifile==2026.9.22"]
+cuda = ["numba-cuda[cu12]==0.30.4"]
+interactive = ["pyvista==0.49.1", "vtk==9.7.1"]
+spt = ["trackpy==0.7"]
+test = ["pytest==9.1.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["hydrosim", "hydrosim.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+hydrosim = ["README.md", "recon/README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

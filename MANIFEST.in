@@ -1,0 +1,9 @@
+include README.md requirements.txt pyproject.toml
+recursive-include src *.py *.md
+recursive-include tests *.py *.json
+recursive-include scripts *.py *.md
+recursive-include docs/migration_2026-11-15 *.md *.json *.txt
+recursive-include examples *.py
+
+include WORKFLOW_*.md
+recursive-include docs/workflow_consolidation_2026-11-16 *.md *.json *.txt

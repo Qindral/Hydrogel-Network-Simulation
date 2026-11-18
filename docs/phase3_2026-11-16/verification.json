@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-16",
+  "python_source_files": 113,
+  "source_files_changed_during_inventory": [],
+  "script_entry_files": 50,
+  "workflow_variants": 52,
+  "standalone_examples": [
+    "examples/periodic_coordinates.py"
+  ],
+  "all_legacy_workflow_targets_match_actual_guards": true,
+  "all_source_files_ast_parsed": true,
+  "broken_current_document_links": [],
+  "tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "63",
+    "time": "297.469",
+    "timestamp": "2026-11-16T00:05:03.598121+01:00",
+    "hostname": "Blackbox"
+  },
+  "warnings": 11,
+  "pytest_reported_seconds": 297.48,
+  "runtime_production_workflows_executed": false,
+  "fixture_sources": 98,
+  "fixture_executable_statements": 1316,
+  "supporting_documents_and_fixtures_read": {
+    "docs/audit_2026-11-15/report.md": {
+      "sha256": "e5d4d490a461c1aa9518cf7492cd9f6428ea433629d1629489c0756c38e3ce7e",
+      "bytes": 25770
+    },
+    "docs/audit_2026-11-15/inventory.json": {
+      "sha256": "ca05f491bd2c8ff9bd97a47d5aba6bdeb644b113f9732c4386db0ee9a285e2b4",
+      "bytes": 2012961,
+      "json_type": "dict",
+      "top_level_items": 8
+    },
+    "docs/function_index.md": {
+      "sha256": "cbae7e985af76fc434d5cb6df912119953a1104e96ce69e8204a0624d1642c05",
+      "bytes": 26079
+    },
+    "docs/script_catalog.md": {
+      "sha256": "781fd56428258c33f0f9304d65d200d25a2074eae1e482e3c170b118d22dcdf5",
+      "bytes": 18048
+    },
+    "docs/architecture.md": {
+      "sha256": "77ab74d6bc8f976eb71ec6ad707c87c3a44c21d1e1ab93f347b31bd76d42fb01",
+      "bytes": 4427
+    },
+    "docs/migration_2026-11-15/migration_ledger.md": {
+      "sha256": "aeb4ce7b63b2e8721ce45aa35ad7eeb3ca36ba24427a7fa030eaa432a45c15c9",
+      "bytes": 12360
+    },
+    "docs/migration_2026-11-15/migration_ledger.json": {
+      "sha256": "349289296ee0c30400911f8cecc7200d205076c85cb40dabc4475176674d77d5",
+      "bytes": 30130,
+      "json_type": "dict",
+      "top_level_items": 113
+    },
+    "docs/migration_2026-11-15/report.md": {
+      "sha256": "b56284e3448c07bdd47932c2762c0afa98e90ceb797af72a4205bbf8772c512e",
+      "bytes": 16606
+    },
+    "docs/proposal_application_layout.md": {
+      "sha256": "ff82278bb82f3133959830b9fddac51bc33c81b53d78dc734495a4365edf8988",
+      "bytes": 20898
+    },
+    "docs/proposal_three_script_folders.md": {
+      "sha256": "5cbc3f7fe8862fa13cb12126e85f74b0739afb95474ccf2be588da35491c243c",
+      "bytes": 18510
+    },
+    "pyproject.toml": {
+      "sha256": "53d1a072077b354c9b9e1c99afd19099bf06db6b1467df912b2de9d8b0604d20",
+      "bytes": 1142
+    },
+    "tests/test_architecture.py": {
+      "sha256": "1fa1f153faeeeccc6a2f1dcc9906fdbb468042819f6fbac641aa96d31dd125ac",
+      "bytes": 5018
+    },
+    "tests/test_packaging.py": {
+      "sha256": "0d2fdf7d77dc8d248820bc3ca91940d3acd6438a6a1953d262523a8c10f970e6",
+      "bytes": 2843
+    },
+    "tests/test_validation.py": {
+      "sha256": "e6c51966ff6ac8dad5dc4a4181b8b4d23f91cc946606cb98acb412942196ac3f",
+      "bytes": 75220
+    },
+    "tests/fixtures/function_layout.json": {
+      "sha256": "664393f3993acf61edc402b128ae93da1292aa097c31cc183b92272703fdebb6",
+      "bytes": 255034,
+      "json_type": "dict",
+      "top_level_items": 7
+    },
+    "tests/fixtures/migration_contracts.json": {
+      "sha256": "4f16a92f8f8cd2ebe3f50aab220fe3441e4254a2180eced44f340aab10729bea",
+      "bytes": 1605,
+      "json_type": "list",
+      "top_level_items": 4
+    }
+  },
+  "missing_requested_document_names": {
+    "REFACTORING_REPORT.md": [],
+    "TARGET_ARCHITECTURE.md": [],
+    "MIGRATION_PLAN.md": []
+  },
+  "baseline_log_directory": "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\workflow_inventory_20261116",
+  "scope": "Inventory and documentation for the supplied section 1; no workflow consolidation or scientific changes performed."
+}

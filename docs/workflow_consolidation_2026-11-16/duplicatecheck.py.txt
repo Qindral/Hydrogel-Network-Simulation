@@ -1,0 +1,19 @@
+import ast,collections,hashlib,json,pathlib,zipfile
+R=pathlib.Path.cwd();D=R/"docs/workflow_consolidation_2026-11-16";B=pathlib.Path((D/"reference_location.txt").read_text(encoding="utf8").strip())
+def collect(items):
+    groups=collections.defaultdict(list)
+    for path,src in items:
+        if not path.startswith(("scripts/","src/")) or not path.endswith(".py"):continue
+        for node in ast.parse(src).body:
+            if isinstance(node,ast.FunctionDef):
+                symbol=node.name;node.name="_"
+                digest=hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest()
+                groups[digest].append(path+":"+symbol)
+    return groups
+with zipfile.ZipFile(B/"reference.zip") as z: old=collect((p,z.read(p).decode("utf-8-sig")) for p in z.namelist() if p.endswith(".py"))
+new=collect((p.relative_to(R).as_posix(),p.read_text(encoding="utf8")) for root in ("src","scripts") for p in (R/root).rglob("*.py"))
+increases={k:v for k,v in new.items() if len(v)>1 and len(v)>len(old.get(k,[]))}
+assert not increases,increases
+report=dict(method="Top-level function AST, function name normalized only; no claim of semantic near-duplicate detection",new_duplicate_multiplicity_increases=increases,before_duplicate_groups={k:v for k,v in old.items() if len(v)>1},after_duplicate_groups={k:v for k,v in new.items() if len(v)>1})
+(D/"duplicate_check.json").write_text(json.dumps(report,indent=2),encoding="utf8")
+print("no increased exact function-body duplicate multiplicities")

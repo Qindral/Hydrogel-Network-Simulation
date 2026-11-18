@@ -1,0 +1,8 @@
+{
+  "file": "src/hydrosim/config.py",
+  "old": "REPO_ROOT = Path(__file__).resolve().parents[1]",
+  "new": "REPO_ROOT = Path(os.environ[\"HYDROSIM_REPO_ROOT\"]).resolve() if \"HYDROSIM_REPO_ROOT\" in os.environ else Path(__file__).resolve().parents[2]",
+  "reason": "Preserve original checkout and sibling repository roots after one extra directory; explicit override for installed wheels. No physical parameter changed.",
+  "old_statement_hash": "3c327863d36c532d9281c8bda4f7b423dcb99e730bb07f01d8bdb97a4f6042a1",
+  "new_statement_hash": "16c5cf31d19b86bfefecb0f2c5ef43324d13236f4a1a5060db9d1cb298b831bf"
+}

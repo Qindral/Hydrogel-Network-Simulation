@@ -1,0 +1,109 @@
+{
+  "stage": "cli",
+  "case": "joint_summary",
+  "source": "scripts/reconstruction/report.py",
+  "function": "main:joint",
+  "test_class": "actual consumer with real read-only reference inputs; output adapter only; no numerical stubs",
+  "comparison_contract": {
+    "parameters": "unchanged config/source constants",
+    "plot_data": "exact arrays, labels, scales, limits and camera",
+    "json_csv": "exact contents",
+    "png": "exact decoded pixels",
+    "xlsx": "exact sheet names/cell values",
+    "pdf": "plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"
+  },
+  "status": "passed",
+  "figures": [],
+  "inputs": {
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_004__20mg_100nm_80kx_003_crop\\joint_result.pkl": {
+      "sha256": "05053835e4d9098883540753eb9d21feeed46373c5a291e73c93019bb1050f46",
+      "bytes": 6739005
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_004__20mg_100nm_80kx_003_crop\\joint_summary.json": {
+      "sha256": "1b1f5ed6ab378f20aedf1ff3eefe86d87772056c35ed56559826bdff87727eee",
+      "bytes": 1861
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_006__20mg_100nm_80kx_005_crop\\joint_result.pkl": {
+      "sha256": "1e6f3524b17c481e39ce3d2579c921e8377b00a82614764c42b567dbee1a4bb1",
+      "bytes": 6291130
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_006__20mg_100nm_80kx_005_crop\\joint_summary.json": {
+      "sha256": "bf8376f29dd0e4d9f5b3d8960e28ed5f240cf7b27468505e2b42a13bd2012581",
+      "bytes": 1847
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_007__20mg_100nm_80kx_008_crop\\joint_result.pkl": {
+      "sha256": "609c6ab9a9ac43b0a9521d48d65c8252552668b52facd92a7fa9161b4474850d",
+      "bytes": 5682994
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_007__20mg_100nm_80kx_008_crop\\joint_summary.json": {
+      "sha256": "d345eb1b4c4a8ecdc5219f80bd47e4f759424e4bcacfb256a8d65af1001daae1",
+      "bytes": 1724
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_011__20mg_100nm_80kx_012_crop\\joint_result.pkl": {
+      "sha256": "f7b6a7f88b405f0cdc360ba097417855c79b6b2e3b8ffa63fca93f23b8eb04e7",
+      "bytes": 5732195
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_100nm_80kx_011__20mg_100nm_80kx_012_crop\\joint_summary.json": {
+      "sha256": "3158778d321007861b3828248e2f1d09b71c2aa44e6c073d35eae5993a51a104",
+      "bytes": 1732
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_350nm_80kx_005__20mg_350nm_80kx_006_crop\\joint_result.pkl": {
+      "sha256": "83117914ebb16d01f964532517acebc7d6bd964a732cfdcf5c149d0fae489738",
+      "bytes": 5802691
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_350nm_80kx_005__20mg_350nm_80kx_006_crop\\joint_summary.json": {
+      "sha256": "00a2240b52c57f4f2326d176138d7cca271f1dcb41855b652858c24329dea757",
+      "bytes": 1728
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_350kx_007__20mg_50nm_350kx_008_crop\\joint_result.pkl": {
+      "sha256": "04a8db5ac8b69301c8b38ceaf5e0324cf7c5a953f9fd299060a658968d7dd56f",
+      "bytes": 5771341
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_350kx_007__20mg_50nm_350kx_008_crop\\joint_summary.json": {
+      "sha256": "1e4fcedb50a2c0113a1e74f17be588af8fb0d5c524202190a206dbb852a54f1d",
+      "bytes": 1726
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_350kx_011__20mg_50nm_350kx_012_crop\\joint_result.pkl": {
+      "sha256": "7324212802cf45822a2e27cbced9def9b2433012b203c6a1a072be6203dc1140",
+      "bytes": 5761595
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_350kx_011__20mg_50nm_350kx_012_crop\\joint_summary.json": {
+      "sha256": "9972227ee5128355164addc58c1865226a43934584a603f78f59f52231ca425d",
+      "bytes": 1715
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_500kx_009__20mg_50nm_500kx_010_crop\\joint_result.pkl": {
+      "sha256": "f8d941827e059a2a455ce01007ddc3a4ba3bb1bde7377c6eb8013436d0c5f921",
+      "bytes": 5039526
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_500kx_009__20mg_50nm_500kx_010_crop\\joint_summary.json": {
+      "sha256": "87fa30fa34b1f6add9e8409b6379b00bf0927a3176efb0d2cba4b1114a3a32a4",
+      "bytes": 1726
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_500kx_013__20mg_50nm_500kx_014\\joint_summary.json": {
+      "sha256": "2a059e1ba598f9f5b9cb447c72ed2c0d1267837ddaf25c9810f97357991fc688",
+      "bytes": 1656
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_500kx_013__20mg_50nm_500kx_014_crop\\joint_result.pkl": {
+      "sha256": "bce23a29aeb8f853f7040e1785c78ad06d190d7c94ab342e28220f0424290109",
+      "bytes": 5137176
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_500kx_013__20mg_50nm_500kx_014_crop\\joint_summary.json": {
+      "sha256": "30e43ba2adcca4f17d3b4add63090bda9302769835b49cd73bdd2e8eba0e3b02",
+      "bytes": 1729
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_80kx_016__20mg_50nm_80kx_015_crop\\joint_result.pkl": {
+      "sha256": "7bdcc6ff3725ed859c714090923f92b82c11a14bba0e06632bce276d0d58d368",
+      "bytes": 7761909
+    },
+    "E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT\\Rekonstruktion_BSE_SE\\20mg_50nm_80kx_016__20mg_50nm_80kx_015_crop\\joint_summary.json": {
+      "sha256": "64cf8d8cad26a4595c5d0158492702bc124719410d117c2fc89c23ef3f3d76e0",
+      "bytes": 1855
+    }
+  },
+  "outputs": {
+    "sem/Rekonstruktion_BSE_SE/summary_pairs.json": {
+      "format": ".json",
+      "sha256": "5d11a1ba67287cb3e6b356462aff87b8cdd935478088ba85d1c9634d27330059"
+    }
+  }
+}

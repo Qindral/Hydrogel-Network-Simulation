@@ -1,0 +1,118 @@
+ M .gitignore
+ M AGENTS.md
+ M CLAUDE.md
+ M PLAN.md
+ M README.md
+ D hydrosim/__init__.py
+ D hydrosim/apartment.py
+ D hydrosim/config.py
+ D hydrosim/diffusion.py
+ D hydrosim/dynamic.py
+ D hydrosim/field.py
+ D hydrosim/geometry.py
+ D hydrosim/hypopy_bridge.py
+ D hydrosim/network.py
+ D hydrosim/plotting.py
+ D hydrosim/printmodel.py
+ D hydrosim/recon/__init__.py
+ D hydrosim/recon/centerlines.py
+ D hydrosim/recon/data.py
+ D hydrosim/recon/fibres_iter.py
+ D hydrosim/recon/fibrils.py
+ D hydrosim/recon/interactive.py
+ D hydrosim/recon/joint.py
+ D hydrosim/recon/model.py
+ D hydrosim/recon/optimize.py
+ D hydrosim/recon/pipeline.py
+ D hydrosim/recon/pores3d.py
+ D hydrosim/recon/renderer.py
+ D hydrosim/recon/report.py
+ D hydrosim/recon/report_batch.py
+ D hydrosim/recon/report_full.py
+ D hydrosim/recon/report_full_text.py
+ D hydrosim/recon/report_recal.py
+ D hydrosim/recon/report_text.py
+ D hydrosim/recon/scale.py
+ D hydrosim/recon/score.py
+ D hydrosim/recon/sparse.py
+ D hydrosim/recon/synthetic.py
+ D hydrosim/recon/tiles.py
+ D hydrosim/recon/truthcheck.py
+ D hydrosim/reference.py
+ D hydrosim/segmentation.py
+ D hydrosim/sem.py
+ D hydrosim/spt.py
+ M requirements.txt
+ D scripts/1_reconstruction/run_pipeline.py
+ D scripts/1_reconstruction/sem_final_evaluation.py
+ D scripts/1_reconstruction/sem_interactive.py
+ D scripts/1_reconstruction/sem_rod_batch.py
+ D scripts/1_reconstruction/sem_rod_calibration_iter1.py
+ D scripts/1_reconstruction/sem_rod_full_image.py
+ D scripts/1_reconstruction/sem_rod_full_recalibration.py
+ D scripts/1_reconstruction/sem_rod_pores3d.py
+ D scripts/2_parameters_visualisation/cube_print.py
+ D scripts/2_parameters_visualisation/cube_print_pores.py
+ D scripts/2_parameters_visualisation/figures.py
+ D scripts/2_parameters_visualisation/figures_apartment_dummy.py
+ D scripts/2_parameters_visualisation/figures_complete_run.py
+ D scripts/2_parameters_visualisation/figures_cube.py
+ D scripts/2_parameters_visualisation/figures_cube_particles.py
+ D scripts/2_parameters_visualisation/figures_diffusion_chapter.py
+ D scripts/2_parameters_visualisation/sem_fibres_convergence.py
+ D scripts/2_parameters_visualisation/sem_fibres_iterative.py
+ D scripts/2_parameters_visualisation/sem_joint_bse_se.py
+ D scripts/2_parameters_visualisation/sem_joint_summary.py
+ D scripts/2_parameters_visualisation/sem_print_model.py
+ D scripts/2_parameters_visualisation/sem_synthetic_check.py
+ D scripts/3_cube_diffusion_hypopy/amsden_fit.py
+ D scripts/3_cube_diffusion_hypopy/apartment_dummy.py
+ D scripts/3_cube_diffusion_hypopy/cube_calibration.py
+ D scripts/3_cube_diffusion_hypopy/cube_complete_run.py
+ D scripts/3_cube_diffusion_hypopy/cube_measured.py
+ D scripts/3_cube_diffusion_hypopy/cube_particles.py
+ D scripts/3_cube_diffusion_hypopy/cube_uncertainty.py
+ D scripts/3_cube_diffusion_hypopy/diffusion_match.py
+ D scripts/3_cube_diffusion_hypopy/diffusion_match_chapter.py
+ D scripts/3_cube_diffusion_hypopy/diffusion_match_loc.py
+ D scripts/3_cube_diffusion_hypopy/dynamic_scan.py
+ D scripts/3_cube_diffusion_hypopy/network_states.py
+ D scripts/3_cube_diffusion_hypopy/sem_parameter_fit.py
+ D scripts/3_cube_diffusion_hypopy/sem_parameter_refine.py
+ D scripts/3_cube_diffusion_hypopy/spt_comparison.py
+ D scripts/3_cube_diffusion_hypopy/threshold_rule_sensitivity.py
+ D scripts/3_cube_diffusion_hypopy/threshold_user_rule.py
+ M scripts/README.md
+ M tests/test_validation.py
+?? .github/
+?? MANIFEST.in
+?? docs/architecture.md
+?? docs/audit_2026-11-15/
+?? docs/function_index.md
+?? docs/migration_2026-11-15/
+?? docs/phase3_2026-11-16/
+?? docs/proposal_application_layout.md
+?? docs/proposal_three_script_folders.md
+?? docs/script_catalog.md
+?? docs/task_controlled_migration.md
+?? docs/task_data_chapter_expansion.md
+?? docs/task_repository_cleanup.md
+?? docs/task_three_folder_proposal.md
+?? examples/
+?? pyproject.toml
+?? scripts/__init__.py
+?? scripts/analysis/
+?? scripts/diffusion/
+?? scripts/expansion/
+?? scripts/figures/
+?? scripts/historical_fits/
+?? scripts/networks/
+?? scripts/pores/
+?? scripts/printing/
+?? scripts/reconstruction/
+?? scripts/validation/
+?? src/
+?? tests/fixtures/
+?? tests/layout_support.py
+?? tests/test_architecture.py
+?? tests/test_packaging.py

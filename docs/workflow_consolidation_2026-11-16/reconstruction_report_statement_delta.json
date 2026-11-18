@@ -1,0 +1,155 @@
+{
+  "removed": [
+    {
+      "sha256": "ccaf0f5aa283645e48fe53c9b9760d2d9403c846072fdc54763d25882bebcdbf",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/analysis/sem_final_evaluation.py",
+          "statement": "def main():\n    t, pores = load()\n    bse = t[t['signal'] == 'BSE']\n    num = [c for c in t.columns if c not in ('image', 'signal')]\n    group = {'images': bse['image'].tolist(), 'mean': bse[num].mean().to_dict(), 'sd': bse[num].std(ddof=1).to_dict()}\n    OUT.mkdir(parents=True, exist_ok=True)\n    t.to_csv(OUT / 'final_evaluation_per_image.csv', sep=';', index=False)\n    (OUT / 'final_evaluation.json').write_text(json.dumps({'per_image': t.to_dict('records'), '20mg_bse': group}, indent=1, default=float), encoding='utf-8')\n    figure(t, pores)\n    m, s = (group['mean'], group['sd'])\n    print(f'\u2705 {len(t)} images, {len(bse)} BSE pooled; output {OUT}', flush=True)\n    for k, label in [('D_vis_nm', 'visible depth (nm)'), ('phi_core', 'fibre volume fraction, core'), ('mesh_core_nm', 'mesh size, core (nm)'), ('Lp3d_nm', 'persistence length 3D (nm)'), ('pore3d_lt_mean_nm', '3D pore size, mean (nm)'), ('pore3d_lt_p90_nm', '3D pore size, p90 (nm)'), ('hypopy_lt_mean_lose_nm', 'HyPoPy 2D loose (nm)'), ('hypopy_lt_mean_restriktiv_nm', 'HyPoPy 2D restrictive (nm)')]:\n        print(f'   {label:32s} {m[k]:8.3g} \u00b1 {s[k]:.2g}', flush=True)"
+        }
+      ]
+    },
+    {
+      "sha256": "7db030370d138adc713fcb135096ed7544945d4125f8b8168e0faa3ecfcd65bd",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/analysis/sem_final_evaluation.py",
+          "statement": "if __name__ == '__main__':\n    main()"
+        },
+        {
+          "file": "scripts/analysis/sem_joint_summary.py",
+          "statement": "if __name__ == '__main__':\n    main()"
+        },
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "if __name__ == '__main__':\n    main()"
+        }
+      ]
+    },
+    {
+      "sha256": "e06ff5494ff7c5d556896346ffc70eccbd27a6edd4e59071e026a02b3fca4d87",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/analysis/sem_joint_summary.py",
+          "statement": "sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)"
+        }
+      ]
+    },
+    {
+      "sha256": "aa30391aa6d892fa3860c15ba440422c77fa4f2ce255b736b5f19c7ce4b80dbd",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/analysis/sem_joint_summary.py",
+          "statement": "warnings.filterwarnings('ignore')"
+        }
+      ]
+    },
+    {
+      "sha256": "2fbff4adb2e29dead6b29727e3e824a0080367562786e0d02ab1f1b56e653c61",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/analysis/sem_joint_summary.py",
+          "statement": "def main():\n    from hydrosim.recon import model as M, scale as SC\n    D_fit = M.scale(C.RECON_FULL_LAW)\n    sd = np.sqrt(2) * C.RECON_FULL_SYS_SD_NM\n    rows, deltas = ([], {})\n    for bse, se in C.RECON_JOINT_PAIRS + C.RECON_JOINT_PAIRS_SWAPPED:\n        d = C.RECON_JOINT_OUT / f'{bse}__{se}_crop'\n        if not (d / 'joint_summary.json').exists():\n            continue\n        res = json.loads((d / 'joint_summary.json').read_text(encoding='utf-8'))\n        pk = pickle.load(open(d / 'joint_result.pkl', 'rb'))\n        dl = crossings(res, pk)\n        deltas[bse] = dl\n        mag = f\"{res['pixel_nm']:.2f} nm\"\n        rows.append({'pair': [bse, se], 'swapped': bool(res.get('swapped', False)), 'q_bse_factor': res.get('q_bse_factor', 1.0), 'magnification': mag, 'pixel_nm': res['pixel_nm'], 'n_rods': res['n_rods'], 'q': res['q_se_over_bse'], 'q_bse_depths': res['q_with_bse_depths'], 'ncc_se_bse_depths': res['fit_bse_only_depths']['ncc_se'], 'ncc_se_joint': res['fit_joint']['ncc_se'], 'ncc_bse_joint': res['fit_joint']['ncc_bse'], 'chi2_se_bse_depths': res['fit_bse_only_depths']['chi2_bin_se'], 'chi2_se_joint': res['fit_joint']['chi2_bin_se'], 'F_drop': 1 - res['fit_joint']['F'] / res['fit_bse_only_depths']['F'], 'depth_corr': res['depth_change_fit_units']['corr'], 'depth_change_median': res['depth_change_fit_units']['median_abs'], 'scale_own': res['scale_joint'], 'z_top': pk['scale_joint']['z_top'], 'n_crossings': int(len(dl)), 'minutes': res['minutes']})\n        print(f\"{bse}: q {res['q_se_over_bse']:.3f}, {len(dl)} crossings, own c {res['scale_joint']['c']:.2f} {np.round(res['scale_joint']['ci95'], 2).tolist()}\", flush=True)\n\n    def pooled(keys):\n        dl = np.concatenate([deltas[k] for k in keys])\n        f = SC.fit(dl, np.full(len(dl), sd), C.RECON_FIBRIL_THICKNESS_NM)\n        return {'c': f['c'], 'ci95': f['ci95'], 'n_crossings': int(len(dl)), 'images': list(keys)}\n    pools = {'all': pooled(list(deltas))}\n    for mag in sorted({r['magnification'] for r in rows}):\n        keys = [r['pair'][0] for r in rows if r['magnification'] == mag]\n        pools[mag] = pooled(keys)\n    for r in rows:\n        p = pools[r['magnification']]\n        top = r['q_bse_factor'] * D_fit - r['z_top']\n        r['D_vis_pooled_mag_nm'] = top * p['c']\n        r['D_vis_pooled_mag_ci95'] = [top * v for v in p['ci95']]\n        r['D_vis_pooled_all_nm'] = top * pools['all']['c']\n    full = json.loads((C.RECON_JOINT_OUT / '20mg_50nm_500kx_013__20mg_50nm_500kx_014' / 'joint_summary.json').read_text(encoding='utf-8'))\n    out = {'pairs': rows, 'pooled_scale': pools, 'D_fit': D_fit, 'crop': C.RECON_JOINT_CROP, 'reference_whole_image_013': {'q': full['q_se_over_bse'], 'scale': full['scale_joint'], 'n_rods': full['n_rods']}}\n    (C.RECON_JOINT_OUT / 'summary_pairs.json').write_text(json.dumps(out, indent=1, default=float), encoding='utf-8')\n    for k, p in pools.items():\n        print(f\"pooled {k}: c {p['c']:.2f} {np.round(p['ci95'], 2).tolist()} from {p['n_crossings']} crossings\", flush=True)\n    for r in rows:\n        print(f\"{r['pair'][0]}: D_vis {r['D_vis_pooled_mag_nm']:.0f} nm {np.round(r['D_vis_pooled_mag_ci95']).tolist()} (pooled per magnification), {r['D_vis_pooled_all_nm']:.0f} nm (all)\", flush=True)"
+        }
+      ]
+    },
+    {
+      "sha256": "7262054e045875c1be85f71e8dd1e4ffd93fabbf7551f8fe36f5c357848a50ba",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "STEPS = [('sem_rod_calibration_iter1.py', '1a renderer calibrated on the segmented crops of image 013'), ('sem_rod_full_image.py', '1b centre lines + depth fit of the whole image 013'), ('sem_rod_full_recalibration.py', '1c renderer recalibrated on the whole image, depth scale, fibrils'), ('sem_rod_batch.py', '2  3D reconstruction (centre lines + depth) of all CPT images, network statistics'), ('../pores/sem_rod_pores3d.py', '3  3D pore sizes of the reconstructed visible layers'), ('../analysis/sem_final_evaluation.py', '4  final evaluation: table, group mean, figure')]"
+        }
+      ]
+    },
+    {
+      "sha256": "96d652e72310349ac7c3bc43ae433116dbf45220e6377ba0d353b177c9e323e0",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "def main():\n    for name, what in STEPS:\n        t0 = time.time()\n        print(f'\u25b6 {what} ({name})', flush=True)\n        subprocess.run([sys.executable, str(HERE / name)], check=True)\n        print(f'\u2705 {name} ({time.time() - t0:.0f} s)', flush=True)"
+        }
+      ]
+    }
+  ],
+  "added": [
+    {
+      "sha256": "8b67a090258e1bbc01d90c03a3f079dded382dbcd86b2c5cab8f48c39e5ce2fa",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/report.py",
+          "statement": "def run_final():\n    t, pores = load()\n    bse = t[t['signal'] == 'BSE']\n    num = [c for c in t.columns if c not in ('image', 'signal')]\n    group = {'images': bse['image'].tolist(), 'mean': bse[num].mean().to_dict(), 'sd': bse[num].std(ddof=1).to_dict()}\n    OUT.mkdir(parents=True, exist_ok=True)\n    t.to_csv(OUT / 'final_evaluation_per_image.csv', sep=';', index=False)\n    (OUT / 'final_evaluation.json').write_text(json.dumps({'per_image': t.to_dict('records'), '20mg_bse': group}, indent=1, default=float), encoding='utf-8')\n    figure(t, pores)\n    m, s = (group['mean'], group['sd'])\n    print(f'\u2705 {len(t)} images, {len(bse)} BSE pooled; output {OUT}', flush=True)\n    for k, label in [('D_vis_nm', 'visible depth (nm)'), ('phi_core', 'fibre volume fraction, core'), ('mesh_core_nm', 'mesh size, core (nm)'), ('Lp3d_nm', 'persistence length 3D (nm)'), ('pore3d_lt_mean_nm', '3D pore size, mean (nm)'), ('pore3d_lt_p90_nm', '3D pore size, p90 (nm)'), ('hypopy_lt_mean_lose_nm', 'HyPoPy 2D loose (nm)'), ('hypopy_lt_mean_restriktiv_nm', 'HyPoPy 2D restrictive (nm)')]:\n        print(f'   {label:32s} {m[k]:8.3g} \u00b1 {s[k]:.2g}', flush=True)"
+        }
+      ]
+    },
+    {
+      "sha256": "70a24d6c36dd7fb9fbb1deca5411d3dbcd9c57c7071103dcefb948044ab1a119",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/report.py",
+          "statement": "def run_joint():\n    sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)\n    warnings.filterwarnings('ignore')\n    from hydrosim.recon import model as M, scale as SC\n    D_fit = M.scale(C.RECON_FULL_LAW)\n    sd = np.sqrt(2) * C.RECON_FULL_SYS_SD_NM\n    rows, deltas = ([], {})\n    for bse, se in C.RECON_JOINT_PAIRS + C.RECON_JOINT_PAIRS_SWAPPED:\n        d = C.RECON_JOINT_OUT / f'{bse}__{se}_crop'\n        if not (d / 'joint_summary.json').exists():\n            continue\n        res = json.loads((d / 'joint_summary.json').read_text(encoding='utf-8'))\n        pk = pickle.load(open(d / 'joint_result.pkl', 'rb'))\n        dl = crossings(res, pk)\n        deltas[bse] = dl\n        mag = f\"{res['pixel_nm']:.2f} nm\"\n        rows.append({'pair': [bse, se], 'swapped': bool(res.get('swapped', False)), 'q_bse_factor': res.get('q_bse_factor', 1.0), 'magnification': mag, 'pixel_nm': res['pixel_nm'], 'n_rods': res['n_rods'], 'q': res['q_se_over_bse'], 'q_bse_depths': res['q_with_bse_depths'], 'ncc_se_bse_depths': res['fit_bse_only_depths']['ncc_se'], 'ncc_se_joint': res['fit_joint']['ncc_se'], 'ncc_bse_joint': res['fit_joint']['ncc_bse'], 'chi2_se_bse_depths': res['fit_bse_only_depths']['chi2_bin_se'], 'chi2_se_joint': res['fit_joint']['chi2_bin_se'], 'F_drop': 1 - res['fit_joint']['F'] / res['fit_bse_only_depths']['F'], 'depth_corr': res['depth_change_fit_units']['corr'], 'depth_change_median': res['depth_change_fit_units']['median_abs'], 'scale_own': res['scale_joint'], 'z_top': pk['scale_joint']['z_top'], 'n_crossings': int(len(dl)), 'minutes': res['minutes']})\n        print(f\"{bse}: q {res['q_se_over_bse']:.3f}, {len(dl)} crossings, own c {res['scale_joint']['c']:.2f} {np.round(res['scale_joint']['ci95'], 2).tolist()}\", flush=True)\n\n    def pooled(keys):\n        dl = np.concatenate([deltas[k] for k in keys])\n        f = SC.fit(dl, np.full(len(dl), sd), C.RECON_FIBRIL_THICKNESS_NM)\n        return {'c': f['c'], 'ci95': f['ci95'], 'n_crossings': int(len(dl)), 'images': list(keys)}\n    pools = {'all': pooled(list(deltas))}\n    for mag in sorted({r['magnification'] for r in rows}):\n        keys = [r['pair'][0] for r in rows if r['magnification'] == mag]\n        pools[mag] = pooled(keys)\n    for r in rows:\n        p = pools[r['magnification']]\n        top = r['q_bse_factor'] * D_fit - r['z_top']\n        r['D_vis_pooled_mag_nm'] = top * p['c']\n        r['D_vis_pooled_mag_ci95'] = [top * v for v in p['ci95']]\n        r['D_vis_pooled_all_nm'] = top * pools['all']['c']\n    full = json.loads((C.RECON_JOINT_OUT / '20mg_50nm_500kx_013__20mg_50nm_500kx_014' / 'joint_summary.json').read_text(encoding='utf-8'))\n    out = {'pairs': rows, 'pooled_scale': pools, 'D_fit': D_fit, 'crop': C.RECON_JOINT_CROP, 'reference_whole_image_013': {'q': full['q_se_over_bse'], 'scale': full['scale_joint'], 'n_rods': full['n_rods']}}\n    (C.RECON_JOINT_OUT / 'summary_pairs.json').write_text(json.dumps(out, indent=1, default=float), encoding='utf-8')\n    for k, p in pools.items():\n        print(f\"pooled {k}: c {p['c']:.2f} {np.round(p['ci95'], 2).tolist()} from {p['n_crossings']} crossings\", flush=True)\n    for r in rows:\n        print(f\"{r['pair'][0]}: D_vis {r['D_vis_pooled_mag_nm']:.0f} nm {np.round(r['D_vis_pooled_mag_ci95']).tolist()} (pooled per magnification), {r['D_vis_pooled_all_nm']:.0f} nm (all)\", flush=True)"
+        }
+      ]
+    },
+    {
+      "sha256": "98a2fdc1001cd6595a5eca9ec70c9d97e5814c944366d34f63a075c82c521cef",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/report.py",
+          "statement": "def main(argv=None):\n    \"\"\"Choose final cache-based evaluation or a new pooled joint-depth scale fit.\"\"\"\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--mode', choices=('final', 'joint'), default='final')\n    args = parser.parse_args(argv)\n    return {'final': run_final, 'joint': run_joint}[args.mode]()"
+        }
+      ]
+    },
+    {
+      "sha256": "886ec96ab4f8fa19f3d853ff312a214d91e7f9334610e672ce478f104163a875",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "STEPS = [('sem_rod_calibration_iter1.py', '1a renderer calibrated on the segmented crops of image 013'), ('sem_rod_full_image.py', '1b centre lines + depth fit of the whole image 013'), ('sem_rod_full_recalibration.py', '1c renderer recalibrated on the whole image, depth scale, fibrils'), ('sem_rod_batch.py', '2  3D reconstruction (centre lines + depth) of all CPT images, network statistics'), ('../pores/sem_rod_pores3d.py', '3  3D pore sizes of the reconstructed visible layers'), ('report.py', '4  final evaluation: table, group mean, figure')]"
+        }
+      ]
+    },
+    {
+      "sha256": "b5322734a38208a46e1de75f1dfa2d40a1ecd0b521e7bb4491fa4546685d6f37",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "STEP_ARGUMENTS = {'report.py': ['--mode', 'final']}"
+        }
+      ]
+    },
+    {
+      "sha256": "6bb35e61ef7c4fdd741a3d4d94372c3c8342767bc77b4bb17bfcb2df4f42f4e4",
+      "count": 1,
+      "source": [
+        {
+          "file": "scripts/reconstruction/run_pipeline.py",
+          "statement": "def main():\n    for name, what in STEPS:\n        t0 = time.time()\n        print(f'\u25b6 {what} ({name})', flush=True)\n        subprocess.run([sys.executable, str(HERE / name)] + STEP_ARGUMENTS.get(name, []), check=True)\n        print(f'\u2705 {name} ({time.time() - t0:.0f} s)', flush=True)"
+        }
+      ]
+    }
+  ],
+  "function_contracts": "reconstruction_report_function_contracts.json",
+  "regressions": [
+    {
+      "case": "final",
+      "stage": "cli"
+    },
+    {
+      "case": "joint_summary",
+      "stage": "cli"
+    }
+  ]
+}

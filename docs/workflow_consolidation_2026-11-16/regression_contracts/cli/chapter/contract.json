@@ -1,0 +1,2791 @@
+{
+  "stage": "cli",
+  "case": "chapter",
+  "source": "scripts/figures/transport_report.py",
+  "function": "main:chapter",
+  "test_class": "actual consumer with real read-only reference inputs; output adapter only; no numerical stubs",
+  "comparison_contract": {
+    "parameters": "unchanged config/source constants",
+    "plot_data": "exact arrays, labels, scales, limits and camera",
+    "json_csv": "exact contents",
+    "png": "exact decoded pixels",
+    "xlsx": "exact sheet names/cell values",
+    "pdf": "plot data and successful nonempty PDF export; bytes not compared because creation metadata is volatile"
+  },
+  "status": "passed",
+  "figures": [
+    {
+      "file": "o\\diffusion_match_chapter\\scan_vs_phi.pdf",
+      "data": {
+        "size": [
+          6.3,
+          4.2
+        ],
+        "axes": [
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "$K$ / $D_0$",
+            "title": "d = 10 nm",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              2.809465,
+              5.617435
+            ],
+            "ylim": [
+              0.0,
+              0.3245794566287319
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1c9974e1292cb92d3bab2d01d9c3657568980e71451079610582d14ccb596354"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1581067e9e94ce495f5a1b2ea21f313fda974a397f59051e57ccdfdc3803904b"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f7d9e12b27928da20c05f728cfa393927044a3abf837666083470d5877f1c65d"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "afca9b8e07861927a1aa519ef0db6ded3f98d452f438943951b8a19abbffcac0"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d1a79f99465c07e8af5995c7e296233e166a13a126a651ecb9e56d4e9b2a7b53"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "66813cb16ecd43966fc9ec0c4c945b16138d54ba8458aa708f4587736b80d5ad"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5e3f967a65390eada0b25257863e78b688d4b4f3acaacb2cbb7ea675dcc5d0cf"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child10",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0638221bb7e76e3231162d235b2c7fd26ecdc2db3611996ea389307fde824d69"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f25e35b4f5e95440077eee5613ef985cedf51d909e9be00cefca6472948fc76f"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5d18d5f6b8bde0726a464c909ea02d2a449e889a15b0a207033249f5b592a6d4"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "75fb05619ece3c853f35df805272b2ff04a1b3231323a6b040e656c0f7f32294"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "06bb6e9b9256b0bbe0fab6970979d4205dac8b620e07120245bb4507278d62e8"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f09a66342d7dba59a4a900897f20f54e5242c685149bcc35a63af36cf7c8c7ee"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "068e5d2ac006d17c112c4351ec6d5d42c810e9a64b8146ed1a2fed891f2ee53f"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "88db00d0ccd9d16c49da2fba2b88ba46c028396f24fa4a45234fd72bbfbbcb3e"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6360c807aaebc9ffe686052661f9807e72a0acdbf07a56bada4eeea8a34f9323"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e3f66a11a0be13fcfbe5d5452fba3f178cd8822a3ef873ebe2c639bc2db0c092"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "224f83353984f28d0d392ca5cc738f31631c82a2ea8eae153f109ca0b61ffe62"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d11b470c5d247d7cde11c0b7d3b43287ea9687fa7e3b7bea30de5ea0c3fbfc98"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "7b14d425b5cac587b1ee1a390cfc93bc83cb34e0f69e8b646770f4a8528d3ebd"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "61ac8649408df5bd7ff0eb6484bf3533fb83d4e5ac9b01ea99f5bd5fa91b46ab"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "A"
+            ],
+            "legend": [
+              "35 nm simulated",
+              "50 nm simulated"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "Amsden $\\xi$ (nm)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              2.809465,
+              5.617435
+            ],
+            "ylim": [
+              19.63541505539553,
+              31.27481347061631
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cbbcd284f4231e7065b380566f223b80e3a9be4badc3c2b312aeb664473d6cd8"
+                  }
+                ],
+                "label": "simulated",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5e3f967a65390eada0b25257863e78b688d4b4f3acaacb2cbb7ea675dcc5d0cf"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child2",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "B"
+            ],
+            "legend": [
+              "measured 22\u201324 nm",
+              "simulated"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "Exponent n",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              2.809465,
+              5.617435
+            ],
+            "ylim": [
+              0.0,
+              1.15
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "1.0011710535505294",
+                      "0.9895017462664849",
+                      "0.9982050210293881",
+                      "0.9969814908276593",
+                      "0.9798605968068044",
+                      "1.0019940909493898",
+                      "0.9997806737820499"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9906489411628415",
+                      "0.9792982951468336",
+                      "0.9889519295781524",
+                      "0.9873470709651249",
+                      "0.9670301505199865",
+                      "0.9889454138667513",
+                      "0.9891098604151137"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "1.0116931659382173",
+                      "0.9997051973861362",
+                      "1.007458112480624",
+                      "1.0066159106901937",
+                      "0.9926910430936222",
+                      "1.0150427680320284",
+                      "1.010451487148986"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9999027745444841",
+                      "0.9976222634478069",
+                      "0.9887534793072311",
+                      "0.9593945337205579",
+                      "0.9475337956393545",
+                      "0.8945122920062182",
+                      "0.9072840576365132"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9890632251803734",
+                      "0.9896793317608084",
+                      "0.9731676500767361",
+                      "0.9487876954055376",
+                      "0.9387962774598757",
+                      "0.8820449884069153",
+                      "0.8948948005621334"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "987723daf6e30965ee77424fc92dbaaebe10ba71f15ced55b89ccb29541cfec4"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "1.0107423239085946",
+                      "1.0055651951348055",
+                      "1.0043393085377261",
+                      "0.9700013720355782",
+                      "0.9562713138188332",
+                      "0.9069795956055211",
+                      "0.919673314710893"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5e3f967a65390eada0b25257863e78b688d4b4f3acaacb2cbb7ea675dcc5d0cf"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child10",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c42e779d913708d24d8b8b86354f129247564b81378dbcb928dd0375dcdea77d"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f6f413b21baf1ce84e0822d3433f4762ac06ee48d949e57836d4e9aa03431ffa"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "684e5a073692272e1d9869d07ebbf7eae5fecfe48826d8c89b8076d14fca2fad"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "aceb2447c305c9db6bb84d1e61988ef123040bfe4328c0845a24f870508e73cd"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6cf69752f32e12dad62076a4dc1012e7043f288cceda5ed1dbcd4e83de8b9215"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2af410e1c3cfc261d7affc452cf6dd5ec6f3eb27b7eec7f46d8e576851f4b2c0"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bb50f9701fd3206b67648f58cc18b15d054a03b150dddf3fee12f79b5f04f203"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "02d55949bc7da351be0f01cc6ccc2d5f3527818a4c78fa1d1dd32f59890f0afe"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c1108df1a50424a5e271d60d9a248131cf9b5a625d1f5d9a82158f7127a709ca"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "acfad7ca95b21155e0a39da7c43fcfeca770da88e4e31930c61297733f389bdc"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f44fb5ee39b3257bb5b277b3e09991ac9eacbcf26c042ff377d024c9149824fa"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9c2ae4481b9bbd9f728815258b2db61cdc2c94808c2910e7c3b8c0d8d085ab9c"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6971de32133b5fdcf96651b048433c9fc58730076700ee6a2fa37caa649657ba"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d0bc9b46acb2e30c3d3a56e28d0d230f3d594e173f9a738d94f1d36bacc4184a"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "C"
+            ],
+            "legend": [
+              "35 nm",
+              "50 nm"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "$K$ / $D_0$",
+            "title": "d = 20 nm (r = 10 nm)",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              8.9148475,
+              25.5282025
+            ],
+            "ylim": [
+              0.0,
+              0.23961325152121613
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "dd4fd373db221288ba7a24a1d976d05c08202406f01ea8a23d86b910869e3630"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c023b6b4e8ad804b5ee59811a9a5696868c810bcc8f7ad3b63b8c1fd144c261f"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8962b1d1a58285e67382a907f32f964fa7f02018c0d2d6154d925213a57e3236"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8f05fe8c5b9db966bc02eb9fee999027200f0c9203a88741b629f50b0f25ced8"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "996e3d992b959961953f0c94756ddda0c70ae14224123ba58ba0f03950f42dca"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "18fb7dd0d53ea6ec411b9cff7f09a02181da9277df1d62fb747dc6870bd4d817"
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0969eae44d892cf58471732c54e506c98fc8a182d8622c69d7e903e44289b267"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child10",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2e244737859b94f79a0cc9322075315b43d74f7db01bc60f43341c865867d6c1"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "853c0eb730455e9d2128f3afbda191dd829d3f95de59fba4512e550a8624e2cc"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "ffcc1cdef60729bee1f9902c58660f9beeda5afd4c437c80b2ebd793f49deeaf"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "fbfcb57c59dba4276e2b1afacfaa8ceb75a299a64f2bca76889d15bddd63ead1"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e1214b00c4a628b3be1ef716d93d0a7e79415ad7db66b8061613aedb4bf31e20"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8c2773b9f56a34da40ba15312d455b6105ccc956aa82fece6c1a92386289fc85"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "323848ae98cd245c990b4ef19840db22d7c6da8ebd1f00450218e2698f8d4e08"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "a79e3f38efdaf784d0d048e4e83db786ca27e6bab726f17592c1b02d4d073b71"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "49a553ffa266cdeeda454e4eb0ef02b3addad08e0d8df8f279855824517b596d"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9bee46bc166e0e59d428a8760c1910cfbe258cfb4dafb3b238dd3a928aae031f"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0c5f48e3fc47599b0e89dabdaa874c3bf59d7f5beabbcbdd1ca24e669c801172"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8d886d8c74317cce21087e6a7b207c0f6af42c9bf91d472235efa26c01987019"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6fb723c936873452b7cf9c10e69cfbf93ce9fa6d8da0d6f9a5a662814d571788"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cf0dea51bf7bf7bd104a71eb3e495c8a6121dc7529f07126615829e469743a85"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "D"
+            ],
+            "legend": [
+              "35 nm simulated",
+              "50 nm simulated"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "Amsden $\\xi$ (nm)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              9.0645475,
+              22.384502499999996
+            ],
+            "ylim": [
+              13.718172349246975,
+              28.136455889190664
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0553fb50051bd5274ad10be972ee538e51a47c87dadaa2d2a5900be719d110f3"
+                  }
+                ],
+                "label": "simulated",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0969eae44d892cf58471732c54e506c98fc8a182d8622c69d7e903e44289b267"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child2",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "E"
+            ],
+            "legend": [
+              "measured 22\u201324 nm",
+              "simulated"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "\u03c6 (%)",
+            "ylabel": "Exponent n",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              8.9148475,
+              25.5282025
+            ],
+            "ylim": [
+              0.0,
+              1.15
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9959945306453726",
+                      "0.9956792887842995",
+                      "0.9930337838554345",
+                      "0.9909957947373066",
+                      "0.9893609023832387",
+                      "0.9538758832168206",
+                      "0.9122331426453729"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9869890150948186",
+                      "0.9855416077486677",
+                      "0.9838142520922991",
+                      "0.9791792940392332",
+                      "0.9784499420630081",
+                      "0.9308722830934478",
+                      "0.8907947049818794"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "1.0050000461959265",
+                      "1.0058169698199313",
+                      "1.00225331561857",
+                      "1.00281229543538",
+                      "1.0002718627034692",
+                      "0.9768794833401934",
+                      "0.9336715803088664"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9835905324909001",
+                      "0.9779641100988624",
+                      "0.9330773355607148",
+                      "0.9067055032407403",
+                      "0.5101519236903352",
+                      "0.34629592284718513",
+                      "nan"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.9699648250324542",
+                      "0.964117629097403",
+                      "0.9182578739106331",
+                      "0.8948808458498242",
+                      "0.47913919721234277",
+                      "0.30063993698026265",
+                      "nan"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "dtype": "float64",
+                    "sha256": "17cb26ce9dbe4d8297dc6dadce601d20e6bf1ca340fec1c1b440474aedcecefc"
+                  },
+                  {
+                    "shape": [
+                      7
+                    ],
+                    "values": [
+                      "0.997216239949346",
+                      "0.9918105911003219",
+                      "0.9478967972107966",
+                      "0.9185301606316564",
+                      "0.5411646501683277",
+                      "0.3919519087141076",
+                      "nan"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0969eae44d892cf58471732c54e506c98fc8a182d8622c69d7e903e44289b267"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  }
+                ],
+                "label": "_child10",
+                "color": "0.4",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f17cb26ef9288014751699dda727869130ad9efb788eee6a08a910b8e744d3ed"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8b601c6b48877300024583f33d8f03c7296bc4c824114cc67a63c1028200f9bf"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c7693bf833d9e63806e9994a21b6b4186780bd630d97e006c57b29f68798d692"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c7f488683689c31951aaf53b46ad15ec4bd97b9e0664729c3dbf589d3c22055d"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9912fe50d705ecd17f4f2551598e553c8c49895921a94ae6d5eb21b8161db728"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "cb0006dedce2b03cdd60897e1d0d802df4811e4f8e5e288385b56c2e781237f4"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5106ce08bfc70053f50b97911185b4eaca1a1908bda35cac969009e90464f1b8"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b26e3328a741f590d39e56148f45c936c567c24d66c1c68f7b483b174f87cbb2"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9a8cad07b9f96254dc7998c438b4b3b33e264f156111e157b36aa02aa724bb74"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1e8dcd982b31f8ea7578045596c5be46b6de5eb05f7e3134ed17f8e718d7e95d"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e7d8bcfbd2ef1e41ff8b070f3f65c876c3e175e7044176ead40f03b2c9fb74a9"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1283cb744e2b239be60de946e83b545bcc79adb963bb1040d1ccc3e4818b0ec7"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c10cb6dae1b12143461b39e02867e7935f0b5bdaeea016ba2c989b603757f360"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "f3efd3233edc079cdaf00f404e76d730548f336eeda1bf054c40c94f29a06716"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "F"
+            ],
+            "legend": [
+              "35 nm",
+              "50 nm"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "o\\diffusion_match_chapter\\final_amsden_pores.pdf",
+      "data": {
+        "size": [
+          6.3,
+          2.1724137931034484
+        ],
+        "axes": [
+          {
+            "xlabel": "Particle diameter (nm)",
+            "ylabel": "$D_\\mathrm{eff}$ / $D_0$",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              120.0
+            ],
+            "ylim": [
+              -0.02,
+              1.02
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.1343194317338458",
+                      "0.06899291755440362"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.10913916628640322",
+                      "0.058971053658218295"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.1594996971812884",
+                      "0.07901478145058895"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9466115f9913c0d6da8618f543883aff39d03ee172a615a2baafdc1523f4bbcd"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4ce580e4a3ec40c3db07ad14d75dba6084117f3f1d2cd54b74b9a6870d90d885"
+                  }
+                ],
+                "label": "_child4",
+                "color": "#9b5191",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9a6cfa7c5007d069e293925c913c602eb79a741be5c8651183165f549ddac224"
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "int64",
+                    "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+                  }
+                ],
+                "label": "_child5",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "x"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.18029772282598008",
+                      "0.055471808987010804"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.17472897789285985",
+                      "0.05388614925801106"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.18586646775910032",
+                      "0.05705746871601055"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9466115f9913c0d6da8618f543883aff39d03ee172a615a2baafdc1523f4bbcd"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "bbb9ed60aaf9c2c1be91a425711cf9a95b8699f14cd7b946d33b446b1f22e305"
+                  }
+                ],
+                "label": "_child10",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "float64",
+                    "sha256": "57007a71b371a2eb3438dc5238f91b001e4888e8434ec8405f5bc42628a9c6ef"
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "float64",
+                    "sha256": "572a4b7efc2565d6def67f9b98f3145e32211ace53df6e8ba1f26e80563ba372"
+                  }
+                ],
+                "label": "_child11",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.16627354318764637",
+                      "0.05875089132695261"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.1611901622205133",
+                      "0.05667994615969943"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.17135692415477943",
+                      "0.06082183649420579"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "9466115f9913c0d6da8618f543883aff39d03ee172a615a2baafdc1523f4bbcd"
+                  },
+                  {
+                    "shape": [
+                      300
+                    ],
+                    "dtype": "float64",
+                    "sha256": "4e6a7af632a328ed3627b875e7b4a51aeae87975c2b345a9e03396314ab49a75"
+                  }
+                ],
+                "label": "_child16",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "float64",
+                    "sha256": "57007a71b371a2eb3438dc5238f91b001e4888e8434ec8405f5bc42628a9c6ef"
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "dtype": "float64",
+                    "sha256": "096a70c360cbf3e4d4043065203a9d319987d35fbbac2c5d09156d9b3b77add2"
+                  }
+                ],
+                "label": "_child17",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "D"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.86"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "9.0"
+                    ]
+                  },
+                  {
+                    "shape": [
+                      1
+                    ],
+                    "values": [
+                      "0.9400000000000001"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "6d5636ee2c7fc099a60d582c5d666195066abee2547023eef84776b0fab23b70"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "5fbfc792632969b2f783fa016d32c2287225d6986f6c8a153827b8c1388226b3"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "de83377420c73632378c97351386b4c632bce8d6fc97ef893d5e3976b7c16732"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "759319f63a3cc190cedac4fa1c4a093b749ace00e985a74b1368cff8cd5e8313"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e8f36ea0e647eb3642550c2ba0dd28cf70e6921112285f123a2fd087240ee2cd"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1034338d59d80d2841b9ceff4f6691c85e3190eafe375d6f806a5777815dbe87"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b7302a23839b3f854cbb6db482793106bd194f9cc4fb548e4809b5a4d489b06b"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "A"
+            ],
+            "legend": [
+              "SPT: \u03be 23.6 nm",
+              "d 10 nm, \u03c6 4.3 %: \u03be 23.8 nm",
+              "d 20 nm, \u03c6 11.6 %: \u03be 23.7 nm",
+              "FRAP 9 nm"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Particle diameter (nm)",
+            "ylabel": "Exponent n",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              20.0,
+              65.0
+            ],
+            "ylim": [
+              0.0,
+              1.15
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.8001999701025122",
+                      "0.3101512467755731"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "s"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.7363684999263364",
+                      "0.2550289871970489"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.8640314402786881",
+                      "0.3652735063540973"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#9b5191",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.9960674160760283",
+                      "0.9328157486973528"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.986534662966462",
+                      "0.9225449769846696"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "1.0056001691855947",
+                      "0.943086520410036"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#2A6666",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.9905397179752361",
+                      "0.9486002565347332"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "o"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "0.9805635822207558",
+                      "0.9389073211387198"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b9b201924455bc1195b216c130c9a1736256561261b45836d7f596796d96ce92"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "values": [
+                      "1.0005158537297163",
+                      "0.9582931919307467"
+                    ]
+                  }
+                ],
+                "label": "_nolegend_",
+                "color": "#A6672D",
+                "linestyle": "None",
+                "marker": "_"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "9d34149fbd1fe777eb238799054c8cbfbce372255f219f8740838def9bfd02db"
+                  },
+                  {
+                    "shape": [
+                      2
+                    ],
+                    "dtype": "int64",
+                    "sha256": "814dd7b9784d57c15b9c2972e9b4fd6cf7e164f8162a934bdb2452a413dab1f7"
+                  }
+                ],
+                "label": "_child12",
+                "color": "black",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "2dab664bef7869d71d493ea53d0181f2d54bce7a61cec5f39f5a7e1f8befdfe7"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "10e3c7f309e529bf7ed852d5f82b9e13e8b34cd22f980e18d7c133e9b526d913"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "c21288eb76a08497971ac39d15f0c790afe7eb9fe441a52a8a9aad31c043906f"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "1edacb65456821c96471d423a513450c1c51d216b6ef0b27fe12dfaff2cc625d"
+                  }
+                ]
+              },
+              {
+                "offsets": {
+                  "shape": [
+                    1,
+                    2
+                  ],
+                  "dtype": "float64",
+                  "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+                },
+                "array": null,
+                "paths": [
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b3f5d8a91fafbd50248d2afc9a21dcc86e6a5f32ad07da35368432a31a768413"
+                  },
+                  {
+                    "shape": [
+                      2,
+                      2
+                    ],
+                    "dtype": "float64",
+                    "sha256": "e01d4ed61d47322f87e8522a1a6ebce14e660cb638767a1286397790508b8bc4"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              "B"
+            ],
+            "legend": [
+              "SPT 20 mg/mL",
+              "d = 10 nm",
+              "d = 20 nm (r = 10 nm)"
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "Pore diameter (nm)",
+            "ylabel": "Area / volume density (1/nm)",
+            "title": "",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              0.0,
+              424.0
+            ],
+            "ylim": [
+              0.0,
+              0.017012076743777086
+            ],
+            "lines": [
+              {
+                "data": [
+                  {
+                    "shape": [
+                      18
+                    ],
+                    "dtype": "float64",
+                    "sha256": "0aa1fa66e2f070dff629864309b340699d6f2f67d25ae9691326b1261d8b7082"
+                  },
+                  {
+                    "shape": [
+                      18
+                    ],
+                    "dtype": "float64",
+                    "sha256": "10dc0c059dcc05e0cb08c908648cef7293f4b8f538b75ec08648cf1642085f8a"
+                  }
+                ],
+                "label": "3D max. sphere, d = 10 ",
+                "color": "#2A6666",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      38
+                    ],
+                    "dtype": "float64",
+                    "sha256": "8591f3c96bdf748783343017a40706bb9e223724b2e19067eeb194ceca6d16f4"
+                  },
+                  {
+                    "shape": [
+                      38
+                    ],
+                    "dtype": "float64",
+                    "sha256": "b685131cb9ee089bbfe8a6447e44d11bc1ba80e32b1272ff7e62b79559698eeb"
+                  }
+                ],
+                "label": "HyPoPy LT 2D, d = 10 ",
+                "color": "#2A6666",
+                "linestyle": "--",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      17
+                    ],
+                    "dtype": "float64",
+                    "sha256": "3aebbf913e8718cef234b45820a9cd0c55ff1808b0df1aa7aa02fe996f289164"
+                  },
+                  {
+                    "shape": [
+                      17
+                    ],
+                    "dtype": "float64",
+                    "sha256": "d58bffa1c0fe5218774f00a2521de26972b26577d7962b5c53ef73c5c946fc43"
+                  }
+                ],
+                "label": "3D max. sphere, d = 20 ",
+                "color": "#A6672D",
+                "linestyle": "-",
+                "marker": "None"
+              },
+              {
+                "data": [
+                  {
+                    "shape": [
+                      51
+                    ],
+                    "dtype": "float64",
+                    "sha256": "98224333f033c30ecd7f10d307d05c6e9f6dea17e39e1e30060ac7e950caf251"
+                  },
+                  {
+                    "shape": [
+                      51
+                    ],
+                    "dtype": "float64",
+                    "sha256": "40a5f33e460a105faff978c4e0fdc18496e04e895b2f51c92f625eadf8daeeae"
+                  }
+                ],
+                "label": "HyPoPy LT 2D, d = 20 ",
+                "color": "#A6672D",
+                "linestyle": "--",
+                "marker": "None"
+              }
+            ],
+            "images": [],
+            "collections": [],
+            "texts": [
+              "C"
+            ],
+            "legend": [
+              "3D max. sphere, d = 10 ",
+              "HyPoPy LT 2D, d = 10 ",
+              "3D max. sphere, d = 20 ",
+              "HyPoPy LT 2D, d = 20 "
+            ],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "o\\diffusion_match_chapter\\final_cross_sections.png",
+      "data": {
+        "size": [
+          4.72,
+          2.36
+        ],
+        "axes": [
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "d = 10 nm, \u03c6 4.3 %",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              599.5
+            ],
+            "ylim": [
+              -0.5,
+              599.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  600,
+                  600
+                ],
+                "dtype": "bool",
+                "sha256": "cde7e2affc9d168f21cbf3ff3ea465b5e98cf9a0403542c7d1424291c1e069a9"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "100 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          },
+          {
+            "xlabel": "",
+            "ylabel": "",
+            "title": "d = 20 nm (r = 10 nm), \u03c6 11.6 %",
+            "xscale": "linear",
+            "yscale": "linear",
+            "xlim": [
+              -0.5,
+              599.5
+            ],
+            "ylim": [
+              -0.5,
+              599.5
+            ],
+            "lines": [],
+            "images": [
+              {
+                "shape": [
+                  600,
+                  600
+                ],
+                "dtype": "bool",
+                "sha256": "175ab22a91013c461bac1ff0b24b697c768044deaf9ee8984cdbbc5f48e20609"
+              }
+            ],
+            "collections": [],
+            "texts": [
+              "100 nm"
+            ],
+            "legend": [],
+            "camera": [
+              null,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0300_L300_s71\\point.json": {
+      "sha256": "8241ff77869e837107b840a6b02f65f246671a4cab082e2228c96a80e803827d",
+      "bytes": 17229
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0350_L300_s71\\point.json": {
+      "sha256": "ef8d3f86f9b11675bac0fd4ccef5eb64e9df89dfc01ee003fb7de55ca8b05947",
+      "bytes": 17018
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0400_L300_s71\\point.json": {
+      "sha256": "5145d1696010f41fb17b5ddb77841b230e66ba4d68c7b961b63329af8d9b7ca5",
+      "bytes": 16995
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0429_L300_s71\\point.json": {
+      "sha256": "3d3de470669661641455f599e75271ceddf9252e4d709a1e4d9c8f50a89abe1f",
+      "bytes": 16951
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0429_L600_s71\\cross_sections_examples.npz": {
+      "sha256": "65ba81da8737f12bb9c360d75f23f76331c283537de45dc141d3ea346d1fe4d3",
+      "bytes": 15429
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0429_L600_s71\\point.json": {
+      "sha256": "e02ee5e747e2f14c7bc7141fcd1d08cc001c7993826a3c264ea15ee4b9d692ee",
+      "bytes": 79307
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0450_L300_s71\\point.json": {
+      "sha256": "1ed439b7d324a937fa027c687324714735ab802085dffd5b3fa34d991f8ef2d4",
+      "bytes": 17090
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0500_L300_s71\\point.json": {
+      "sha256": "5daf684cc366bb66e0f81a9f8cc30052d19d4298bd87e880313e9c2f0543ea1d",
+      "bytes": 16979
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d10_phi0.0550_L300_s71\\point.json": {
+      "sha256": "c116162b9ca4c2ce1ba07be7d42e1589d89816a0d8cd31243a3a52d47b2ed11e",
+      "bytes": 16969
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1000_L300_s71\\point.json": {
+      "sha256": "6b53518116154cf65d73a94fec5d1dd7f08858eaf814311e6ffd16f3173e7ddd",
+      "bytes": 17064
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1158_L300_s71\\point.json": {
+      "sha256": "aee140b11f0b86ab306465220d310a7fadce967ac5ec16505203ce07c6915ace",
+      "bytes": 17030
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1158_L600_s71\\cross_sections_examples.npz": {
+      "sha256": "838d300a280229804b624601622aee84bd17c6ea6dc39fde7ceef51f13eec6ef",
+      "bytes": 18277
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1158_L600_s71\\point.json": {
+      "sha256": "115a43dbcd9a28c538d6e83d51b509cf1a8b1ef15165ef279185208712cfb033",
+      "bytes": 58920
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1300_L300_s71\\point.json": {
+      "sha256": "05844cf9e1be0accde4706237e1bfe2a18f58586ed28c0006302c93f462153a8",
+      "bytes": 17061
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1600_L300_s71\\point.json": {
+      "sha256": "3fcdc0e763291505f1f385c820e81bdc4efd78703faebde5414ca49cc4e3cc90",
+      "bytes": 16930
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.1900_L300_s71\\point.json": {
+      "sha256": "14145173979004cf926e25153d56f5c57de633d9cb01f3bf4bd6854167c6f415",
+      "bytes": 17088
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.2200_L300_s71\\point.json": {
+      "sha256": "b4881d9a61704ce81c6f0b861362617b8d7b17ebdabbcce8c3b0e51d035716b3",
+      "bytes": 16895
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\d20_phi0.2500_L300_s71\\point.json": {
+      "sha256": "da5589ba607ccdad23532f7c99942f27bc433cd916abc4dfe6a78f57b096a507",
+      "bytes": 11631
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\measured.json": {
+      "sha256": "66336df81a14860756029f672dba0d9224e4c04ce943516453123abd32b24e30",
+      "bytes": 976
+    },
+    "E:\\PhD Data Analysis\\SPT 2025 II\\Visualizations\\PhD Dis Bilder\\Experiments and Results - Data\\Hydrogel_Simulation\\diffusion_match_chapter\\summary.json": {
+      "sha256": "fcc7887a85d599cbaa08277fc75d2ca97f75635a8df57fe3e4c6a597e87813c6",
+      "bytes": 1866
+    }
+  },
+  "outputs": {
+    "o/diffusion_match_chapter/final_amsden_pores.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    },
+    "o/diffusion_match_chapter/final_cross_sections.png": {
+      "format": "PNG",
+      "pixels": {
+        "shape": [
+          1416,
+          2832,
+          4
+        ],
+        "dtype": "uint8",
+        "sha256": "0c6b8bc2a63deb8d70fd62b97281e1b7911e30db239aa046316bd00860949058"
+      }
+    },
+    "o/diffusion_match_chapter/scan_vs_phi.pdf": {
+      "format": "PDF",
+      "nonempty_pdf": true
+    },
+    "o/diffusion_match_chapter/table.json": {
+      "format": ".json",
+      "sha256": "03b3aecba03c3ee3df1e7859bf79dce2e2d550b00524db1d321dded39b373d68"
+    }
+  }
+}
