@@ -46,7 +46,7 @@ measured SEM pore analysis.
 ```text
 src/hydrosim/       scientific implementations; stable imports hydrosim.*
   recon/            initialization, rendering, depth fit, uncertainty, structure, reports
-scripts/            47 actual entrypoints preserving 52 workflow variants
+scripts/            47 migrated entrypoints (52 workflow variants) + 2 added 2026-11-20 (tests/fixtures/workflow_additions.json)
   reconstruction/   reconstruction/calibration/GUI
   validation/       diagnostics and synthetic checks
   networks/         generators and calibrated cubes

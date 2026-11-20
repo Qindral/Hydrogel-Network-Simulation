@@ -1,5 +1,20 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A27. Detailauswertung SEM-Bilder und Diffusion durch das Netzwerk von 013 (2026-11-20)
+
+Auftrag wörtlich und Lesart: docs/task_sem_resolution_diffusion.md. Zwei neue Workflows, angehängt (tests/fixtures/workflow_additions.json).
+
+- [x] Bibliothek: hydrosim/registration.py (Registrierung über Vergrößerungen, Linienvergleich, projizierte Pore), hydrosim/slab.py
+      (Fenster eines offenen Schichtausschnitts als periodische Spiegelbox); 7 Known-answer-Tests in test_validation.py bestanden.
+- [x] Parameter am Ende von config.py (SEM_DETAIL_*, RES_*, D13_*); Prefix-Hash des Originals unverändert, Verträge append-only erweitert.
+- [x] Skript 1 scripts/analysis/sem_crops_resolution.py (Example 3D, Ladder-Zoom, Auflösungsserie 013/011/019/017).
+- [x] Skript 2 scripts/diffusion/sem013_expanded_diffusion.py (nativ 5/10 nm, Bisektion λ ∈ [1, 5] auf 35/50 nm → 0,13/0,07, HyPoPy 3D, n).
+- [x] Läufe: Skript 1 (Rekonstruktion 019 / 017 neu, Registrierung alle 3 Paare, Recall 4,5 nm 0,91 / 0,21 / 0,06); Skript 2 (nativ ξ 8,2 nm
+      vs HyPoPy-EDM 87 nm; Bisektion bis Klammer 0,0625, λ* = 1,365: D/D0 0,187 / 0,045, ξ 20,2 nm (gemessen 20,9), EDM 152 nm).
+- [x] Ergebnisseite https://claude.ai/artifact/Xs2bY7qfgLjRZmcE7y8RWX, lokal HTML_Seiten/21_sem_detail_013.html; Suite 81 bestanden.
+- [ ] Offen beim Nutzer: Fensterwahl/Spiegelbox, Bisektionsfunktion g (kein λ trifft 35 und 50 nm zugleich), Exponent mit 60 nm
+      (vergleichbar mit der unkorrigierten Messung), CPT-Methode bei 5,4 / 13,5 nm/px.
+
 ## A26. Wissenschaftliche Workflow-Konsolidierung (2026-11-16)
 
 Folgeauftrag: docs/task_phase3_consolidation.md (Zusammenfassung; vollständiger Wortlaut im Gespräch).

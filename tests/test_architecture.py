@@ -13,13 +13,27 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 FIXTURE=ROOT/'tests/fixtures/function_layout.json'
 SUPPORT=runpy.run_path(str(Path(__file__).with_name('layout_support.py')))
+ADDITIONS=json.loads((ROOT/'tests/fixtures/workflow_additions.json').read_text(encoding='utf8'))
+
+
+def _listed_addition(origin):
+    """Statements appended after the migration (tests/fixtures/workflow_additions.json): new parameters after the original
+    statements of config.py and the listed known-answer tests in test_validation.py."""
+    path,_,name=origin.rpartition(':')
+    if path=='src/hydrosim/config.py':
+        return name.isdigit() and int(name)>ADDITIONS['config']['original_raw_statements']
+    if path=='tests/test_validation.py':
+        return name in ADDITIONS['test_validation_functions']
+    return False
 
 
 def test_all_executable_statements_and_validation_preserved():
     baseline=json.loads(FIXTURE.read_text(encoding='utf8'))
     actual,origins=SUPPORT['inventory'](ROOT,baseline['sources'],baseline['moves'],baseline['module_renames'])
     expected=Counter(baseline['statements']); actual=Counter(actual)
-    assert actual==expected, dict(missing=[(baseline['origins'].get(k),v) for k,v in (expected-actual).items()],added=[(origins[k],v) for k,v in (actual-expected).items()])
+    added=actual-expected
+    assert not expected-actual, dict(missing=[(baseline['origins'].get(k),v) for k,v in (expected-actual).items()])
+    assert all(all(_listed_addition(o) for o in origins[k]) for k in added), dict(added=[(origins[k],v) for k,v in added.items()])
 
 
 def test_main_pipeline_targets_and_order():
@@ -50,8 +64,8 @@ def test_scripts_are_real_implementations_without_forwarding_layers():
     paths=[p for p in baseline['sources'] if p.startswith('scripts/')]
     assert len(paths)==len(set(paths))
     actual={p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts').rglob('*.py') if any(isinstance(n,ast.If) and '__name__' in ast.unparse(n.test) for n in ast.parse(p.read_text(encoding='utf8')).body)}
-    assert set(paths)==actual
-    for path in paths:
+    assert set(paths)|set(ADDITIONS['scripts'])==actual
+    for path in paths+ADDITIONS['scripts']:
         tree=ast.parse((ROOT/path).read_text(encoding='utf8'))
         assert any(isinstance(n,(ast.FunctionDef,ast.ClassDef)) for n in tree.body),path
         assert not any(isinstance(n,ast.ImportFrom) and n.module=='runpy' for n in ast.walk(tree)),path
@@ -61,7 +75,7 @@ def test_scripts_are_real_implementations_without_forwarding_layers():
 
 def test_local_import_targets_exist():
     baseline=json.loads(FIXTURE.read_text(encoding='utf8'))
-    for path in baseline['sources']:
+    for path in baseline['sources']+ADDITIONS['scripts']+ADDITIONS['library_modules']:
         tree=ast.parse((ROOT/path).read_text(encoding='utf8'))
         bindings=SUPPORT['import_bindings'](tree,SUPPORT['module_name'](path))
         for target in bindings.values():

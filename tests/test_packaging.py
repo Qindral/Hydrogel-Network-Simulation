@@ -29,6 +29,15 @@ def test_config_science_ast_preserved():
                  if not (isinstance(n, ast.Import) and [a.name for a in n.names] == ["os"])
                  and not (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "REPO_ROOT" for t in n.targets))]
     expected = json.loads((DOC / "config_science_ast.json").read_text(encoding="utf8"))
+    # 2026-11-20: parameters of new workflows are appended after the original statements (tests/fixtures/workflow_additions.json);
+    # the original prefix must stay identical and the appendix may only assign the listed names
+    additions = json.loads((ROOT / "tests/fixtures/workflow_additions.json").read_text(encoding="utf8"))["config"]
+    n = additions["original_science_statements"]
+    appended = tree.body[n:]
+    names = [t.id for node in appended for t in getattr(node, "targets", [])]
+    assert all(isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) for node in appended)
+    assert names == additions["appended_names"]
+    tree.body = tree.body[:n]
     assert hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest() == expected["sha256"]
 
 

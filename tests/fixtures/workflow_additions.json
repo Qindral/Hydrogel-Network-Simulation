@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-20",
+  "task": "docs/task_sem_resolution_diffusion.md",
+  "reason": "New scientific work after the migration (two workflows asked for by the user). The migration contracts stay as they were for every original statement; these additions are appended and listed here explicitly.",
+  "scripts": [
+    "scripts/analysis/sem_crops_resolution.py",
+    "scripts/diffusion/sem013_expanded_diffusion.py"
+  ],
+  "library_modules": [
+    "src/hydrosim/registration.py",
+    "src/hydrosim/slab.py"
+  ],
+  "config": {
+    "original_raw_statements": 358,
+    "original_science_statements": 356,
+    "appended_names": [
+      "SEM_DETAIL_OUT", "SEM_DETAIL_EXAMPLE", "SEM_DETAIL_LADDER", "SEM_DETAIL_ZOOM_HALF_NM", "SEM_DETAIL_ZOOM_ELEV_DEG",
+      "SEM_DETAIL_3D_VIEWS", "RES_SERIES", "RES_HIGHPASS_NM", "RES_TEMPLATE_FRACTION", "RES_SCALE_SEARCH", "RES_MIN_DISTINCTNESS",
+      "RES_MARGIN_NM", "RES_LINE_STEP_NM", "RES_TOLERANCES_NM", "RES_MASK_H_NM", "RES_RECON_OUT",
+      "D13_IMAGE", "D13_FIBRIL_D_NM", "D13_VARIANT", "D13_WINDOW_NM", "D13_NATIVE_PARTICLES_NM", "D13_TARGETS", "D13_MATCH_QUANTITY",
+      "D13_LOC_ERROR_NM", "D13_FPS", "D13_FINAL_PARTICLES_NM", "D13_BISECT_RANGE", "D13_BISECT_TOL", "D13_CUT_STEP_NM", "D13_SEED",
+      "D13_OUT"
+    ]
+  },
+  "test_validation_functions": [
+    "_texture", "test_registration_offset_and_pixel_centres", "test_registration_recovers_calibration_scale",
+    "test_registration_compose_and_frame", "test_line_coverage_known_shift", "test_projected_pore_mask_single_line",
+    "test_slab_clip_polyline", "test_slab_mirror_periodic_field_symmetric"
+  ]
+}

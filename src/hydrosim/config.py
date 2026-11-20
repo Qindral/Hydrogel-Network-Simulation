@@ -604,3 +604,57 @@ def stokes_einstein_nm2_per_s(diameter_nm: float) -> float:
         raise ValueError(f"particle diameter must be > 0, got {diameter_nm}")
     r_m = 0.5 * diameter_nm * 1e-9
     return BOLTZMANN_J_PER_K * TEMPERATURE_K / (6.0 * np.pi * VISCOSITY_PA_S * r_m) * 1e18
+
+
+# ══ Additions 2026-11-20 (appended; the scientific prefix above is unchanged, tests/fixtures/workflow_additions.json) ══
+
+# -- Detail evaluation of SEM images (user, 2026-11-20, docs/task_sem_resolution_diffusion.md): image 1 (Example crop) as a 3D picture,
+#    image 2 (Ladder crop) zoomed so that the fibrils lying on top of each other are seen, and the accuracy of the algorithm over a series
+#    of magnifications of the same site, overlaid in one frame; scripts/analysis/sem_crops_resolution.py --
+SEM_DETAIL_OUT = OUTPUT_ROOT / "sem_detail"   # PROPOSED (results folder of both 2026-11-20 scripts' image part)
+SEM_DETAIL_EXAMPLE = DATA_CHAPTER_CROPS["example"]   # decided by user, 2026-11-20 (image 1: "Aus dieser Bild 1 soll ein 3D-Bild erstellt werden")
+SEM_DETAIL_LADDER = DATA_CHAPTER_CROPS["ladder"]     # decided by user, 2026-11-20 (image 2: "so hineingezoomt ..., dass man sieht, wie die
+                                             # Fasern übereinander liegen")
+SEM_DETAIL_ZOOM_HALF_NM = 22.0               # PROPOSED, half side of the 3D box around one crossing of the Ladder crop (~2.5 fibril diameters)
+SEM_DETAIL_ZOOM_ELEV_DEG = 6.0               # PROPOSED, elevation of the zoom view (nearly from the side: depth difference = vertical gap)
+SEM_DETAIL_3D_VIEWS = ((40.0, 20.0), (90.0, 0.0), (6.0, 20.0))   # PROPOSED, (elevation, azimuth) deg of the 3D picture: oblique, top, side
+RES_SERIES = ("20mg_50nm_500kx_013", "20mg_50nm_350kx_011", "20mg_50nm_50kx_019", "20mg_50nm_20kx_017")   # decided by user, 2026-11-20
+                                             # ("Serie an der 013-Stelle", finest first: 0.54 / 0.77 / 5.40 / 13.49 nm per px, all BSE, same stage
+                                             # position). Replaces the first list (350kx_008, 150nm_80kx_004: SE images ~0.8 mm away, no overlap)
+RES_HIGHPASS_NM = 150.0                      # PROPOSED, Gaussian background removed before the cross-correlation (registration.locate)
+RES_TEMPLATE_FRACTION = 0.6                  # PROPOSED, central part of the finer image used as template (probe 2026-11-20: NCC 0.79 for 013 in 019)
+RES_SCALE_SEARCH = (-0.03, -0.025, -0.02, -0.015, -0.01, -0.005, 0.0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03)   # PROPOSED, relative
+                                             # corrections of the magnification calibration searched per pair
+RES_MIN_DISTINCTNESS = 1.5                   # PROPOSED, peak NCC / best rival NCC below which a pair counts as not registered (no overlay)
+RES_MARGIN_NM = 20.0                         # PROPOSED, comparison window = field of view of the finest image minus this margin
+RES_LINE_STEP_NM = 0.5                       # PROPOSED, resampling of the centre lines for the distance comparison
+RES_TOLERANCES_NM = (1.0, 2.0, 3.0, 4.5, 6.0, 9.0, 13.5, 18.0, 27.0)   # PROPOSED, distance tolerances of the line comparison (4.5 = DETECT_TOL_NM)
+RES_MASK_H_NM = 1.0                          # PROPOSED, grid of the projected pore mask of a reconstruction (HyPoPy on it)
+RES_RECON_OUT = SEM_DETAIL_OUT / "reconstructions"   # PROPOSED: series images without a batch reconstruction are reconstructed here with
+                                             # recon/pipeline.run_image (the batch method); RECON_BATCH_OUT/<image> is read where it exists
+
+# -- Diffusion through the reconstructed network of image 013 (user, 2026-11-20): native state with 5 and 10 nm particles (mesh size from
+#    the Amsden fit vs the HyPoPy pore size), then the network expanded step by step at a fixed fibril diameter of 10 nm until 35 and 50 nm
+#    particles diffuse with D/D0 0.13 and 0.07, HyPoPy again, anomalous exponent from tracks at 60 fps with 60 nm localisation error;
+#    scripts/diffusion/sem013_expanded_diffusion.py --
+D13_IMAGE = "20mg_50nm_500kx_013"            # decided by user, 2026-11-20 (image 4)
+D13_FIBRIL_D_NM = 10.0                       # decided by user, 2026-11-20 ("bei gleichbleibender fibrillenstärke von 10 nm durchmesser"); read as
+                                             # the diameter of every state incl. the native one (the reconstruction's depth scale keeps 9 nm)
+D13_VARIANT = "balanced"                     # decided by user, 2026-11-20 ("Isotrop 'balanced'", EXPAND_WEIGHTS; cache of expansion_network.py)
+D13_WINDOW_NM = 300.0                        # PROPOSED, xy side of the window in the expanded state (material window D13_WINDOW_NM / lambda around
+                                             # the slab centre, so that the box stays computable up to lambda 5) x the full slab depth (x lambda);
+                                             # periodic box = its 8 mirror images (hydrosim/slab.py), 2 x window in every axis
+D13_NATIVE_PARTICLES_NM = (5.0, 10.0)        # decided by user, 2026-11-20
+D13_TARGETS = {35.0: 0.13, 50.0: 0.07}       # decided by user, 2026-11-20 (D/D0 of the 35 and 50 nm particles, "so gut wie möglich")
+D13_MATCH_QUANTITY = "spt_plain"             # decided by user, 2026-11-20 ("SPT artig jedoch ohne motion blur und lok fehler in der auswertung"):
+                                             # tracks at D13_FPS without exposure blur or localisation noise, the user's perform_msd_analysis
+                                             # (power law, D = A / 4), D / D0 averaged over the SPT_SIM_GROUPS 'files'
+D13_LOC_ERROR_NM = 60.0                      # decided by user, 2026-11-20 (anomalous exponent from the same tracks + 60 nm noise, same evaluation)
+D13_FPS = 60.0                               # decided by user, 2026-11-20 (= SPT_FPS)
+D13_FINAL_PARTICLES_NM = (5.0, 10.0, 35.0, 50.0)   # PROPOSED, particles of the matched network (Amsden fit over all four sizes)
+D13_BISECT_RANGE = (1.0, 5.0)                # decided by user, 2026-11-20 ("das aufblasen mache mit einem Bisektionsverfahren zwischen 1 und 5")
+D13_BISECT_TOL = 0.1                         # decided by user, 2026-11-20 ("faktor lambda +- 0.05 ist ausreichend"): bisection stops when the
+                                             # bracket of lambda is at most 0.1 wide
+D13_CUT_STEP_NM = SIM_CUBE_CUT_STEP_NM       # PROPOSED, HyPoPy cross-sections every 60 nm inside the original (unmirrored) octant
+D13_SEED = 81                                # PROPOSED
+D13_OUT = OUTPUT_ROOT / "sem013_diffusion"   # PROPOSED

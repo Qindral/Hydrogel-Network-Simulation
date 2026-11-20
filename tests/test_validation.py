@@ -1310,3 +1310,115 @@ def test_transport_report_histogram_helpers():
     np.testing.assert_array_equal(y, [0.25, 0.25])
     assert kr({"spt": {"35": {"K_ratio": 0.4}}}, "35") == 0.4
     assert kr({"spt": {"35": {}}}, "35") == 0.0
+
+
+# ── SEM resolution series and periodic slab window (user, 2026-11-20, docs/task_sem_resolution_diffusion.md) ──
+
+def _texture(shape, seed):
+    """Synthetic SEM-like texture: smoothed noise plus bright random lines (fibril stand-ins)."""
+    from scipy import ndimage
+    rng = np.random.default_rng(seed)
+    img = ndimage.gaussian_filter(rng.normal(size=shape), 6.0) * 30.0
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]]
+    for _ in range(120):
+        x0, y0, ang = rng.uniform(0, shape[1]), rng.uniform(0, shape[0]), rng.uniform(0, np.pi)
+        d = np.abs((xx - x0) * np.sin(ang) - (yy - y0) * np.cos(ang))
+        img += 100.0 * np.exp(-0.5 * (d / 2.0) ** 2) * (np.hypot(xx - x0, yy - y0) < 80)
+    return img
+
+
+def test_registration_offset_and_pixel_centres():
+    """A 1 nm/px crop of a world image found in the 3 nm/px resampled world: the coarse frame is shifted by 1 nm against the
+    world (coarse pixel x samples world (x + 0.5) 3 - 0.5 = 3 x + 1), so the true map is o = (x0 - 1, y0 - 1), k = 1."""
+    from hydrosim import registration as RG
+    W = _texture((900, 900), 4)
+    x0, y0 = 311, 187
+    fine = W[y0:y0 + 240, x0:x0 + 360]
+    coarse = RG.resample(W, 1 / 3)
+    r = RG.locate(fine, 1.0, coarse, 3.0, highpass_nm=60.0, template_fraction=0.8)
+    err = np.subtract(r["o_nm"], [x0 - 1, y0 - 1])
+    print(f"\nregistration: o = {np.round(r['o_nm'], 3)} nm (true {x0 - 1}, {y0 - 1}), NCC {r['ncc']:.3f}, distinctness "
+          f"{r['distinctness']:.1f}")
+    assert np.abs(err).max() < 0.4 and r["distinctness"] > 2
+
+
+def test_registration_recovers_calibration_scale():
+    """Coarse image made with 2 % more magnification than its nominal pixel says: k = 1.02 is found among the searched scales."""
+    from hydrosim import registration as RG
+    W = _texture((900, 900), 5)
+    fine = W[300:540, 250:610]
+    coarse = RG.resample(W, 1.02 / 3)
+    r = RG.locate(fine, 1.0, coarse, 3.0, highpass_nm=60.0, template_fraction=0.8,
+                  scales=tuple(np.round(np.arange(-0.03, 0.0301, 0.005), 4)))
+    print(f"\nregistration scale: k = {r['k']:.3f} (true 1.020), NCC {r['ncc']:.3f}")
+    assert abs(r["k"] - 1.02) < 1e-9
+
+
+def test_registration_compose_and_frame():
+    """Two maps chained: p2 = o2 + k2 (o1 + k1 p0); to_frame of a linear ramp returns the ramp at the mapped coordinates."""
+    from hydrosim import registration as RG
+    (O1, K1), (O2, K2) = RG.compose([((10.0, 5.0), 1.01), ((-3.0, 40.0), 0.99)])[1:]
+    assert np.allclose(O2, np.array([-3.0, 40.0]) + 0.99 * np.array([10.0, 5.0])) and abs(K2 - 0.99 * 1.01) < 1e-12
+    img = np.add.outer(np.zeros(200), np.arange(300) * 2.0)          # value = 2 * column = x_nm (pixel 2 nm... x = 2 j)
+    out = RG.to_frame(img, 2.0, np.array([20.0, 10.0]), 1.0, (50, 60), 1.0)
+    # reference pixel (i, j) -> x = 20 + j nm -> column (20 + j) / 2 -> value 20 + j
+    assert np.allclose(out[5, :], 20.0 + np.arange(60))
+
+
+def test_line_coverage_known_shift():
+    """Set B = set A shifted by 2 nm perpendicular: nothing of A within 1.9 nm, all of A within 2.1 nm."""
+    from hydrosim import registration as RG
+    A = [np.array([[0.0, 0.0], [100.0, 0.0]])]
+    B = [np.array([[-10.0, 2.0], [110.0, 2.0]])]
+    pa, wa = RG.dense_points(A, 0.5)
+    pb, _ = RG.dense_points(B, 0.05)
+    d, _ = RG.nearest(pa, pb)
+    f = RG.covered_fraction(d, wa, (1.9, 2.1))
+    print(f"\nline coverage: within 1.9 nm {f[0]:.3f}, within 2.1 nm {f[1]:.3f}; total length {wa.sum():.2f} nm")
+    assert f == [0.0, 1.0] and abs(wa.sum() - 100.0) < 1e-9
+
+
+def test_projected_pore_mask_single_line():
+    """One straight line across a 100 x 100 nm window, radius 4.5 nm: solid band of width 9 nm (+- one pixel)."""
+    from hydrosim import registration as RG
+    pore = RG.projected_pore_mask([np.array([[-5.0, 50.2], [105.0, 50.2]])], ((0.0, 0.0), (100.0, 100.0)), 1.0, 4.5)
+    solid_rows = int((~pore[:, 50]).sum())
+    print(f"\nprojected pore mask: solid rows {solid_rows} (band 9 nm), pore fraction {pore.mean():.3f}")
+    assert 9 <= solid_rows <= 10 and np.all(~pore[50, :]) and np.all(pore[0, :])
+
+
+def test_slab_clip_polyline():
+    """Line from outside through the window and back out, and a line leaving and re-entering: pieces end on the faces."""
+    from hydrosim.slab import clip_polyline
+    lo, hi = (0.0, 0.0, 0.0), (10.0, 10.0, 10.0)
+    p = clip_polyline([[-5, 5, 5], [15, 5, 5]], lo, hi)
+    assert len(p) == 1 and np.allclose(p[0], [[0, 5, 5], [10, 5, 5]])
+    p = clip_polyline([[2, 2, 2], [8, 2, 2], [12, 6, 2], [8, 9, 2], [3, 9, 2]], lo, hi)
+    assert len(p) == 2
+    assert np.allclose(p[0][-1][0], 10.0) and np.allclose(p[1][0][0], 10.0)
+    assert np.allclose(p[0][0], [2, 2, 2]) and np.allclose(p[1][-1], [3, 9, 2])
+    p = clip_polyline([[-1, -1, -1], [-2, -3, -1]], lo, hi)
+    assert p == []
+
+
+def test_slab_mirror_periodic_field_symmetric():
+    """Tilted fibril in a 20 x 24 x 16 nm window, mirrored: 8 copies, every face end meets a mirror end, and the distance field of
+    the periodic box is symmetric under x -> 2 S_x - x (grid index i -> n - i)."""
+    from hydrosim.slab import clip_polyline, mirror_periodic
+    lo, hi = np.zeros(3), np.array([20.0, 24.0, 16.0])
+    pieces = clip_polyline([[-4.0, 3.0, 2.0], [30.0, 20.0, 13.0]], lo, hi)
+    lines, copy, box = mirror_periodic(pieces, lo, hi)
+    assert len(lines) == 8 * len(pieces) and np.allclose(box, [40.0, 48.0, 32.0])
+    ends = np.array([P[k] for P in lines for k in (0, -1)])
+    for e in ends:
+        on_face = np.any(np.isclose(e, 0.0) | np.isclose(e, hi - lo) | np.isclose(e, box))
+        if on_face:
+            w = np.mod(ends - e + 0.5 * box, box) - 0.5 * box
+            assert np.sum(np.all(np.abs(w) < 1e-9, axis=1)) >= 2
+    net = make_net(box, lines, 3.0)
+    F = field.distance_field(net, 1.0, 12.0)
+    n = F.shape[0]
+    Fm = F[(n - np.arange(n)) % n]
+    err = np.abs(F - Fm).max()
+    print(f"\nmirror box: max |F(x) - F(2 S - x)| = {err:.2e} nm")
+    assert err < 1e-3
