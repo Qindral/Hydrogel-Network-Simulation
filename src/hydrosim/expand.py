@@ -137,7 +137,10 @@ def build(curves, radii, contact_nm, step=None, box=None, bounds=None, anchor_ma
         centre = 0.5 * (lo + hi)
         V0 = float(np.prod(hi - lo)) if volume0 is None else float(volume0)
     sc = tuple(sorted({max(int(round(s / step)), 1) for s in scales_nm}))
-    return Graph(X, starts, radii, J, box, anchors, centre, V0, float(contact_nm), sc, {"step_nm": step, "kept_chains": keep})
+    extra = {"step_nm": step, "kept_chains": keep}
+    if box is None:
+        extra["bounds"] = np.asarray(bounds, float)
+    return Graph(X, starts, radii, J, box, anchors, centre, V0, float(contact_nm), sc, extra)
 
 
 # ── topology (index arrays and rest values) ──
@@ -621,3 +624,180 @@ def to_network_z(G: Graph, X, lam_z, params, kind="fibril"):
         kinds.append("contact")
     p = replace(params, box=tuple(float(v) for v in box))
     return Network(p, lines, np.asarray(rads, float), kinds, {"fibrils": int(G.n_chains), "expanded_lambda_z": float(lam_z)})
+
+
+# ── expansion with a depth-dependent factor lambda(z) (user, 2026-11-22: "Würfel mit 30% Streckung, sodass die Fasern sich verlängern
+#    und die Verknüpfungspunkte weniger dicht sind" and "eine zweite Version indem dieser Verknüpfungsfaktor lambda von 20% (oben z=1)
+#    auf 45% (unten, z=0) linear anwächst") ──
+#
+# lambda(zn) = lam_bottom + (lam_top - lam_bottom) zn, zn = (z - z0) / Lz the normalised depth of the original block (0 bottom, 1 top).
+# A periodic box cannot carry a z-dependent lateral stretch (its x period would depend on z), so the graded network is an open block:
+# the periodic cube is cut at its faces (cut_periodic), every bead near a face is an anchor on the target map, the interior is solved
+# with the weights of expand() (same energy, same L-BFGS-B). Target map (locally an isotropic stretch by lambda(zn); the lateral
+# scaling about the xy centre c turns the cube into a frustum, wider where lambda is larger):
+#   z' = z0 + Lz * integral_0^zn lambda = z0 + Lz (lam_b zn + (lam_t - lam_b) zn^2 / 2)
+#   x' = c + lambda(zn) (x - c)          (same for y)
+# Continuation: map_t = identity + t (map - identity) (lambda_t = 1 + t (lambda - 1)), t raised in steps that change the largest
+# lambda by at most EXPAND_LAMBDA_STEP; every step starts from map_t o map_t_prev^-1 of the previous solution (for a constant lambda
+# this is exactly the affine start of expand()).
+
+def cut_periodic(lines, radii, box):
+    """Open pieces of a periodic network: every unwrapped chain is wrapped into [0, box) and split where it crosses a face."""
+    box = np.asarray(box, float)
+    out, rad = [], []
+    for P, r in zip(lines, radii):
+        P = np.asarray(P, float)
+        cell = np.floor(P / box)
+        W = P - box * cell
+        cut = np.flatnonzero(np.any(np.diff(cell, axis=0) != 0, axis=1)) + 1
+        for piece in np.split(W, cut):
+            if len(piece) >= 2:
+                out.append(piece)
+                rad.append(r)
+    return out, np.asarray(rad, float)
+
+
+class GradedMap:
+    """map_t of the module comment above, on a block with bottom z0, height Lz and lateral centre c (x, y)."""
+
+    def __init__(self, lam_bottom, lam_top, z0, Lz, centre_xy):
+        self.lb, self.lt, self.z0, self.Lz = float(lam_bottom), float(lam_top), float(z0), float(Lz)
+        self.c = np.asarray(centre_xy, float)
+
+    def lam(self, zn, t=1.0):
+        return 1.0 + t * (self.lb + (self.lt - self.lb) * zn - 1.0)
+
+    def forward(self, X, t=1.0):
+        zn = (X[:, 2] - self.z0) / self.Lz
+        Y = np.empty_like(X)
+        Y[:, 2] = self.z0 + self.Lz * (zn + t * ((self.lb - 1.0) * zn + 0.5 * (self.lt - self.lb) * zn ** 2))
+        Y[:, :2] = self.c + self.lam(zn, t)[:, None] * (X[:, :2] - self.c)
+        return Y
+
+    def inverse(self, Y, t=1.0):
+        """Exact inverse: the z map is the quadratic a zn^2 + b zn = s (monotone for lambda_t > 0), then x from the linear map."""
+        s = (Y[:, 2] - self.z0) / self.Lz
+        a, b = 0.5 * t * (self.lt - self.lb), 1.0 + t * (self.lb - 1.0)
+        if abs(a) < 1e-15:
+            zn = s / b
+        else:
+            zn = 2.0 * s / (b + np.sqrt(np.maximum(b * b + 4.0 * a * s, 0.0)))   # stable root of a zn^2 + b zn - s = 0
+        X = np.empty_like(Y)
+        X[:, 2] = self.z0 + self.Lz * zn
+        X[:, :2] = self.c + (Y[:, :2] - self.c) / self.lam(zn, t)[:, None]
+        return X
+
+    def volume(self, Lx, Ly, n=4001):
+        """Volume of the mapped block Lx x Ly x Lz: integral of lambda^3 over the original volume (det of the map)."""
+        zn = np.linspace(0.0, 1.0, n)
+        lam = self.lam(zn)
+        # det = lambda^2 * dz'/dz = lambda^3 (the shear terms d x' / d z do not change the determinant)
+        return float(Lx * Ly * self.Lz * np.trapezoid(lam ** 3, zn))
+
+
+def expand_map(G: Graph, gmap: GradedMap, weights, T=None, step=None, max_iter=None, log=None):
+    """Open graph G expanded on gmap: anchors on map_t(X0), interior minimised as in expand(). Returns (X, metrics) at t = 1;
+    metrics as metrics() (lambda = None), phi with the mapped block volume, plus per-depth-band statistics."""
+    if G.box is not None:
+        raise ValueError("expand_map needs an open graph (cut_periodic + build with bounds)")
+    T = topology(G) if T is None else T
+    step = C.EXPAND_LAMBDA_STEP if step is None else step
+    max_iter = C.EXPAND_MAX_ITER if max_iter is None else max_iter
+    dl = max(abs(gmap.lb - 1.0), abs(gmap.lt - 1.0))
+    n = max(int(np.ceil(dl / step - 1e-9)), 1)
+    X, t_prev = G.X0.copy(), 0.0
+    for i in range(1, n + 1):
+        t = i / n
+        X = gmap.forward(gmap.inverse(X, t_prev), t)
+        X[G.anchors] = gmap.forward(G.X0[G.anchors], t)
+        X, info = _solve(G, T, X, 1.0, weights, max_iter)
+        t_prev = t
+        if log:
+            log(f"    t {t:.3f} (lambda bottom {gmap.lam(0.0, t):.3f}, top {gmap.lam(1.0, t):.3f}): E {energy(G, T, X, 1.0, weights):.3g}"
+                f" | iterations {info['nit']}")
+    m = metrics(G, T, X, 1.0, weights) | {"solver": info}
+    m.pop("lambda_eff_free_junctions", None)
+    contour = np.array([np.linalg.norm(np.diff(c, axis=0), axis=1).sum() for c in G.chains(X)])
+    m["phi"] = float(np.sum(contour * np.pi * G.radius ** 2) / gmap.volume(*_block_xy(G)))
+    m["lambda"] = None
+    return X, m
+
+
+def _block_xy(G: Graph):
+    """Lateral size of an open block built with bounds (from its centre and volume0 / Lz is not stored: use the bead extent of X0
+    clipped to the anchors' faces)."""
+    lo, hi = G.extra["bounds"][:, 0], G.extra["bounds"][:, 1]
+    return float(hi[0] - lo[0]), float(hi[1] - lo[1])
+
+
+# ── rounded-cube boundary with a diffuse surface (user, 2026-11-22: "die Begrenzung [soll] einem Würfel mit abgerundeten Ecken folgen -
+#    aber Fasern sollen eine Mindestlänge von 200 nm haben und diese dürfen aus der Begrenzung raus gehen, sodass die Oberfläche etwas
+#    diffus und nicht streng ist") ──
+#
+# Every chain is cut to the runs of beads inside the rounded cube; a run shorter than min_len is lengthened along its own chain, one
+# bead at a time on alternating ends (outside the boundary), until it reaches min_len or the chain ends on both sides; overlapping
+# pieces of one chain are merged; pieces that stay shorter than min_len are dropped. Runs of min_len or more end at the boundary.
+# A chain that lies completely inside is kept whole whatever its length (the minimum applies to pieces cut by the boundary; short
+# chains of the generator such as the end bridges belong to the network inside).
+
+def clip_to_box(lines, radii, lo, hi):
+    """Pieces of open polylines inside the axis-aligned box [lo, hi] (bead-wise; a chain is split where it leaves the box)."""
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    out, rad = [], []
+    for P, r in zip(lines, radii):
+        P = np.asarray(P, float)
+        inside = np.all((P >= lo) & (P <= hi), axis=1)
+        for a, b in _runs(inside):
+            if b - a >= 2:
+                out.append(P[a:b])
+                rad.append(r)
+    return out, np.asarray(rad, float)
+
+
+def _runs(mask):
+    """[start, stop) of the runs of True in a 1D boolean array."""
+    m = np.concatenate([[False], np.asarray(mask, bool), [False]])
+    d = np.diff(m.astype(int))
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)))
+
+
+def rounded_box_sdf(X, centre, edge, radius):
+    """Signed distance to a cube of edge `edge` (3,) whose edges and corners are rounded with `radius` (< 0 inside)."""
+    q = np.abs(np.asarray(X, float) - np.asarray(centre, float)) - (0.5 * np.asarray(edge, float) - radius)
+    return np.linalg.norm(np.maximum(q, 0.0), axis=1) + np.minimum(q.max(axis=1), 0.0) - radius
+
+
+def diffuse_pieces(chains, sdf, min_len):
+    """Pieces of every chain (list of (n, 3)) under the rule above; sdf(X) < = 0 inside. Returns [(chain index, start, stop)]
+    (bead slices) of the kept pieces."""
+    out = []
+    for c, P in enumerate(chains):
+        n = len(P)
+        if n < 2:
+            continue
+        seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+        s = np.concatenate([[0.0], np.cumsum(seg)])
+        iv = []
+        runs = _runs(sdf(P) <= 0.0)
+        if len(runs) == 1 and runs[0][0] == 0 and runs[0][1] == n:
+            out.append((c, 0, n))
+            continue
+        for a, b in runs:
+            a, b = int(a), int(b) - 1                                   # inclusive bead indices
+            side = 0
+            while s[b] - s[a] < min_len and (a > 0 or b < n - 1):
+                if (side == 0 and a > 0) or b == n - 1:
+                    a -= 1
+                else:
+                    b += 1
+                side ^= 1
+            iv.append([a, b])
+        iv.sort()
+        merged = []
+        for a, b in iv:
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        out += [(c, a, b + 1) for a, b in merged if s[b] - s[a] >= min_len - 1e-9]
+    return out

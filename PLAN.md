@@ -1,5 +1,18 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A28. Gestreckte Würfel, nur Fasermodell (Auftrag `docs/task_stretched_cubes.md`, 2026-11-22)
+
+- [x] `expand.GradedMap`, `expand_map` (λ(z) linear, offener Block, Fortsetzung über map_t), `cut_periodic`, `clip_to_box`,
+      `rounded_box_sdf`, `diffuse_pieces` (Grenze abgerundeter Würfel, Stücke über die Grenze ≥ STRETCH_MIN_PIECE_NM);
+      Tests `test_graded_map_inverse_constant_limit_and_volume`, `test_rounded_box_sdf_and_diffuse_pieces` (bestanden, zusammen mit
+      den 5 bisherigen expand-Tests; gesamte Suite in der Cloud nicht gelaufen, GPU-Pakete fehlen).
+- [x] Parameter STRETCH_* in config.py; Skript `scripts/expansion/stretched_cubes.py` (STRETCH_PART uniform / graded / output / all).
+- [x] Lauf in der Cloud (Würfel mit CUBE_* neu erzeugt, φ_MC 0,1197 wie Cache): V1 λ 1,30 alle 1298 Kontakte erhalten, φ (Kontur·πr²/V)
+      → 6,5 %; Verknüpfungsdichte in der Grenze 48 600 → 22 100 /µm³.
+- [ ] V2 (Block [−100, 400] nm, 107 476 Perlen) – Ergebnis siehe Seite.
+- OFFEN (Nutzer): Eckenradius (STRETCH_ROUND_FRACTION 0,15, PROPOSED); Kantenlänge der V2-Grenze = gestreckte Höhe; λ-Fortsetzung
+  außerhalb 0 ≤ z ≤ 1 bei V2; Ergebnisse noch nicht unter OUTPUT_ROOT (Rechner nicht erreichbar).
+
 ## A27. Detailauswertung SEM-Bilder und Diffusion durch das Netzwerk von 013 (2026-11-20)
 
 Auftrag wörtlich und Lesart: docs/task_sem_resolution_diffusion.md. Zwei neue Workflows, angehängt (tests/fixtures/workflow_additions.json).

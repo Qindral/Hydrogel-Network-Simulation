@@ -658,3 +658,23 @@ D13_BISECT_TOL = 0.1                         # decided by user, 2026-11-20 ("fak
 D13_CUT_STEP_NM = SIM_CUBE_CUT_STEP_NM       # PROPOSED, HyPoPy cross-sections every 60 nm inside the original (unmirrored) octant
 D13_SEED = 81                                # PROPOSED
 D13_OUT = OUTPUT_ROOT / "sem013_diffusion"   # PROPOSED
+
+# -- Stretched cubes, fibre model only (user, 2026-11-22: "einen Würfel mit 30% streckung durchführen, sodass die Fasern sich verlängern
+#    und die verknüpfungspunkte weniger dicht sind" / "eine zweite Version indem dieser verknüpfungsfaktor lambda von 20% (oben z=1) auf
+#    45% (unten, z=0) linear anwächst" / "gebe nur das faser modell aus"); hydrosim/expand.expand (periodic) and expand_map (graded,
+#    open block), scripts/expansion/stretched_cubes.py --
+STRETCH_LAMBDA = 1.30                        # decided by user, 2026-11-22 ("30% streckung"), linear factor (as EXPAND lambda)
+STRETCH_LAMBDA_TOP = 1.20                    # decided by user, 2026-11-22 ("20% (oben z=1)")
+STRETCH_LAMBDA_BOTTOM = 1.45                 # decided by user, 2026-11-22 ("45% (unten, z=0)"), linear in the normalised depth between
+STRETCH_VARIANT = EXPAND_FIGURE_VARIANT      # user, 2026-11-10 / 2026-11-22 ("Fasern verlängern sich", contacts kept): "only junctions held"
+STRETCH_CUBE_STATE = EXPAND_CUBE_STATE       # PROPOSED: the periodic SEM cube (phi 0.12, d 9 nm, L 300 nm, seed 21) as for the expansion
+STRETCH_GRADED_ANCHOR_MARGIN_NM = EXPAND_ANCHOR_MARGIN_NM   # PROPOSED, graded block: beads within 10 nm of a cut face follow the map
+STRETCH_GRADED_MAX_ITER = EXPAND_MAX_ITER    # PROPOSED, L-BFGS-B iterations per continuation step of the graded block (as expand)
+STRETCH_GRADED_MARGIN_NM = 100.0             # PROPOSED, graded block: the periodic cube is tiled and cut to [-m, L + m]^3 (original nm), so
+                                             # that fibres can run out of the rounded cube; lambda(zn) continues linearly outside 0 <= zn <= 1
+# output boundary (user, 2026-11-22: "die Begrenzung [soll] einem Würfel mit abgerundeten Ecken folgen - aber Fasern sollen eine
+# Mindestlänge von 200 nm haben und diese dürfen aus der Begrenzung raus gehen, sodass die Oberfläche etwas diffus und nicht streng ist")
+STRETCH_MIN_PIECE_NM = 200.0                 # decided by user, 2026-11-22 ("Mindestlänge von 200 nm"), pieces cut by the boundary
+STRETCH_ROUND_FRACTION = 0.15                # PROPOSED, corner / edge radius of the rounded cube as a fraction of its edge
+# edge of the rounded cube: uniform lambda L (the stretched box); graded: the stretched height of the original block, centred on it
+STRETCH_OUT = OUTPUT_ROOT / "stretched_cubes"   # PROPOSED

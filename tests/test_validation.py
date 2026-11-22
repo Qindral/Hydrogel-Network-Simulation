@@ -1422,3 +1422,71 @@ def test_slab_mirror_periodic_field_symmetric():
     err = np.abs(F - Fm).max()
     print(f"\nmirror box: max |F(x) - F(2 S - x)| = {err:.2e} nm")
     assert err < 1e-3
+
+
+def test_graded_map_inverse_constant_limit_and_volume():
+    """expand.GradedMap / expand_map (user, 2026-11-22, depth-dependent stretch). (1) inverse(forward(X)) = X for every t;
+    (2) lambda(zn) linear from the bottom to the top value, and the local z stretch dz'/dz = lambda (finite differences);
+    (3) with lam_bottom = lam_top the map is the affine map, the mapped block volume is lambda^3 V0, and expand_map on chains
+    without junctions keeps lengths and curvature (all residuals ~ 0), exactly like expand() (test_expand_free_chains_...);
+    (4) graded 1.45 -> 1.20: volume = V0 * integral lambda^3 = V0 (lb^4 - lt^4) / (4 (lb - lt))."""
+    from hydrosim import expand as E
+    rng = np.random.default_rng(3)
+    gm = E.GradedMap(1.45, 1.20, 0.0, 300.0, (150.0, 150.0))
+    X = rng.uniform(0, 300, (500, 3))
+    for t in (0.2, 0.6, 1.0):
+        assert np.abs(gm.inverse(gm.forward(X, t), t) - X).max() < 1e-9
+    assert abs(gm.lam(0.0) - 1.45) < 1e-12 and abs(gm.lam(1.0) - 1.20) < 1e-12 and abs(gm.lam(0.5) - 1.325) < 1e-12
+    h = 1e-4
+    for z in (10.0, 150.0, 290.0):
+        a, b = np.array([[150.0, 150.0, z - h]]), np.array([[150.0, 150.0, z + h]])
+        dz = (gm.forward(b)[0, 2] - gm.forward(a)[0, 2]) / (2 * h)
+        assert abs(dz - gm.lam(z / 300.0)) < 1e-6
+    V_exact = 300.0 ** 3 * (1.45 ** 4 - 1.20 ** 4) / (4 * 0.25)
+    print(f"\ngraded volume {gm.volume(300, 300):.6e} (exact {V_exact:.6e})")
+    assert abs(gm.volume(300, 300) / V_exact - 1) < 1e-6
+    g1 = E.GradedMap(1.3, 1.3, 0.0, 100.0, (50.0, 50.0))
+    assert abs(g1.volume(100, 100) / (1.3 ** 3 * 1e6) - 1) < 1e-9
+    curves = []
+    for k in range(3):
+        s = np.linspace(0, 1, 40)[:, None]
+        p0 = np.array([25.0 + 25 * k, 20.0, 20.0])
+        curves.append(p0 + s * np.array([0, 50.0, 50.0]) + 3 * np.sin(6 * s) * np.array([1.0, 0, 0]))
+    G = E.build(curves, [2.0] * 3, 6.0, step=2.0, bounds=((0, 100), (0, 100), (0, 100)), anchor_margin=0.0)
+    assert len(G.junctions) == 0
+    G.anchors[:] = False
+    G.anchors[G.starts[:-1]] = True                                   # one anchor per chain: shape free, position on the map
+    _, m = E.expand_map(G, g1, {"length": 1.0, "curvature": 1.0, "junction_distance": 1.0, "contact": 100.0}, max_iter=20000)
+    # (the free rotation of each chain about its single anchor is a soft mode: 2000 iterations end at strain 6.5e-3, 20000 converge)
+    print(f"constant map 1.3, free chains: strain rms {m['length_strain_rms']:.1e}, curvature rel rms {m['curvature_rel_rms']:.1e}")
+    assert m["length_strain_rms"] < 1e-4 and m["curvature_rel_rms"] < 1e-3
+
+
+def test_rounded_box_sdf_and_diffuse_pieces():
+    """expand.rounded_box_sdf: centre -edge/2, face +0, corner of the rounded cube at radius r from the inner corner;
+    expand.diffuse_pieces: a straight chain through the cube centre is cut exactly at the faces (inside run 100 nm >= min 100 nm);
+    a chain near a face (y = 45 nm, inside run 2 x (30 + sqrt(20^2 - 15^2)) = 86.5 nm) is lengthened along itself to 100 nm,
+    symmetric about its inside run; a 40 nm chain cannot reach 100 nm and is dropped; clip_to_box splits a chain that leaves a box."""
+    from hydrosim import expand as E
+    c, edge, r = np.zeros(3), np.full(3, 100.0), 20.0
+    d = E.rounded_box_sdf(np.array([[0, 0, 0], [50, 0, 0], [50, 50, 50], [60, 0, 0]], float), c, edge, r)
+    corner_exact = np.sqrt(3) * 20.0 - 20.0                             # inner corner at (30, 30, 30), distance to (50, 50, 50)
+    assert abs(d[0] + 50) < 1e-12 and abs(d[1]) < 1e-12 and abs(d[2] - corner_exact) < 1e-12 and abs(d[3] - 10) < 1e-12
+    sdf = lambda X: E.rounded_box_sdf(X, c, edge, r)
+    x = np.arange(-100, 100.5, 1.0)
+    through = np.column_stack([x, 0 * x, 0 * x])
+    graze = np.column_stack([x, 0 * x + 45.0, 0 * x])                  # inside where |x| <= 30 + sqrt(20^2 - 15^2)
+    short = np.column_stack([np.arange(80, 120.5, 1.0), np.zeros(41), np.zeros(41)])
+    P = E.diffuse_pieces([through, graze, short], sdf, 100.0)
+    lens = {k: (b - a - 1) * 1.0 for k, a, b in P}
+    inside_graze = np.sum(sdf(graze) <= 0) - 1
+    print(f"\nthrough {lens[0]:.0f} nm (exact 100), graze inside {inside_graze} nm -> {lens[1]:.0f} nm (min 100), short kept: {2 in lens}")
+    assert abs(lens[0] - 100) < 1e-9 and inside_graze < 100 and abs(lens[1] - 100) < 1.0 + 1e-9 and 2 not in lens
+    inner = np.column_stack([np.arange(0, 20.5, 1.0), np.zeros(21), np.zeros(21)])
+    assert E.diffuse_pieces([inner], sdf, 100.0) == [(0, 0, 21)]          # a short chain completely inside is kept whole
+    a, b = [(a, b) for k, a, b in P if k == 1][0]
+    mid = 0.5 * (graze[a, 0] + graze[b - 1, 0])
+    assert abs(mid) <= 1.0                                              # lengthened symmetrically about the inside run
+    zig = np.column_stack([x, 0 * x, 30 * np.sign(np.sin(x / 20))])
+    pieces, rad = E.clip_to_box([zig], [2.0], (-200, -1, -10), (200, 1, 40))
+    assert len(pieces) == 2 and all(np.all(p[:, 2] >= -10) for p in pieces)      # sin(x / 20) > 0 on two runs of -100..100
