@@ -182,6 +182,9 @@ def output(net):
     J0 = np.vstack([G0.X0[G0.junctions[:, 0]] + n * L for n in IMAGES])
     res["original"] = boundary_model("original", chains0, rad0, J0, 0.5 * L, L[0], {"lambda": 1.0})
     # A uniform
+    if not (OUT / "relaxed_uniform.npz").exists():
+        log("relaxed_uniform.npz missing: V1 not computed yet (STRETCH_PART=uniform)")
+        return finish(res)
     d = np.load(OUT / "relaxed_uniform.npz")
     mA = json.loads((OUT / "relaxed_uniform_metrics.json").read_text(encoding="utf-8"))
     lam = C.STRETCH_LAMBDA
@@ -193,6 +196,9 @@ def output(net):
                                     {"lambda": lam, "relaxation": {k: mA[k] for k in ("length_strain_rms", "curvature_rel_rms",
                                      "junction_distance_ratio_median", "contacts_broken_fraction", "contour_change")}})
     # B graded
+    if not (OUT / "relaxed_graded.npz").exists():
+        log("relaxed_graded.npz missing: V2 not computed yet (STRETCH_PART=graded)")
+        return finish(res)
     d = np.load(OUT / "relaxed_graded.npz")
     mB = json.loads((OUT / "relaxed_graded_metrics.json").read_text(encoding="utf-8"))
     gm = graded_map(L)
@@ -207,7 +213,12 @@ def output(net):
                                     "depth_bands": depth_bands(X0[Jb[:, 0], 2], L, gm, 0.5 * zt, edgeB, X[Jb[:, 0]]),
                                     "relaxation": {k: mB[k] for k in ("length_strain_rms", "curvature_rel_rms",
                                      "junction_distance_ratio_median", "contacts_broken_fraction", "contour_change")}})
+    return finish(res)
+
+
+def finish(res):
     (OUT / "stretched_cubes_summary.json").write_text(json.dumps(jsonable(res), indent=1), encoding="utf-8")
+    return res
 
 
 def main():
