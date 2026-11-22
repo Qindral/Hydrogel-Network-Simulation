@@ -158,11 +158,13 @@ def boundary_model(name, chains, radius, junction_pts, centre, edge, extra):
     return res
 
 
-def depth_bands(Xj_orig_z, L, gm, centre_z_after, edge_after, Xj_after):
-    """Junction density per band of original depth (inside the original 0..L in z), before and after."""
+def depth_bands(Xj_orig, L, gm):
+    """Junction density per band of original depth, counted inside the original block [0, L]^3 (one periodic copy), before and
+    after (band volume after = Lx Ly Lz * integral of lambda^3 over the band)."""
     rows = []
+    inside = np.all((Xj_orig >= 0) & (Xj_orig < L), axis=1)
     for a, b in zip(np.linspace(0, 1, 6)[:-1], np.linspace(0, 1, 6)[1:]):
-        sel = (Xj_orig_z >= a * L[2]) & (Xj_orig_z < b * L[2])
+        sel = inside & (Xj_orig[:, 2] >= a * L[2]) & (Xj_orig[:, 2] < b * L[2])
         z = np.linspace(a, b, 401)
         v0 = L[0] * L[1] * L[2] * (b - a)
         v1 = L[0] * L[1] * L[2] * np.trapezoid(gm.lam(z) ** 3, z)
@@ -210,7 +212,7 @@ def output(net):
     res["graded"] = boundary_model("graded", chainsB, d["radius"], X[Jb[:, 0]], centreB, edgeB,
                                    {"lambda_bottom": C.STRETCH_LAMBDA_BOTTOM, "lambda_top": C.STRETCH_LAMBDA_TOP,
                                     "material_margin_nm": C.STRETCH_GRADED_MARGIN_NM,
-                                    "depth_bands": depth_bands(X0[Jb[:, 0], 2], L, gm, 0.5 * zt, edgeB, X[Jb[:, 0]]),
+                                    "depth_bands": depth_bands(X0[Jb[:, 0]], L, gm),
                                     "relaxation": {k: mB[k] for k in ("length_strain_rms", "curvature_rel_rms",
                                      "junction_distance_ratio_median", "contacts_broken_fraction", "contour_change")}})
     return finish(res)

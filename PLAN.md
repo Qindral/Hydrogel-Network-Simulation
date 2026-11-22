@@ -9,7 +9,10 @@
 - [x] Parameter STRETCH_* in config.py; Skript `scripts/expansion/stretched_cubes.py` (STRETCH_PART uniform / graded / output / all).
 - [x] Lauf in der Cloud (Würfel mit CUBE_* neu erzeugt, φ_MC 0,1197 wie Cache): V1 λ 1,30 alle 1298 Kontakte erhalten, φ (Kontur·πr²/V)
       → 6,5 %; Verknüpfungsdichte in der Grenze 48 600 → 22 100 /µm³.
-- [ ] V2 (Block [−100, 400] nm, 107 476 Perlen) – Ergebnis siehe Seite.
+- [x] V2 (Block [−100, 400] nm, 107 476 Perlen, 5 Schritte à 2000 Iterationen, 36 min): 0 % Kontakte gebrochen, Kontur +27 %,
+      Abstand Verknüpfungspunkte Median ×1,21; Grenze 398 nm: φ 6,2 %, 20 975 /µm³; Dichte je Tiefenband fällt genau um λ³
+      (unten 46 100 → 15 900, oben 39 600 → 21 500 /µm³). E steigt ∝ (λ−1)² durch Kontakte zwischen zwei Ankerperlen am Blockrand
+      (außerhalb der Auswertung). Seite https://claude.ai/artifact/G3Fp9xDTMkXu15CrQmiovP.
 - OFFEN (Nutzer): Eckenradius (STRETCH_ROUND_FRACTION 0,15, PROPOSED); Kantenlänge der V2-Grenze = gestreckte Höhe; λ-Fortsetzung
   außerhalb 0 ≤ z ≤ 1 bei V2; Ergebnisse noch nicht unter OUTPUT_ROOT (Rechner nicht erreichbar).
 
