@@ -1422,3 +1422,295 @@ def test_slab_mirror_periodic_field_symmetric():
     err = np.abs(F - Fm).max()
     print(f"\nmirror box: max |F(x) - F(2 S - x)| = {err:.2e} nm")
     assert err < 1e-3
+
+
+# ── Rod-renderer simplification (user plan 2026-11-24, recon/rod_models.py, recon/rod_protocol.py) ──
+def _rod_g(**kw):
+    from hydrosim.recon import rod_models as RM
+    g = {"A0": 1.0, "lam": 1e12, "sigma0": 4.6, "k": 0.0, "r": 4.4, "beta": 1.0}
+    g.update(kw)
+    return RM.as_torch(g)
+
+
+def test_rod_variant_beta0_equals_brightness_alpha():
+    """beta = 0, no attenuation (lam -> inf): cylinder E = A0 alpha up to the quadrature error, also for the corrected variant
+    (depth abs, sigma per node, stable alpha)."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    d = torch.linspace(-25, 25, 501, dtype=torch.float64)
+    for m in (RM.RodModel("cylinder", n_nodes=64), RM.RodModel("cylinder", depth="abs", sigma_per_node=True, stable_alpha=True, n_nodes=64)):
+        g = _rod_g(beta=0.0, sigma0=1.2, r=6.0)
+        E, alpha, _ = RM.rod_terms_v(m, g, torch.zeros_like(d), d)
+        err = float((E - alpha).abs().max())
+        print(f"\nbeta 0 limit ({m.depth}, stable {m.stable_alpha}): max |E - A0 alpha| = {err:.1e}")
+        assert err < 2e-3
+
+
+def test_rod_variant_sigma_to_zero_profile():
+    """sigma -> 0: cylinder E -> A0 (1 - (d/r)^2)^(beta/2) inside the rod (beta = 0, 1, 2; many nodes)."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    r = 5.0
+    d = torch.linspace(-0.9 * r, 0.9 * r, 181, dtype=torch.float64)
+    for beta in (0.0, 1.0, 2.0):
+        g = _rod_g(beta=beta, sigma0=0.01 * r, r=r)
+        E, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", depth="abs", n_nodes=4000, stable_alpha=True), g, torch.zeros_like(d), d)
+        true = (1 - (d / r) ** 2) ** (beta / 2)
+        err = float((E - true).abs().max())
+        print(f"\nsigma -> 0, beta {beta:g}: max error {err:.1e}")
+        assert err < 1e-2
+
+
+def test_rod_gauss_moment_small_rho():
+    """rho = r / sigma <= 0.5: gauss_moment and cylinder differ by less than 0.1 % of the peak (beta 0, 1, 2; without and with
+    attenuation over the surface depth); at rho = 1, beta = 0 the error is the plan's ~1.2 %."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    d = torch.linspace(-30, 30, 2401, dtype=torch.float64)
+    z = torch.zeros_like(d)
+    worst = 0.0
+    for lam in (1e12, 4.0, 1.0):
+        for beta in (0.0, 1.0, 2.0):
+            for rho in (0.25, 0.5):
+                g = _rod_g(lam=lam, beta=beta, sigma0=4.6, r=rho * 4.6)
+                Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", stable_alpha=True, n_nodes=64), g, z, d)
+                Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
+                worst = max(worst, float((Ec - Em).abs().max() / Ec.max()))
+    g = _rod_g(beta=0.0, sigma0=4.6, r=4.6)
+    Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", stable_alpha=True, n_nodes=64), g, z, d)
+    Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
+    e1 = float((Ec - Em).abs().max() / Ec.max())
+    print(f"\ngauss_moment vs cylinder: rho <= 0.5 worst {100 * worst:.3f} % of the peak; rho 1, beta 0: {100 * e1:.2f} %")
+    assert worst < 1e-3
+    assert 0.010 < e1 < 0.014
+
+
+def test_rod_gauss_moment_area():
+    """Integral of E over d: cylinder = gauss_moment within 0.1 %; without attenuation F and m2 equal the plan's closed forms."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    d = torch.linspace(-60, 60, 12001, dtype=torch.float64)
+    z = torch.zeros_like(d)
+    for lam in (1e12, 3.0):
+        for beta in (0.0, 1.0, 2.0):
+            g = _rod_g(lam=lam, beta=beta)
+            Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", n_nodes=64), g, z, d)
+            Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
+            rel = abs(float(Ec.sum() - Em.sum()) / float(Ec.sum()))
+            assert rel < 1e-3, (lam, beta, rel)
+            if lam > 1e9:
+                Fa, m2, _, _ = RM.surface_moments(RM.RodModel("gauss_moment", n_nodes=64), g)
+                Fp, m2p = RM.plan_moments(4.4, beta)
+                assert abs(float(Fa) / Fp - 1) < 1e-3 and abs(float(m2) / m2p - 1) < 1e-3, (beta, float(Fa), Fp, float(m2), m2p)
+                assert abs(float(Ec.sum()) * 0.01 / Fp - 1) < 1e-3
+    print("\narea cylinder = gauss_moment within 0.1 %, plan formulas for F and m2 reproduced (beta 0, 1, 2)")
+
+
+def test_rod_depth_gradient_below_zero():
+    """dE/dz at z < 0 (whole surface above the reference, no brightness change with z): zero with the status-quo clamp, non-zero
+    with depth abs and free_asym (cylinder and gauss_moment)."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    d = torch.tensor([0.0, 3.0, 6.0], dtype=torch.float64)
+    out = {}
+    for model in ("cylinder", "gauss_moment"):
+        for depth in ("clamp", "abs", "free_asym"):
+            g = _rod_g(k=0.3, k_neg=0.2)
+            if depth != "free_asym":
+                g.pop("k_neg")
+            z = torch.full((3,), -20.0, dtype=torch.float64, requires_grad=True)
+            m = RM.RodModel(model, depth=depth, stable_alpha=True, sigma_per_node=True)
+            E, _, _ = RM.rod_terms_v(m, g, z, d)
+            (gz,) = torch.autograd.grad(E.sum(), z)
+            out[(model, depth)] = float(gz.abs().max())
+    print("\n|dE/dz| at z = -20 nm:", {f"{a}/{b}": f"{v:.1e}" for (a, b), v in out.items()})
+    for model in ("cylinder", "gauss_moment"):
+        assert out[(model, "clamp")] < 1e-9                  # only the brightness term with lam = 1e12 remains (~1e-13)
+        assert out[(model, "abs")] > 1e-4 and out[(model, "free_asym")] > 1e-4
+
+
+def test_rod_alpha_stable_far_from_axis():
+    """Cylinder opacity up to |d| = 50 sigma: finite, within [0, 1], non-increasing in |d|, symmetric, equal to the status-quo
+    formula near the axis (no cancellation there)."""
+    import torch
+    from hydrosim.recon import rod_models as RM
+    sig = torch.tensor(4.6, dtype=torch.float64)
+    r = torch.tensor(4.4, dtype=torch.float64)
+    d = torch.linspace(-50 * 4.6, 50 * 4.6, 20001, dtype=torch.float64)
+    a = RM.cyl_alpha(RM.RodModel(stable_alpha=True), r, d, sig)
+    a0 = RM.cyl_alpha(RM.RodModel(), r, d, sig)
+    assert torch.isfinite(a).all() and float(a.min()) >= 0.0 and float(a.max()) <= 1.0
+    half = a[d >= 0]
+    assert bool((half[1:] <= half[:-1]).all())
+    assert torch.allclose(a, a.flip(0), rtol=0, atol=1e-15)
+    near = d.abs() < 5 * 4.6
+    assert float((a - a0)[near].abs().max()) < 1e-12
+    print(f"\nstable alpha: min {float(a.min()):.1e}, status quo min {float(a0.min()):.1e} (negative = sign error)")
+
+
+def test_rod_image_render_matches_dense(monkeypatch):
+    """Whole-image rendering of rod_models.render_image (status-quo cylinder and the corrected gauss_moment) equals the dense crop
+    rendering render_v when the sparse cut-offs are lifted (entries over the whole image, occlusion pairs at any distance)."""
+    import torch
+    from hydrosim import config as C
+    from hydrosim.recon import data, model as M, rod_models as RM, renderer as RD, renderer_sparse as SP
+    _rod_default_pixel_config(monkeypatch)
+    monkeypatch.setattr(C, "RECON_FULL_PAIR_NM", 1e4)
+    shape = (70, 90)
+    lines = [[[-0.5, 20.0], [89.5, 55.0]], [[30.0, 69.5], [70.0, -0.5]], [[10.0, 60.0], [40.0, 45.0]]]
+    noise = RD.Noise(9e5, 142.0)
+    crop = _rod_crop(1, shape, lines, image=np.random.default_rng(0).normal(20000, 1500, shape))
+    ct = RD.CropTensors(crop, noise)
+    rods = [data.build_rod(0, k, np.asarray(l, float), shape, C.RECON_PIXEL_NM, window_nm=1e4) for k, l in enumerate(lines)]
+    si = SP.SparseImage(crop.image, rods, noise)
+    g = {"A0": 110000.0, "lam": 3.4, "sigma0": 4.6, "k": 0.08, "r": 4.4, "beta": 1.0}
+    kn = torch.zeros((3, 4), dtype=RD.DT)
+    for k, (r, z) in enumerate(zip(crop.rods, (0.5, 2.0, 6.0))):
+        kn[k, :r.n_knots] = torch.as_tensor(np.linspace(z, z + 1.5, r.n_knots), dtype=RD.DT)
+    for m in (RM.RodModel(), RM.RodModel("gauss_moment", depth="abs", sigma_per_node=True, positive="softplus", stable_alpha=True)):
+        gt = RM.as_torch(g)
+        with torch.no_grad():
+            dense = RM.render_v(ct, m, gt, M.Scene(kn, ct.mask, torch.tensor(3000.0, dtype=RD.DT)), torch.tensor(0.4, dtype=RD.DT)).numpy()
+            kb = kn.to(B.DEVICE)
+            z = (si.e_basis * kb[si.e_rod]).sum(-1) - 0.4
+            gs = {k: v.to(B.DEVICE) for k, v in gt.items()}
+            sparse = RM.render_image(si, m, gs, z, torch.full(si.bg_shape, 3000.0, dtype=RD.DT, device=B.DEVICE)).cpu().numpy()
+        err = np.abs(dense - sparse).max() / dense.max()
+        print(f"\n{m.model}/{m.depth}: whole-image renderer vs dense, max relative difference {err:.1e}")
+        assert err < 1e-10
+
+
+@pytest.mark.skipif(not __import__("torch").cuda.is_available(), reason="no GPU")
+def test_rod_models_gpu_status_quo_identical():
+    """On the GPU the status-quo cylinder takes the general branch of rod_models._cylinder: the same numbers as renderer.rod_terms
+    on the CPU (float64)."""
+    import torch
+    from hydrosim.recon import rod_models as RM, renderer as RD
+    z = torch.linspace(-3, 25, 4001, dtype=torch.float64)
+    d = torch.linspace(-20, 20, 4001, dtype=torch.float64)
+    g = _rod_g(A0=110000.0, lam=3.4, k=0.08)
+    E0, a0, s0 = RD.rod_terms("exp-cyl-free", g, z, d)
+    E1, a1, s1 = RM.rod_terms_v(RM.RodModel(), {k: v.cuda() for k, v in g.items()}, z.cuda(), d.cuda())
+    err = max(float((E0 - E1.cpu()).abs().max() / E0.abs().max()), float((a0 - a1.cpu()).abs().max()), float((s0 - s1.cpu()).abs().max()))
+    print(f"\nGPU vs CPU status quo: max relative difference {err:.1e}")
+    assert err < 1e-12
+
+
+def _rod_default_pixel_config(monkeypatch):
+    """Restore the pixel-size dependent configuration of 013 for this test: pipeline.set_pixel_size (called by other tests) changes
+    RECON_PIXEL_NM and the px lengths (e.g. the background grid spacing) of hydrosim.config for the whole process."""
+    from hydrosim import config as C
+    from hydrosim.recon import pipeline as PP
+    monkeypatch.setattr(C, "RECON_PIXEL_NM", 0.539583)
+    for key in C.RECON_BATCH_PX_FROM_NM:
+        monkeypatch.setattr(C, key, getattr(C, key))
+    PP.set_pixel_size(0.539583)
+
+
+def _rod_image_data(image, lines, noise):
+    from hydrosim import config as C
+    from hydrosim.recon import rod_protocol as RP
+    return RP.ImageData(image=image, noise=noise, lines=[np.asarray(l, float) for l in lines], line_ids=list(range(len(lines))),
+                        px=C.RECON_PIXEL_NM, bin=1, name="synthetic", line_source="test")
+
+
+def _rod_synthetic(seed, with_hidden=False):
+    """Synthetic image with known rods (gauss_moment renderer, noise of the measured order), optional hidden weak deep rod that is
+    not in the rod list. The highest rod (z = 0) is flat, so its mean z is the gauge."""
+    from hydrosim.recon import rod_models as RM, rod_protocol as RP, renderer as RD
+    m = RM.RodModel("gauss_moment", depth="abs", sigma_per_node=True, positive="softplus", stable_alpha=True)
+    g = {"A0": 90000.0, "lam": 4.0, "sigma0": 4.5, "k": 0.05, "r": 4.4, "beta": 1.0}
+    noise = RD.Noise(9e5, 142.0)
+    shape = (150, 180)
+    lines = [[[-0.5, 20.0], [179.5, 95.0]], [[40.0, 149.5], [120.0, -0.5]], [[-0.5, 120.0], [80.0, 149.5]]]
+    zs = [[0.0, 0.0, 0.0], [2.0, 4.0, 6.0], [5.0, 5.0, 5.0]]
+    hidden = [[95.0, 149.5], [179.5, 70.0]]
+    draw = lines + ([hidden] if with_hidden else [])
+    zz = zs + ([[9.0, 9.0, 9.0]] if with_hidden else [])
+    dat = _rod_image_data(np.zeros(shape), draw, noise)
+    rods, ids = RP.make_rods(dat)
+    kn = np.zeros((len(rods), 4))
+    for k, r in enumerate(rods):
+        kn[k, :r.n_knots] = np.interp(np.linspace(0, 1, r.n_knots), [0, 0.5, 1], zz[k])
+    probe = RP.ImageFit(m, dat, rods, ids, len(rods), RM.unconstrained(m, g), kn, np.full((3, 3), 2500.0))
+    mu = probe.simulate(knots=probe.knots)
+    rng = np.random.default_rng(seed)
+    img = np.maximum(mu + rng.normal(size=shape) * np.sqrt(noise.var(mu)), 0)
+    truth = [r.basis_line @ kn[k, :r.n_knots] for k, r in enumerate(rods)][:len(lines)]
+    return m, g, noise, _rod_image_data(img, lines, noise), truth, hidden
+
+
+def _rod_fit(m, g, dat, start_z=3.0):
+    from hydrosim.recon import rod_models as RM, rod_protocol as RP
+    rods, ids = RP.make_rods(dat)
+    g0 = dict(g, A0=0.95 * g["A0"], sigma0=4.3, k=0.07)     # near the truth: A0 F(r) is a valley (r -> 0, A0 -> inf) far from it
+    kn = np.zeros((len(rods), 4))
+    for k, r in enumerate(rods):
+        kn[k, :r.n_knots] = start_z
+    mf = RM.RodModel(**{**m.as_dict(), "lam_free": False})
+    bg = np.full((3, 3), float(np.percentile(dat.image, 20)))
+    return RP.ImageFit(mf, dat, rods, ids, len(rods), RM.unconstrained(mf, g0), kn, bg)
+
+
+def test_rod_protocol_z_within_uncertainty_and_reproducible(tmp_path, monkeypatch):
+    """Synthetic whole image with known depths (gauss_moment, noise of the measured order, depth scale lam known): the protocol fit
+    (recipe + block Laplace) finds every rod's mean z (relative to the highest point, the gauge) within 3 reported sd; two identical
+    runs give byte-identical params.csv (deterministic kernels, also on the GPU)."""
+    from hydrosim.recon import rod_protocol as RP
+    _rod_default_pixel_config(monkeypatch)
+    RP._deterministic()
+    m, g, noise, dat, truth, _ = _rod_synthetic(seed=3)
+    tables = []
+    for run in range(2):
+        f = _rod_fit(m, g, dat)
+        log = RP.DecisionLog(tmp_path, echo=None)
+        f.run_step("z start", np.zeros(f.n_global(), bool), True, 300)    # z first: from z = 3 nm everywhere the renderer step
+        RP.fit_recipe(f, {"alternations": 2, "max_iter": 300}, log)      # alone runs into the valley r -> 0, A0 -> inf
+        lap = RP.laplace(f)
+        rows = RP.rod_table(f, lap)
+        RP.write_csv(rows, tmp_path / f"params{run}.csv")
+        tables.append((tmp_path / f"params{run}.csv").read_bytes())
+    z_true = np.array([z.mean() for z in truth])
+    top = min(z.min() for z in truth)
+    errs = np.array([r["z_nm"] for r in rows]) - (z_true - top)
+    sd = np.array([r["z_sd_nm"] for r in rows])
+    print(f"\nsynthetic z: errors {np.round(errs, 3).tolist()} nm, reported sd {np.round(sd, 3).tolist()} nm (reference rod "
+          f"{lap['ref_rod']}, s2 {lap['s2']:.2f})")
+    assert np.all(np.abs(errs) <= 3 * sd + 0.05)
+    assert tables[0] == tables[1]
+
+
+def test_rod_phase_c_finds_hidden_deep_rod(tmp_path, monkeypatch):
+    """A weak deep rod that is missing from the rod list is found by the phase-C loop on the whole image: every accepted rod lies on
+    the hidden line (it crosses a rod in front, so it may be found in two pieces), together they cover most of it, no phantom rods."""
+    from scipy.spatial import cKDTree
+    from hydrosim import config as C
+    from hydrosim.recon import rod_protocol as RP
+    _rod_default_pixel_config(monkeypatch)
+    RP._deterministic()
+    m, g, noise, dat, truth, hidden = _rod_synthetic(seed=5, with_hidden=True)
+    f = _rod_fit(m, g, dat)
+    log = RP.DecisionLog(tmp_path, echo=None)
+    f.run_step("z start", np.zeros(f.n_global(), bool), True, 300)
+    RP.fit_recipe(f, {"alternations": 1, "max_iter": 300}, log)
+    cfg = {"optimizer": {"alternations": 1, "max_iter": 300},
+           "refit": {"max_new_rods": 4, "max_candidates": 8, "scales_sigma0": [1.0, 1.5, 2.0, 3.0], "snr_min": 5.0, "stop_frac": 0.4,
+                     "min_length_nm": 10.0, "z_max_nm": 40.0, "add_rod_min_dbic": 10.0, "add_rod_min_contrast": 1.0,
+                     "parallel_dist_nm": 10.0, "parallel_deg": 15.0}}
+    f2, info = RP.refit_loop(f, cfg, log, tmp_path, figures=False)
+    acc = info["accepted"]
+    print(f"\nphase C: accepted {[(a['rod_id'], round(a['dBIC'], 1), round(a['contrast'], 2), round(a['z_nm'], 2)) for a in acc]}, "
+          f"rejected {[(a['rod_id'], round(a['dBIC'], 1), round(a['contrast'], 2)) for a in info['rejected']]}")
+    assert 1 <= len(acc) <= 2
+    hid = np.asarray(hidden)
+    t = np.linspace(0, 1, 400)[:, None]
+    dense = hid[0] + t * (hid[1] - hid[0])
+    covered = np.zeros(len(dense), bool)
+    for rid, xy in f2.extra():
+        new = np.asarray(xy, float)
+        dist, _ = cKDTree(dense).query(new)
+        print(f"rod {rid}: distance of the found centre line to the hidden one: median {np.median(dist) * C.RECON_PIXEL_NM:.2f} nm")
+        assert np.median(dist) * C.RECON_PIXEL_NM < 2.0
+        covered |= cKDTree(new).query(dense)[0] * C.RECON_PIXEL_NM < 3.0
+    print(f"hidden line covered: {covered.mean():.2f}")
+    assert covered.mean() > 0.6

@@ -50,6 +50,7 @@ Der zuletzt akzeptierte Renderer wird nicht durch die Ordnerbereinigung in die S
 - BSE/SE: reconstruction/sem_joint_bse_se.py → reconstruction/report.py --mode joint.
 - Detailauswertung (2026-11-20): analysis/data_chapter_crops.py → analysis/sem_crops_resolution.py (Example 3D, Ladder-Zoom, Auflösungsserie).
 - Diffusion durch 013 (2026-11-20): expansion/expansion_network.py (Cache, optional) → diffusion/sem013_expanded_diffusion.py.
+- Rod-Renderer-Vereinfachung auf 013 (2026-11-24; seit 2026-11-25 ganzes Bild, automatische Fibrillen, GPU): reconstruction/rod_renderer_simplification.py (Phasen A–C), reconstruction/rod_renderer_compare.py (Vergleich zweier Läufe).
 
 Kombinierte Reproduktionsläufe behalten ihre bisherigen Schritte. Importierte Helfer verwenden
 explizite Paketpfade; ihr Import bedeutet nicht, dass ihr gesamter Hauptlauf vorher ausgeführt werden muss.

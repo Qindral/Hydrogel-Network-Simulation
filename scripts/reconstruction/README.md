@@ -7,6 +7,8 @@
 | [renderer_calibration_auto.py](renderer_calibration_auto.py) | Renderer calibration on the AUTOMATIC centre lines (user, 2026-11-11: "das blaue ist wesentlich besser als das handgezeichnete.  |
 | [renderer_calibration_image.py](renderer_calibration_image.py) | Renderer calibration on the WHOLE image 013 (user, 2026-11-13: "der unterschied ist nur marginal evtl ändert sich das mit einer  |
 | [report.py](report.py) | Reconstruction reports with separate scientific profiles.  --mode final / joint |
+| [rod_renderer_compare.py](rod_renderer_compare.py) | Comparison of two runs of the rod-renderer protocol (user plan 2026-11-24, docs/task_rod_renderer_simplification.md); without arguments all comparisons of the protocol |
+| [rod_renderer_simplification.py](rod_renderer_simplification.py) | Simplification of the rod renderer (cylinder → Gaussian profile) and refit with additional rods on image 013, phases A–C of the user plan of 2026-11-24; whole image, automatically detected fibrils, GPU (user, 2026-11-25) |
 | [run_pipeline.py](run_pipeline.py) | Main pipeline, in order: 2D SEM image -> 3D reconstruction -> 3D pore size -> final evaluation (scripts/README.md).  |
 | [sem_fibres_convergence.py](sem_fibres_convergence.py) | Convergence check of the iterative fibre reconstruction: the last iteration of the variant FIBRE_READING (user,  |
 | [sem_fibres_iterative.py](sem_fibres_iterative.py) | Iterative fibre reconstruction of one SEM image pair with the joint BSE + SE fit (user, 2026-10-15): FIBRE_ITERATIONS  |

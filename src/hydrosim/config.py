@@ -658,3 +658,41 @@ D13_BISECT_TOL = 0.1                         # decided by user, 2026-11-20 ("fak
 D13_CUT_STEP_NM = SIM_CUBE_CUT_STEP_NM       # PROPOSED, HyPoPy cross-sections every 60 nm inside the original (unmirrored) octant
 D13_SEED = 81                                # PROPOSED
 D13_OUT = OUTPUT_ROOT / "sem013_diffusion"   # PROPOSED
+
+# ══ Additions 2026-11-24 (appended; tests/fixtures/workflow_additions.json) ══
+
+# -- Simplification of the rod renderer and refit with additional rods (user plan of 2026-11-24 with the "Programmierauftrag",
+#    docs/task_rod_renderer_simplification.md; user: "wende nur auf dem sem013 an"): phases A-C on image 013, phase D (further images)
+#    not run; scripts/reconstruction/rod_renderer_simplification.py, recon/rod_models.py, recon/rod_protocol.py, recon/rod_compare.py --
+ROD_OUT = OUTPUT_ROOT / "rod_renderer_013_image"   # PROPOSED (runs/<name>/, compare/<a>__vs__<b>/, B1_profile/); the crop runs of
+                                             # 2026-11-24 stay in OUTPUT_ROOT/rod_renderer_013 (superseded)
+ROD_IMAGE = RECON_ORIGINAL                   # decided by user, 2026-11-24 ("wende nur auf dem sem013 an")
+ROD_LINES = "automatic"                      # decided by user, 2026-11-25 ("es sollen immer die automatisch detektierten Fibrillen benutzt
+                                             # werden, nicht mehr die vorsegmentierten"): RECON_BATCH_OUT/<image>/cache/centrelines.pkl,
+                                             # unlinked (RECON_AUTO_LINK), rods >= RECON_FULL_MIN_LENGTH_NM, on the whole image
+ROD_BIN = RECON_IMG_BIN                      # decided by user, 2026-11-11 (binning of the whole-image renderer fit, renderer_calibration_image)
+ROD_DEVICE = "cuda"                          # decided by user, 2026-11-25 ("außerdem soll auf dem GPU gerechnet werden")
+ROD_BETA = 1.0                               # PROPOSED, not approved (plan section 7: "beta frei oder fest auf 1"): fixed at 1 (projected
+                                             # thickness / volume emission), the status-quo comparison value
+ROD_SEED = 0                                 # from the plan (YAML example "seed: 0"): draw of the control group of rods
+ROD_THREADS = 8                              # PROPOSED, torch CPU threads per run (CPU parts; the fit itself runs on ROD_DEVICE)
+ROD_OPTIMIZER = {"name": "lbfgs", "max_iter": 400, "alternations": 3}   # from sem_rod_calibration_iter1.shape_comparison (status-quo
+                                             # recipe: 3 x (renderer step, z step) + joint step, L-BFGS strong Wolfe, 400 iterations each);
+                                             # the plan's example names adam: L-BFGS kept (deterministic, identical to the status quo)
+ROD_DZ_LIMIT_NM = 1.0                        # PROPOSED, not approved ("|dz| <= wenige nm"); criterion per rod |dz| <= max(ROD_DZ_LIMIT_NM,
+                                             # z sd of Referenz+) (Programmierauftrag section 7)
+ROD_HYBRID_RHO = 0.7                         # from the plan (B4: cylinder only for rods with rho = r / sigma above this)
+ROD_K_SELECT = 5                             # from the Programmierauftrag (k rods per selection rule of the diagnostic figures, default 5)
+ROD_REFIT = {"add_rod_min_dbic": 10.0,       # PROPOSED, not approved (the plan's example threshold): dBIC of a new rod
+             "add_rod_min_contrast": 1.0,    # PROPOSED, not approved: median net signal of the new rod on its axis / detector sd (as
+                                             # RECON_FULL_PRUNE_SD of the whole-image fit)
+             "max_new_rods": 30,             # PROPOSED, not approved (whole image, 773 rods; 10 on the crops)
+             "max_candidates": 60,           # PROPOSED, candidates tested at most (accepted + rejected)
+             "scales_sigma0": [1.0, 1.5, 2.0, 3.0],   # PROPOSED, ridge-filter scales x sigma0 (broad weak structures included)
+             "snr_min": 5.0,                 # PROPOSED, ridge peak (noise-normalised) for a candidate (white noise maxima reach ~4.5)
+             "stop_frac": 0.4,               # PROPOSED, a ridge is traced while its response exceeds this fraction of its peak
+             "min_length_nm": RECON_FULL_MIN_LENGTH_NM,   # from the whole-image fit (shorter rods dropped)
+             "z_max_nm": 40.0,               # PROPOSED, upper limit of the estimated start depth of a candidate
+             "parallel_dist_nm": 10.0,       # PROPOSED, C2: a new rod closer than this (median) to an existing one ...
+             "parallel_deg": 15.0}           # PROPOSED, ... and within this angle is flagged as a suspected model error
+ROD_RUN_C3 = True                            # PROPOSED (plan: optional): repeat the phase-C loop with Referenz+ (cylinder)

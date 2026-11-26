@@ -1,5 +1,28 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A28. Vereinfachung des Rod-Renderers und Refit, nur Bild 013 (2026-11-24)
+
+Auftrag wörtlich und Lesart: docs/task_rod_renderer_simplification.md (Plan + Tab „Programmierauftrag“). Zwei neue Workflows, angehängt
+(tests/fixtures/workflow_additions.json); Ausgabe ROD_OUT = OUTPUT_ROOT/rod_renderer_013.
+
+- [x] Bibliothek: recon/rod_models.py (cylinder / gauss_moment / gauss_empirical / hybrid; Tiefe clamp/abs/free_asym; Korrekturen A4),
+      recon/rod_protocol.py (Lauf aus YAML, Entscheidungsprotokoll, Laplace-z-Unsicherheit, Phase-C-Schleife), recon/rod_compare.py
+      (Vergleich zweier Läufe, B1, Phase-C-Bericht); 9 Known-answer-Tests in test_validation.py bestanden.
+- [x] Skripte scripts/reconstruction/rod_renderer_simplification.py (A1–C3) und rod_renderer_compare.py (compare.py <a> <b>).
+- [x] Erste Läufe auf den handsegmentierten Ausschnitten 1–4 (OUTPUT_ROOT/rod_renderer_013): verworfen.
+- [x] Nutzer 2026-11-25: immer die automatisch detektierten Fibrillen, das ganze Bild, GPU. Umgestellt: rod_protocol auf
+      renderer_sparse (ImageFit, Laplace in Blöcken, Phase C auf dem ganzen Bild), rod_models.render_image, rod_compare ganzes Bild;
+      ROD_LINES / ROD_BIN / ROD_DEVICE; Tests: Ganzbild = dicht, GPU = CPU, z in Unsicherheit + bitgleich, Phase C (10 bestanden).
+- [x] Gesamtlauf A1–C3 auf dem ganzen Bild (OUTPUT_ROOT/rod_renderer_013_image, 1,5 h GPU): A3 egal (k an Grenze 0, max 0,65 nm,
+      abs per BIC); B2 gauss_moment gegen A4 durchgefallen (669 Rods), aber gegen B4 (= Zylinder, gleicher Start/Aufwand) rms 0,27 nm,
+      0 Rods über max(1 nm, σ_z), 2× schneller, 1/5 GPU-Speicher; gauss_empirical abweichend (rms 4,2 nm). λ driftet je Fortsetzung
+      14,3 → 10,4 nm, Median z = 1,50 λ in allen Läufen (Bild legt nur z/λ fest). Phase C: 30/30 angenommen (Grenze erreicht, letzter
+      ΔBIC 426), χ² −21 %, C1/C3 29 von 30 neuen Rods gleich. Nachgetragen: Vergleich B4/B2 und Abbildung lambda_drift (rod_compare).
+- [x] Seite https://claude.ai/artifact/5pHKtsPPJtTZqVwyBaSbHh, lokal HTML_Seiten/22_rod_renderer_013.html. Testisolierung: Rod-Tests
+      stellen die pixelabhängige Konfiguration wieder her (pipeline.set_pixel_size aus anderen Tests).
+- [ ] Offen beim Nutzer: welcher Vergleich entscheidet B (gegen A4 oder bei gleichem Aufwand), λ festlegen oder z in λ berichten,
+      Konvergenz statt Verkettung, Phase-C-Grenzen 30/60, ROD_DZ_LIMIT_NM, β = 1, k fest 0, Binning, L-BFGS/Laplace, A1-Kontrolle.
+
 ## A27. Detailauswertung SEM-Bilder und Diffusion durch das Netzwerk von 013 (2026-11-20)
 
 Auftrag wörtlich und Lesart: docs/task_sem_resolution_diffusion.md. Zwei neue Workflows, angehängt (tests/fixtures/workflow_additions.json).

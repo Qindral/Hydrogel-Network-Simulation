@@ -17,6 +17,8 @@ Berechnungen, Signaturen und Defaults beibehalten; Verweise und Importe zeigen a
 | Unsicherheit: Ausschnitt | uncertainty.py | Hessian, Laplace, z-Profile, Profil-Likelihood und Renderer-Ziehungen |
 | BSE/SE und Kacheln | joint.py, tiles.py | Vorhandene ergänzende Fit-Abläufe |
 | Physikalische Tiefenskala | scale.py | Kreuzungen und Skalenfit |
+| Renderer-Varianten (2026-11-24) | rod_models.py | Zylinder (Status quo delegiert), gauss_moment, gauss_empirical, Hybrid; Tiefe clamp/abs/free_asym; Ganzbild-Rendern render_image (GPU) |
+| Protokoll-Läufe (2026-11-24/25) | rod_protocol.py, rod_compare.py | Lauf je YAML auf dem ganzen Bild mit den automatischen Linien (GPU), params/global/metrics, Entscheidungsprotokoll, Laplace in Blöcken, Phase-C-Schleife, Vergleiche und Diagnosebilder |
 
 ## Nach dem Fit
 

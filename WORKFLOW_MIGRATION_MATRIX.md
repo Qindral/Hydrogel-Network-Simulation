@@ -57,3 +57,5 @@ Alle 52 Varianten erreichbar. Sechs alte Startdateien durch drei echte Implement
 | WF-052 | `scripts/validation/sem_synthetic_check.py` | `python scripts/validation/sem_synthetic_check.py` | `main` | hoch; Keine neue vollständige Workflowregression; unverändert erhalten. |
 | NEU-2026-11-20-1 | `scripts/analysis/sem_crops_resolution.py` | `python scripts/analysis/sem_crops_resolution.py` | `main` | neu (tests/fixtures/workflow_additions.json) |
 | NEU-2026-11-20-2 | `scripts/diffusion/sem013_expanded_diffusion.py` | `python scripts/diffusion/sem013_expanded_diffusion.py` | `main` | neu (tests/fixtures/workflow_additions.json) |
+| NEU-2026-11-24-1 | `scripts/reconstruction/rod_renderer_simplification.py` | `python scripts/reconstruction/rod_renderer_simplification.py` | `main` | neu (tests/fixtures/workflow_additions.json) |
+| NEU-2026-11-24-2 | `scripts/reconstruction/rod_renderer_compare.py` | `python scripts/reconstruction/rod_renderer_compare.py [<lauf_a> <lauf_b>]` | `main` | neu (tests/fixtures/workflow_additions.json) |
