@@ -6,7 +6,7 @@ prolongations) as rods of PRINT_SEM_ROD_DIAMETER_MM (scale = rod / fibril thickn
 longest side PRINT_SEM_LONG_SIDE_MM), depth at PRINT_SEM_Z_FACTOR of the xy scale. The top fibre layer is on top; the
 network is sunk into the plate until PRINT_SEM_GROUND_GROUPS groups reach it, and cut flat at the plate underside.
 Every connected group of fibres without contact to the plate gets a vertical pillar from its lowest point into the plate
-(hydrosim/printmodel.py), so nothing floats.
+(hydrosim/printing/printmodel.py), so nothing floats.
 
 Output OUTPUT_ROOT/print_sem_<image>: STL, preview figure, summary JSON. Runs from the file; the measured image is only
 read.
@@ -61,8 +61,8 @@ def label_mask(width_mm, height_mm, pix, lines, bar_mm, bar_text):
 def main():
     import cc3d
     from skimage.morphology import remove_small_objects
-    from hydrosim import printmodel as PM
-    from hydrosim.recon import joint as JT, pipeline
+    from hydrosim.printing import joint as JT, printmodel as PM
+    from hydrosim.recon import pipeline
     t0 = time.time()
     bse, se = C.PRINT_SEM_PAIR
     variant, it = C.PRINT_SEM_SOURCE

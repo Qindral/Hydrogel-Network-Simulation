@@ -14,6 +14,12 @@ sys.path.insert(0,str(ROOT))
 FIXTURE=ROOT/'tests/fixtures/function_layout.json'
 SUPPORT=runpy.run_path(str(Path(__file__).with_name('layout_support.py')))
 ADDITIONS=json.loads((ROOT/'tests/fixtures/workflow_additions.json').read_text(encoding='utf8'))
+# 2026-12-10: migrated files moved afterwards (tests/fixtures/workflow_relocations.json) are read at their new path
+RELOCATED=json.loads((ROOT/'tests/fixtures/workflow_relocations.json').read_text(encoding='utf8'))['files']
+
+
+def _sources(baseline):
+    return [RELOCATED.get(p,p) for p in baseline['sources']]
 
 
 def _listed_addition(origin):
@@ -29,7 +35,7 @@ def _listed_addition(origin):
 
 def test_all_executable_statements_and_validation_preserved():
     baseline=json.loads(FIXTURE.read_text(encoding='utf8'))
-    actual,origins=SUPPORT['inventory'](ROOT,baseline['sources'],baseline['moves'],baseline['module_renames'])
+    actual,origins=SUPPORT['inventory'](ROOT,_sources(baseline),baseline['moves'],baseline['module_renames'])
     expected=Counter(baseline['statements']); actual=Counter(actual)
     added=actual-expected
     assert not expected-actual, dict(missing=[(baseline['origins'].get(k),v) for k,v in (expected-actual).items()])
@@ -61,7 +67,7 @@ def test_definitions_live_in_their_task_modules():
 
 def test_scripts_are_real_implementations_without_forwarding_layers():
     baseline=json.loads(FIXTURE.read_text(encoding='utf8'))
-    paths=[p for p in baseline['sources'] if p.startswith('scripts/')]
+    paths=[p for p in _sources(baseline) if p.startswith('scripts/')]
     assert len(paths)==len(set(paths))
     actual={p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts').rglob('*.py') if any(isinstance(n,ast.If) and '__name__' in ast.unparse(n.test) for n in ast.parse(p.read_text(encoding='utf8')).body)}
     assert set(paths)|set(ADDITIONS['scripts'])==actual
@@ -75,7 +81,7 @@ def test_scripts_are_real_implementations_without_forwarding_layers():
 
 def test_local_import_targets_exist():
     baseline=json.loads(FIXTURE.read_text(encoding='utf8'))
-    for path in baseline['sources']+ADDITIONS['scripts']+ADDITIONS['library_modules']:
+    for path in _sources(baseline)+ADDITIONS['scripts']+ADDITIONS['library_modules']:
         tree=ast.parse((ROOT/path).read_text(encoding='utf8'))
         bindings=SUPPORT['import_bindings'](tree,SUPPORT['module_name'](path))
         for target in bindings.values():

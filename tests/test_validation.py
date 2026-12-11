@@ -739,7 +739,8 @@ def test_joint_bse_se_fit_recovers_depths_and_q():
     """Two detector images of the same rods: BSE with the lin law, SE with the depth axis stretched by q = 1.5
     (and its own A0, background). The joint fit (renderers known) recovers the depths of all rods and q."""
     import torch
-    from hydrosim.recon import joint as JT, renderer as RD, renderer_sparse as SP
+    from hydrosim.printing import joint as JT
+    from hydrosim.recon import renderer as RD, renderer_sparse as SP
     rng = np.random.default_rng(7)
     shape = (220, 220)
     lines = [[[-0.5, 60.0], [219.5, 90.0]], [[100.0, -0.5], [120.0, 219.5]], [[20.0, 200.0], [200.0, 150.0]],
@@ -777,7 +778,8 @@ def test_iterative_fibres_link_prune_and_length():
     reservoir (< FIBRE_MIN_NM), the joint fit recovers the depth and pruning removes the decoy (BIC penalty)."""
     import torch
     from hydrosim import config as C
-    from hydrosim.recon import fibres_iter as FI, model as M, renderer as RD, renderer_sparse as SP
+    from hydrosim.printing import fibres_iter as FI
+    from hydrosim.recon import model as M, renderer as RD, renderer_sparse as SP
     rng = np.random.default_rng(11)
     shape = (240, 240)
     px = C.RECON_PIXEL_NM
@@ -826,7 +828,8 @@ def test_fibre_tails_and_fixed_residual_measure():
     outside the image. fixed_mask: band of 2 x RECON_PROFILE_HALF_NM around a line. residual_stats: pure Poisson-like
     noise with the noise model gives chi2 per pixel 1, the noise-free image NCC 1."""
     from hydrosim import config as C
-    from hydrosim.recon import data, fibres_iter as FI, renderer as RD
+    from hydrosim.printing import fibres_iter as FI
+    from hydrosim.recon import data, renderer as RD
     px = C.RECON_PIXEL_NM
     shape = (400, 400)
     n = int(round(30 / px / 0.5)) + 1
@@ -864,7 +867,7 @@ def test_fibre_tails_and_fixed_residual_measure():
 def test_clip_lines_to_window():
     """clip_lines: a straight line through the window is cut at the window edges (coordinates shifted, depth kept);
     a polyline that leaves and re-enters gives two pieces; a piece shorter than min_nm is dropped."""
-    from hydrosim.recon.joint import clip_lines
+    from hydrosim.printing.joint import clip_lines
     x = np.linspace(-10, 110, 241)
     straight = np.column_stack([x, np.full_like(x, 50.0)])
     zs = np.linspace(0, 12, 241)
@@ -890,7 +893,7 @@ def test_printmodel_tube_volume_groups_pillars_and_closed_mesh():
     one connected solid and a closed marching-cubes surface (no open edges)."""
     import cc3d
     import pyvista as pv
-    from hydrosim import printmodel as PM
+    from hydrosim.printing import printmodel as PM
     g = PM.Grid((-3, -3, -3), (23, 3, 3), 0.1)
     F = PM.tubes_sdf(g, [np.array([[0, 0, 0], [20, 0, 0.0]])], 1.0)
     vol = float((F < 0).sum()) * g.h ** 3
@@ -1240,7 +1243,7 @@ def test_bright_bridge_links_only_under_a_brighter_fibril():
     crosses the gap (the fibril runs under it) and stay apart when the gap is dark; the acceptance alone is True / False."""
     from hydrosim import config as C
     from scipy import ndimage as ndi
-    from hydrosim.recon import fibres_iter as FI
+    from hydrosim.printing import fibres_iter as FI
     px, sig, ab = C.RECON_PIXEL_NM, 4.9, (9.1e5, 142.0)
     g = 12.0 / px
     xa, xb = np.arange(20.0, 100.0, 0.25), np.arange(100.0 + g, 180.0 + g, 0.25)
@@ -1424,293 +1427,432 @@ def test_slab_mirror_periodic_field_symmetric():
     assert err < 1e-3
 
 
-# ── Rod-renderer simplification (user plan 2026-11-24, recon/rod_models.py, recon/rod_protocol.py) ──
-def _rod_g(**kw):
-    from hydrosim.recon import rod_models as RM
-    g = {"A0": 1.0, "lam": 1e12, "sigma0": 4.6, "k": 0.0, "r": 4.4, "beta": 1.0}
-    g.update(kw)
-    return RM.as_torch(g)
+# ══ Additions 2026-12-02: whole-image renderer with occlusion (hydrosim.recon.occlusion_full) ══
 
 
-def test_rod_variant_beta0_equals_brightness_alpha():
-    """beta = 0, no attenuation (lam -> inf): cylinder E = A0 alpha up to the quadrature error, also for the corrected variant
-    (depth abs, sigma per node, stable alpha)."""
+def _occ_alpha_scene():
+    from hydrosim.recon import occlusion_full as OF
+    px = 0.539583
+    law = {"sigma0": 3.9785, "k": 4.7410, "g": 1.6748}
+    lines = [np.array([[5.0, 60.0], [145.0, 60.0]]), np.array([[40.0, 5.0], [100.0, 145.0]]),
+             np.array([[5.0, 60.0 + 12.0 / px], [145.0, 60.0 + 12.0 / px]])]
+    sc = OF.AlphaScene((150, 150), lines, px, law, 0.5, 2.0, 0.25, ((25.0, 2), (50.0, 3), (np.inf, 4)), 30.0)
+    truth = np.concatenate([np.linspace(0.3, 0.7, sc.nk[0]), np.full(sc.nk[1], 0.9), np.full(sc.nk[2], 0.5)])
+    return OF, sc, truth, px, law
+
+
+def test_occlusion_alpha_render_over_compositing():
+    """Alpha model: one rod over a constant background gives alpha C + (1 - alpha) B with alpha = 1 up to half brightness and 0
+    two nm later; at every pixel the hard render equals the "over" composition of its entries sorted by s (brute force); never
+    brighter than the brightest contribution; soft -> hard for large beta."""
     import torch
-    from hydrosim.recon import rod_models as RM
-    d = torch.linspace(-25, 25, 501, dtype=torch.float64)
-    for m in (RM.RodModel("cylinder", n_nodes=64), RM.RodModel("cylinder", depth="abs", sigma_per_node=True, stable_alpha=True, n_nodes=64)):
-        g = _rod_g(beta=0.0, sigma0=1.2, r=6.0)
-        E, alpha, _ = RM.rod_terms_v(m, g, torch.zeros_like(d), d)
-        err = float((E - alpha).abs().max())
-        print(f"\nbeta 0 limit ({m.depth}, stable {m.stable_alpha}): max |E - A0 alpha| = {err:.1e}")
-        assert err < 2e-3
+    OF, sc, truth, px, law = _occ_alpha_scene()
+    i_max, Bc = 56841.0, 7000.0
+    G = torch.full(sc.bg_shape, Bc, dtype=OF.DT)
+    s_k = torch.as_tensor(truth, dtype=OF.DT)
+    img = sc.render_alpha(s_k, G, i_max).numpy()
+    s_e, c_e, a_e = (t.numpy() for t in sc.terms(s_k, i_max))
+    pix = sc.pix.numpy()
+    ref = np.full(150 * 150, Bc)
+    for p in np.unique(pix):
+        e = np.flatnonzero(pix == p)
+        e = e[np.argsort(-s_e[e])]
+        val, T = 0.0, 1.0
+        for k in e:
+            val += T * a_e[k] * c_e[k]
+            T *= 1 - a_e[k]
+        ref[p] = val + T * Bc
+    assert np.abs(img - ref).max() < 1e-6 * i_max
+    assert img.max() <= max(c_e.max(), Bc) + 1e-9
+    soft = sc.render_alpha(s_k, G, i_max, beta=5000.0).numpy()
+    assert np.abs(soft - img).max() < 2e-3 * i_max
+    sc1 = OF.AlphaScene((150, 150), [np.array([[5.0, 75.0], [145.0, 75.0]])], px, law, 0.5, 2.0, 0.25, ((np.inf, 2),), 30.0)
+    one = sc1.render_alpha(torch.tensor([0.6, 0.6], dtype=OF.DT), torch.full(sc1.bg_shape, Bc, dtype=OF.DT), i_max).numpy()
+    d = np.abs(np.arange(150) - 75.0) * px
+    sg = OF.sigma_law(0.6, law)
+    a = np.clip(1 - (d - np.sqrt(2 * np.log(2)) * sg) / 2.0, 0, 1)
+    prof = a * 0.6 * i_max * np.exp(-0.5 * (d / sg) ** 2) + (1 - a) * Bc
+    err = np.abs(one.reshape(150, 150)[:, 75] - prof).max()
+    print(f"\nalpha model: over-composition error {np.abs(img - ref).max():.2e}, single rod {err:.1f} counts, soft-hard "
+          f"{np.abs(soft - img).max():.1f} counts")
+    assert err < 5e-4 * i_max      # distance to the nearest 0.25 nm sample
 
 
-def test_rod_variant_sigma_to_zero_profile():
-    """sigma -> 0: cylinder E -> A0 (1 - (d/r)^2)^(beta/2) inside the rod (beta = 0, 1, 2; many nodes)."""
+def test_occlusion_alpha_fit_recovers_s_and_background():
+    """The alpha-model fit (annealed beta) recovers known knots and a smooth background from a noisy synthetic image."""
     import torch
-    from hydrosim.recon import rod_models as RM
-    r = 5.0
-    d = torch.linspace(-0.9 * r, 0.9 * r, 181, dtype=torch.float64)
-    for beta in (0.0, 1.0, 2.0):
-        g = _rod_g(beta=beta, sigma0=0.01 * r, r=r)
-        E, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", depth="abs", n_nodes=4000, stable_alpha=True), g, torch.zeros_like(d), d)
-        true = (1 - (d / r) ** 2) ** (beta / 2)
-        err = float((E - true).abs().max())
-        print(f"\nsigma -> 0, beta {beta:g}: max error {err:.1e}")
-        assert err < 1e-2
+    from scipy import ndimage as ndi
+    OF, sc, truth, px, law = _occ_alpha_scene()
+    i_max = 56841.0
+    ny, nx = sc.bg_shape
+    G_true = 5000.0 + 3000.0 * np.add.outer(np.linspace(0, 1, ny), np.linspace(0, 1, nx))
+    mean = sc.render_alpha(torch.as_tensor(truth, dtype=OF.DT), torch.as_tensor(G_true, dtype=OF.DT), i_max).numpy().reshape(150, 150)
+    var = 9e5 + 142.0 * mean
+    obs = mean + np.random.default_rng(4).normal(size=mean.shape) * np.sqrt(var)
+    s0 = OF.s_init(sc, ndi.gaussian_filter(obs, 1.0), i_max)
+    s_fit, G_fit, hist = OF.fit_alpha(sc, obs, var, i_max, s0, OF.bg_init(sc, obs), (30.0, 100.0, 300.0, 1000.0), 200,
+                                      log=lambda *_: None)
+    err = np.abs(s_fit - truth)
+    bg = sc.background(torch.as_tensor(G_fit, dtype=OF.DT)).numpy() - sc.background(torch.as_tensor(G_true, dtype=OF.DT)).numpy()
+    vis = sc.render_alpha(torch.as_tensor(truth, dtype=OF.DT), torch.zeros(sc.bg_shape, dtype=OF.DT), i_max).numpy() == 0
+    print(f"\nalpha fit: s error start {np.abs(s0 - truth).max():.3f}, final {err.max():.4f}; background error where visible "
+          f"{np.abs(bg[vis]).max():.0f} counts; chi2/pixel {hist[-1]['chi2_hard'] / obs.size:.3f}")
+    assert err.max() < 0.02
+    assert np.abs(bg[vis]).max() < 300.0
 
 
-def test_rod_gauss_moment_small_rho():
-    """rho = r / sigma <= 0.5: gauss_moment and cylinder differ by less than 0.1 % of the peak (beta 0, 1, 2; without and with
-    attenuation over the surface depth); at rho = 1, beta = 0 the error is the plan's ~1.2 %."""
+def test_occlusion_join_rods_gap_and_angle():
+    """Joining across gaps (12 nm, 15 deg): collinear rods with a 10 nm gap are joined (also when one runs backwards), a 14 nm gap is
+    not, a 20 deg kink is not, laterally offset parallel rods are not (bridge direction), three collinear pieces become one rod."""
+    from hydrosim.recon import occlusion_full as OF
+    px = 1.0
+    seg = lambda x0, y0, x1, y1: np.array([[x0, y0], [x1, y1]], float)
+    a = np.radians(20)
+    lines = [seg(0, 0, 40, 0), seg(90, 0, 50, 0),                         # gap 10, second reversed -> joined
+             seg(0, 50, 40, 50), seg(54, 50, 94, 50),                     # gap 14 -> not
+             seg(0, 100, 40, 100), seg(48, 100, 48 + 40 * np.cos(a), 100 + 40 * np.sin(a)),   # 20 deg -> not
+             seg(0, 150, 40, 150), seg(44, 157, 84, 157),                 # lateral offset 7 -> not
+             seg(0, 200, 30, 200), seg(36, 200, 66, 200), seg(72, 200, 102, 200)]          # chain of three
+    out, groups, joins = OF.join_rods(lines, px, 12.0, 15.0, tangent_nm=5.0)
+    members = sorted(sorted(i for i, _ in g) for g in groups)
+    assert [0, 1] in members and [8, 9, 10] in members
+    for single in (2, 3, 4, 5, 6, 7):
+        assert [single] in members
+    g01 = groups[[sorted(i for i, _ in g) for g in groups].index([0, 1])]
+    line = out[[sorted(i for i, _ in g) for g in groups].index([0, 1])]
+    assert np.allclose(sorted([line[0, 0], line[-1, 0]]), [0, 90]) and np.ptp(line[:, 1]) < 1e-9
+    print(f"\njoin: {len(joins)} joins, groups {members}")
+
+
+def test_occlusion_xy_shift_recovered():
+    """A rod rendered 1.5 nm beside its centre line (lateral shift) is found again by the fit with free shifts (within 0.2 nm),
+    together with its s."""
     import torch
-    from hydrosim.recon import rod_models as RM
-    d = torch.linspace(-30, 30, 2401, dtype=torch.float64)
-    z = torch.zeros_like(d)
-    worst = 0.0
-    for lam in (1e12, 4.0, 1.0):
-        for beta in (0.0, 1.0, 2.0):
-            for rho in (0.25, 0.5):
-                g = _rod_g(lam=lam, beta=beta, sigma0=4.6, r=rho * 4.6)
-                Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", stable_alpha=True, n_nodes=64), g, z, d)
-                Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
-                worst = max(worst, float((Ec - Em).abs().max() / Ec.max()))
-    g = _rod_g(beta=0.0, sigma0=4.6, r=4.6)
-    Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", stable_alpha=True, n_nodes=64), g, z, d)
-    Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
-    e1 = float((Ec - Em).abs().max() / Ec.max())
-    print(f"\ngauss_moment vs cylinder: rho <= 0.5 worst {100 * worst:.3f} % of the peak; rho 1, beta 0: {100 * e1:.2f} %")
-    assert worst < 1e-3
-    assert 0.010 < e1 < 0.014
+    from scipy import ndimage as ndi
+    from hydrosim.recon import occlusion_full as OF
+    px = 0.539583
+    law = {"sigma0": 3.9567, "k": 4.4313, "g": 1.3944}
+    lines = [np.array([[10.0, 60.0], [110.0, 75.0]]), np.array([[30.0, 10.0], [70.0, 110.0]])]
+    sc = OF.AlphaScene((120, 120), lines, px, law, 2 / 3, 3.0, 0.25, ((np.inf, 2),), 30.0, shift_max_nm=3.0)
+    s_true = np.array([0.7, 0.6, 0.4, 0.45])
+    sh_true = np.array([1.5, 1.5, -1.0, 0.5])
+    G = torch.full(sc.bg_shape, 6000.0, dtype=OF.DT)
+    mean = sc.render_alpha(torch.as_tensor(s_true, dtype=OF.DT), G, 56841.0, None, torch.as_tensor(sh_true, dtype=OF.DT)).numpy()
+    mean = mean.reshape(120, 120)
+    var = 9e5 + 142.0 * mean
+    obs = mean + np.random.default_rng(7).normal(size=mean.shape) * np.sqrt(var)
+    s0 = OF.s_init(sc, ndi.gaussian_filter(obs, 1.0), 56841.0)
+    s_fit, G_fit, hist, sh_fit = OF.fit_alpha(sc, obs, var, 56841.0, s0, OF.bg_init(sc, obs), (30.0, 100.0, 300.0, 1000.0), 200,
+                                              log=lambda *_: None, fit_shift=True)
+    print(f"\nxy shift: true {sh_true}, fit {np.round(sh_fit, 2)}; s true {s_true}, fit {np.round(s_fit, 3)}")
+    assert np.abs(sh_fit - sh_true).max() < 0.2
+    assert np.abs(s_fit - s_true).max() < 0.02
 
 
-def test_rod_gauss_moment_area():
-    """Integral of E over d: cylinder = gauss_moment within 0.1 %; without attenuation F and m2 equal the plan's closed forms."""
+def test_occlusion_background_modes():
+    """Background modes of fit_alpha: "zero" recovers s from an image without background; "nonneg" recovers s and a constant
+    background (and keeps every node >= 0)."""
     import torch
-    from hydrosim.recon import rod_models as RM
-    d = torch.linspace(-60, 60, 12001, dtype=torch.float64)
-    z = torch.zeros_like(d)
-    for lam in (1e12, 3.0):
-        for beta in (0.0, 1.0, 2.0):
-            g = _rod_g(lam=lam, beta=beta)
-            Ec, _, _ = RM.rod_terms_v(RM.RodModel("cylinder", n_nodes=64), g, z, d)
-            Em, _, _ = RM.rod_terms_v(RM.RodModel("gauss_moment", n_nodes=64), g, z, d)
-            rel = abs(float(Ec.sum() - Em.sum()) / float(Ec.sum()))
-            assert rel < 1e-3, (lam, beta, rel)
-            if lam > 1e9:
-                Fa, m2, _, _ = RM.surface_moments(RM.RodModel("gauss_moment", n_nodes=64), g)
-                Fp, m2p = RM.plan_moments(4.4, beta)
-                assert abs(float(Fa) / Fp - 1) < 1e-3 and abs(float(m2) / m2p - 1) < 1e-3, (beta, float(Fa), Fp, float(m2), m2p)
-                assert abs(float(Ec.sum()) * 0.01 / Fp - 1) < 1e-3
-    print("\narea cylinder = gauss_moment within 0.1 %, plan formulas for F and m2 reproduced (beta 0, 1, 2)")
+    from scipy import ndimage as ndi
+    from hydrosim.recon import occlusion_full as OF
+    px = 0.539583
+    law = {"sigma0": 3.9567, "k": 4.4313, "g": 1.3944}
+    lines = [np.array([[10.0, 60.0], [110.0, 75.0]]), np.array([[30.0, 10.0], [70.0, 110.0]])]
+    sc = OF.AlphaScene((120, 120), lines, px, law, 2 / 3, 3.0, 0.25, ((np.inf, 2),), 30.0)
+    s_true = np.array([0.7, 0.6, 0.4, 0.45])
+    rng = np.random.default_rng(11)
+    for mode, B in (("zero", 0.0), ("nonneg", 4000.0)):
+        G = torch.full(sc.bg_shape, B, dtype=OF.DT)
+        mean = sc.render_alpha(torch.as_tensor(s_true, dtype=OF.DT), G, 56841.0).numpy().reshape(120, 120)
+        var = 9e5 + 142.0 * mean
+        obs = mean + rng.normal(size=mean.shape) * np.sqrt(var)
+        s0 = OF.s_init(sc, ndi.gaussian_filter(obs, 1.0), 56841.0)
+        s_fit, G_fit, _ = OF.fit_alpha(sc, obs, var, 56841.0, s0, OF.bg_init(sc, obs), (30.0, 100.0, 300.0, 1000.0), 200,
+                                       log=lambda *_: None, bg_mode=mode)
+        print(f"\nbackground {mode}: s {np.round(s_fit, 3)}, nodes {G_fit.min():.0f}..{G_fit.max():.0f}")
+        assert np.abs(s_fit - s_true).max() < 0.02
+        if mode == "zero":
+            assert np.all(G_fit == 0)
+        else:
+            assert G_fit.min() >= 0 and abs(np.median(G_fit) - B) < 300
 
 
-def test_rod_depth_gradient_below_zero():
-    """dE/dz at z < 0 (whole surface above the reference, no brightness change with z): zero with the status-quo clamp, non-zero
-    with depth abs and free_asym (cylinder and gauss_moment)."""
+def test_occlusion_xy_translation_recovered():
+    """Rigid XY translation per rod (no bending): for straight rods the translated rendering equals the rendering of explicitly moved
+    lines (ends included); two rods rendered moved by known (dx, dy) are found again within 0.2 nm, with s. (At a sharp kink of a
+    centre line the nearest-sample frame is approximate; the fitted centre lines are smooth.)"""
     import torch
-    from hydrosim.recon import rod_models as RM
-    d = torch.tensor([0.0, 3.0, 6.0], dtype=torch.float64)
-    out = {}
-    for model in ("cylinder", "gauss_moment"):
-        for depth in ("clamp", "abs", "free_asym"):
-            g = _rod_g(k=0.3, k_neg=0.2)
-            if depth != "free_asym":
-                g.pop("k_neg")
-            z = torch.full((3,), -20.0, dtype=torch.float64, requires_grad=True)
-            m = RM.RodModel(model, depth=depth, stable_alpha=True, sigma_per_node=True)
-            E, _, _ = RM.rod_terms_v(m, g, z, d)
-            (gz,) = torch.autograd.grad(E.sum(), z)
-            out[(model, depth)] = float(gz.abs().max())
-    print("\n|dE/dz| at z = -20 nm:", {f"{a}/{b}": f"{v:.1e}" for (a, b), v in out.items()})
-    for model in ("cylinder", "gauss_moment"):
-        assert out[(model, "clamp")] < 1e-9                  # only the brightness term with lam = 1e12 remains (~1e-13)
-        assert out[(model, "abs")] > 1e-4 and out[(model, "free_asym")] > 1e-4
+    from scipy import ndimage as ndi
+    from hydrosim.recon import occlusion_full as OF
+    px = 0.539583
+    law = {"sigma0": 3.9567, "k": 4.4313, "g": 1.3944}
+    lines = [np.array([[15.0, 55.0], [105.0, 75.0]]), np.array([[30.0, 12.0], [70.0, 108.0]])]
+    sc = OF.AlphaScene((120, 120), lines, px, law, 2 / 3, 3.0, 0.25, ((np.inf, 2),), 30.0, shift_max_nm=3.0)
+    s_true = np.array([0.7, 0.6, 0.4, 0.45])
+    T_true = np.array([[1.5, -1.0], [-0.8, 2.0]])
+    G = torch.full(sc.bg_shape, 5000.0, dtype=OF.DT)
+    mean = sc.render_alpha(torch.as_tensor(s_true, dtype=OF.DT), G, 56841.0, None, None,
+                           torch.as_tensor(T_true, dtype=OF.DT)).numpy().reshape(120, 120)
+    # the same image from lines moved explicitly (no translation parameters): the translation model is exact for these lines
+    moved = [l + T_true[k] / px for k, l in enumerate(lines)]
+    sc2 = OF.AlphaScene((120, 120), moved, px, law, 2 / 3, 3.0, 0.25, ((np.inf, 2),), 30.0)
+    ref = sc2.render_alpha(torch.as_tensor(s_true, dtype=OF.DT), G, 56841.0).numpy().reshape(120, 120)
+    assert np.abs(mean - ref).max() < 0.01 * 56841.0
+    var = 9e5 + 142.0 * mean
+    obs = mean + np.random.default_rng(5).normal(size=mean.shape) * np.sqrt(var)
+    s0 = OF.s_init(sc, ndi.gaussian_filter(obs, 1.0), 56841.0)
+    s_fit, G_fit, _, T_fit = OF.fit_alpha(sc, obs, var, 56841.0, s0, OF.bg_init(sc, obs), (30.0, 100.0, 300.0, 1000.0), 200,
+                                          log=lambda *_: None, fit_shift=True, bg_mode="nonneg", shift_mode="translate")
+    print(f"\nxy translation: true {T_true.tolist()}, fit {np.round(T_fit, 2).tolist()}; render vs moved lines "
+          f"{np.abs(mean - ref).max():.0f} counts")
+    assert np.abs(T_fit - T_true).max() < 0.2 and np.abs(s_fit - s_true).max() < 0.02
 
 
-def test_rod_alpha_stable_far_from_axis():
-    """Cylinder opacity up to |d| = 50 sigma: finite, within [0, 1], non-increasing in |d|, symmetric, equal to the status-quo
-    formula near the axis (no cancellation there)."""
+def _channel_and_pockets(n=40):
+    """Periodic 40 nm box (1 nm grid): an open cylinder along x (radius 6 nm, axis y = z = 10) and two closed spherical pockets
+    (radius 6 nm at (30, 30, 30), radius 5 nm at (0, 30, 10), the second straddling the x faces). F = distance to the solid
+    inside the voids (minimum-image distances), negative in the solid."""
+    g = np.arange(n, dtype=np.float64)
+    X, Y, Z = np.meshgrid(g, g, g, indexing="ij")
+
+    def mi(d):
+        return d - n * np.round(d / n)
+    cyl = 6.0 - np.hypot(mi(Y - 10), mi(Z - 10))
+    s1 = 6.0 - np.sqrt(mi(X - 30) ** 2 + mi(Y - 30) ** 2 + mi(Z - 30) ** 2)
+    s2 = 5.0 - np.sqrt(mi(X - 0) ** 2 + mi(Y - 30) ** 2 + mi(Z - 10) ** 2)
+    return np.maximum(np.maximum(cyl, s1), s2).astype(np.float32)
+
+
+def test_wrapping_components_channel_and_pockets():
+    """Periodic percolation: the cylinder wraps, both pockets do not (the face-straddling pocket touches both x faces, so the open
+    spanning test counts it, the periodic test must not)."""
+    from hydrosim import mobility
+    F = _channel_and_pockets()
+    lab, wraps = mobility.wrapping_components(F > 1.0)
+    l_cyl, l_s1 = lab[20, 10, 10], lab[30, 30, 30]
+    l_s2a, l_s2b = lab[0, 30, 10], lab[39, 30, 10]
+    assert wraps[l_cyl] and not wraps[l_s1] and not wraps[l_s2a] and not wraps[l_s2b]
+    assert l_s2a != l_s2b                              # two open labels, one periodic pocket
+    span, slab = geometry.spanning(F > 1.0)
+    a0, a1 = np.unique(slab[0]), np.unique(slab[-1])
+    assert l_s2a in a0 and l_s2b in a1                 # what the open test sees: both x faces touched
+
+
+def test_mobile_tracers_channel_and_pockets():
+    """BD of 2 nm particles (a = 1 nm) in the channel-and-pockets box: the mobile share equals the accessible volume share of the
+    channel, pi (6 - a)^2 L / (pi (6 - a)^2 L + 4/3 pi ((6 - a)^3 + (5 - a)^3)) = 0.7987, and D_eff / D0 of the mobile tracers is
+    1/3 (free along x, bounded across); all tracers together give 0.7987 / 3."""
+    from hydrosim import mobility
+    F = _channel_and_pockets()
+    a, L = 1.0, 40.0
+    vc, vp = np.pi * (6 - a) ** 2 * L, 4 / 3 * np.pi * ((6 - a) ** 3 + (5 - a) ** 3)
+    share = vc / (vc + vp)
+    res = diffusion.simulate(F, 1.0, (L, L, L), 2 * a, n_particles=8192, total_steps=60_000, n_records=24, seed=4)
+    start = mobility.start_positions(F, 1.0, (L, L, L), 2 * a, 8192, 4)
+    mob, info = mobility.mobile_tracers(res, start, F, 1.0, a, 30.0)
+    d_mob, e_mob = mobility.d_eff_ratio_subset(res, mob)
+    d_all, e_all = diffusion.d_eff_ratio(res)
+    print(f"\nchannel and pockets: mobile {info['fraction_mobile']:.4f} (true {share:.4f}), far {info['fraction_far']:.4f}, "
+          f"unlabelled {info['unlabelled']}; D/D0 mobile {d_mob:.4f} +- {e_mob:.4f} (true 0.3333), all {d_all:.4f} "
+          f"(true {share / 3:.4f})")
+    assert info["unlabelled"] == 0
+    assert abs(info["fraction_mobile"] - share) < 0.03
+    assert abs(d_mob - 1 / 3) < 4 * e_mob + 0.02
+    assert abs(d_all - share / 3) < 4 * e_all + 0.02
+
+
+def test_alpha_profile_matches_scene_and_fit_recovers_params():
+    """alpha_profile (one rod over a constant background, numpy) equals the column of AlphaScene.render_alpha across a straight rod;
+    fit_alpha_profile recovers known sigma law, onset and ramp from bells of that formula over two backgrounds."""
     import torch
-    from hydrosim.recon import rod_models as RM
-    sig = torch.tensor(4.6, dtype=torch.float64)
-    r = torch.tensor(4.4, dtype=torch.float64)
-    d = torch.linspace(-50 * 4.6, 50 * 4.6, 20001, dtype=torch.float64)
-    a = RM.cyl_alpha(RM.RodModel(stable_alpha=True), r, d, sig)
-    a0 = RM.cyl_alpha(RM.RodModel(), r, d, sig)
-    assert torch.isfinite(a).all() and float(a.min()) >= 0.0 and float(a.max()) <= 1.0
-    half = a[d >= 0]
-    assert bool((half[1:] <= half[:-1]).all())
-    assert torch.allclose(a, a.flip(0), rtol=0, atol=1e-15)
-    near = d.abs() < 5 * 4.6
-    assert float((a - a0)[near].abs().max()) < 1e-12
-    print(f"\nstable alpha: min {float(a.min()):.1e}, status quo min {float(a0.min()):.1e} (negative = sign error)")
+    from hydrosim.recon import occlusion_full as OF
+    px, i_max, Bc = 0.539583, 56841.0, 7000.0
+    p = {"sigma0": 3.5, "k": 2.0, "g": 1.3, "onset": 0.5, "ramp_nm": 2.5}
+    law = {n: p[n] for n in ("sigma0", "k", "g")}
+    sc = OF.AlphaScene((150, 150), [np.array([[5.0, 75.0], [145.0, 75.0]])], px, law, p["onset"], p["ramp_nm"], 0.25,
+                       ((25.0, 2), (50.0, 3), (np.inf, 4)), 30.0)
+    img = sc.render_alpha(torch.tensor([0.6] * sc.K, dtype=OF.DT), torch.full(sc.bg_shape, Bc, dtype=OF.DT), i_max).numpy()
+    d = (np.arange(150) - 75.0) * px
+    assert np.abs(img.reshape(150, 150)[:, 75] - OF.alpha_profile(d, 0.6, i_max, p, Bc)).max() < 5e-4 * i_max   # nearest 0.25 nm sample
+    dd = np.arange(-15.0, 15.0001, 0.05)
+    s = np.linspace(0.02, 1.0, 40)
+    B = np.array([0.0, Bc])
+    target = OF.alpha_profile(dd[None, None, :], s[None, :, None], i_max, p, B[:, None, None])
+    start = {"sigma0": 4.0, "k": 4.4, "g": 1.4, "onset": 2 / 3, "ramp_nm": 3.0}
+    fit, rms = OF.fit_alpha_profile(dd, s, B, target, i_max, start, OF.ALPHA_PROFILE_PARAMS)
+    assert rms < 1e-6
+    for n in OF.ALPHA_PROFILE_PARAMS:
+        assert fit[n] == pytest.approx(p[n], rel=1e-3), (n, fit)
 
 
-def test_rod_image_render_matches_dense(monkeypatch):
-    """Whole-image rendering of rod_models.render_image (status-quo cylinder and the corrected gauss_moment) equals the dense crop
-    rendering render_v when the sparse cut-offs are lifted (entries over the whole image, occlusion pairs at any distance)."""
-    import torch
-    from hydrosim import config as C
-    from hydrosim.recon import data, model as M, rod_models as RM, renderer as RD, renderer_sparse as SP
-    _rod_default_pixel_config(monkeypatch)
-    monkeypatch.setattr(C, "RECON_FULL_PAIR_NM", 1e4)
-    shape = (70, 90)
-    lines = [[[-0.5, 20.0], [89.5, 55.0]], [[30.0, 69.5], [70.0, -0.5]], [[10.0, 60.0], [40.0, 45.0]]]
-    noise = RD.Noise(9e5, 142.0)
-    crop = _rod_crop(1, shape, lines, image=np.random.default_rng(0).normal(20000, 1500, shape))
-    ct = RD.CropTensors(crop, noise)
-    rods = [data.build_rod(0, k, np.asarray(l, float), shape, C.RECON_PIXEL_NM, window_nm=1e4) for k, l in enumerate(lines)]
-    si = SP.SparseImage(crop.image, rods, noise)
-    g = {"A0": 110000.0, "lam": 3.4, "sigma0": 4.6, "k": 0.08, "r": 4.4, "beta": 1.0}
-    kn = torch.zeros((3, 4), dtype=RD.DT)
-    for k, (r, z) in enumerate(zip(crop.rods, (0.5, 2.0, 6.0))):
-        kn[k, :r.n_knots] = torch.as_tensor(np.linspace(z, z + 1.5, r.n_knots), dtype=RD.DT)
-    for m in (RM.RodModel(), RM.RodModel("gauss_moment", depth="abs", sigma_per_node=True, positive="softplus", stable_alpha=True)):
-        gt = RM.as_torch(g)
-        with torch.no_grad():
-            dense = RM.render_v(ct, m, gt, M.Scene(kn, ct.mask, torch.tensor(3000.0, dtype=RD.DT)), torch.tensor(0.4, dtype=RD.DT)).numpy()
-            kb = kn.to(B.DEVICE)
-            z = (si.e_basis * kb[si.e_rod]).sum(-1) - 0.4
-            gs = {k: v.to(B.DEVICE) for k, v in gt.items()}
-            sparse = RM.render_image(si, m, gs, z, torch.full(si.bg_shape, 3000.0, dtype=RD.DT, device=B.DEVICE)).cpu().numpy()
-        err = np.abs(dense - sparse).max() / dense.max()
-        print(f"\n{m.model}/{m.depth}: whole-image renderer vs dense, max relative difference {err:.1e}")
-        assert err < 1e-10
+def test_gauss_sigma_law_fit_and_alpha_distance():
+    """fit_gauss_sigma_law recovers a known sigma law from Gaussians of peak s I_max standing on a background (bright and dark bells);
+    onset_for_distance puts the start of the opacity ramp at the requested distance."""
+    from hydrosim.recon import occlusion_full as OF
+    i_max, B = 56841.0, 7421.0
+    law = {"sigma0": 3.0, "k": 2.5, "g": 1.4}
+    d = np.arange(-15.0, 15.0001, 0.05)
+    s = np.linspace(0.02, 1.0, 50)
+    sg = law["sigma0"] + law["k"] * s[:, None] ** law["g"]
+    target = B + (s[:, None] * i_max - B) * np.exp(-0.5 * (d[None, :] / sg) ** 2)
+    fit, rms = OF.fit_gauss_sigma_law(d, s, i_max, B, target, {"sigma0": 4.0, "k": 4.4, "g": 1.0})
+    assert rms < 1e-8
+    for n in law:
+        assert fit[n] == pytest.approx(law[n], rel=1e-4), (n, fit)
+    on = OF.onset_for_distance(8.0, 4.2224)
+    assert OF.onset_k(on) * 4.2224 == pytest.approx(8.0, rel=1e-12)
+    p = {"sigma0": 4.2224, "k": 0.0, "g": 1.0, "onset": on, "ramp_nm": 2.0}
+    a = OF.alpha_profile(np.array([7.99, 9.0, 10.0]), 1.0, i_max, p, 1.0) - OF.alpha_profile(np.array([7.99, 9.0, 10.0]), 1.0, i_max, p, 0.0)
+    assert np.allclose(a, [0.0, 0.5, 1.0])          # (1 - alpha) = weight of the background
 
 
-@pytest.mark.skipif(not __import__("torch").cuda.is_available(), reason="no GPU")
-def test_rod_models_gpu_status_quo_identical():
-    """On the GPU the status-quo cylinder takes the general branch of rod_models._cylinder: the same numbers as renderer.rod_terms
-    on the CPU (float64)."""
-    import torch
-    from hydrosim.recon import rod_models as RM, renderer as RD
-    z = torch.linspace(-3, 25, 4001, dtype=torch.float64)
-    d = torch.linspace(-20, 20, 4001, dtype=torch.float64)
-    g = _rod_g(A0=110000.0, lam=3.4, k=0.08)
-    E0, a0, s0 = RD.rod_terms("exp-cyl-free", g, z, d)
-    E1, a1, s1 = RM.rod_terms_v(RM.RodModel(), {k: v.cuda() for k, v in g.items()}, z.cuda(), d.cuda())
-    err = max(float((E0 - E1.cpu()).abs().max() / E0.abs().max()), float((a0 - a1.cpu()).abs().max()), float((s0 - s1.cpu()).abs().max()))
-    print(f"\nGPU vs CPU status quo: max relative difference {err:.1e}")
-    assert err < 1e-12
+def test_netzwerke_density_junctions_and_clip():
+    """network_measures: one straight rod of known length gives rho_L = L / V; junctions: a rod end resting on the body of another is
+    one T node of degree 3, two collinear rods meeting end to end one node of degree 2, free ends are counted as free; clip_to splits a
+    rod at the field border and keeps only the part inside."""
+    from hydrosim.recon import netzwerke as NW
+    def _net(rods, box, origin=(0.0, 0.0)):
+        rods = [np.asarray(q, float) for q in rods]
+        return NW.Network("synthetic", "test", rods, rods, box, 1.0, origin)
+    W, H, D = 200.0, 100.0, 40.0
+    m = NW.network_measures(_net([[[10.0, 50.0, 20.0], [110.0, 50.0, 20.0]]], (W, H, D)), thickness=12.5)
+    assert m["rho_L_um_per_um3"] == pytest.approx(0.1 / (W * H * D * 1e-9), rel=1e-12)
+    assert m["rho_L_core"] == pytest.approx(m["rho_L_um_per_um3"] * 2, rel=0.01)     # all length in the core (half the volume)
+    assert m["fibril_length_median_nm"] == pytest.approx(100.0)
+    t = NW.junctions([np.array([[50.0, 100, 10], [150, 100, 10]]), np.array([[100.0, 101, 10], [100, 180, 10]])],
+                     (0.0, 200.0, 0.0, 200.0), 12.5)
+    assert list(t["node_degrees"]) == [3] and t["ends_connected"] == 1 and t["ends_free"] == 3
+    i = NW.junctions([np.array([[30.0, 100, 10], [99.5, 100, 10]]), np.array([[100.5, 100, 10], [170, 100, 10]])],
+                     (0.0, 200.0, 0.0, 200.0), 12.5)
+    assert list(i["node_degrees"]) == [2] and i["ends_connected"] == 2 and i["ends_free"] == 2
+    far = NW.junctions([np.array([[30.0, 100, 10], [99.5, 100, 10]]), np.array([[100.5, 100, 40], [170, 100, 40]])],
+                       (0.0, 200.0, 0.0, 200.0), 12.5)                                # 30 nm apart in depth: no contact
+    assert far["n_nodes"] == 0 and far["ends_free"] == 4
+    ref = _net([[[60.0, 20, 5], [80, 20, 5]]], (50.0, 50.0, 30.0), origin=(50.0, 0.0))
+    big = _net([[[0.0, 20, 5], [200, 20, 5]]], (W, H, D))
+    c = NW.clip_to(big, ref)
+    assert len(c.rods) == 1 and c.rods[0][:, 0].min() >= 50 and c.rods[0][:, 0].max() <= 100 and c.box == (50.0, 50.0, D)
 
 
-def _rod_default_pixel_config(monkeypatch):
-    """Restore the pixel-size dependent configuration of 013 for this test: pipeline.set_pixel_size (called by other tests) changes
-    RECON_PIXEL_NM and the px lengths (e.g. the background grid spacing) of hydrosim.config for the whole process."""
-    from hydrosim import config as C
-    from hydrosim.recon import pipeline as PP
-    monkeypatch.setattr(C, "RECON_PIXEL_NM", 0.539583)
-    for key in C.RECON_BATCH_PX_FROM_NM:
-        monkeypatch.setattr(C, key, getattr(C, key))
-    PP.set_pixel_size(0.539583)
+def test_netzwerke_compare_known_shift():
+    """compare: a network against itself matches all of its length at zero lateral distance and zero depth offset with slope 1;
+    the same network 3 nm deeper gives a depth offset of 3 nm, slope 1 and Spearman 1; a copy moved 20 nm sideways is not matched."""
+    from hydrosim.recon import netzwerke as NW
+    def _net(rods, box, origin=(0.0, 0.0)):
+        rods = [np.asarray(q, float) for q in rods]
+        return NW.Network("synthetic", "test", rods, rods, box, 1.0, origin)
+    rods = [np.array([[10.0, 10 + 15 * k, 5 + 3 * k], [190, 10 + 15 * k, 8 + 3 * k]]) for k in range(6)]
+    A = _net(rods, (200.0, 100.0, 40.0))
+    same = NW.compare(A, A, match_nm=5.0)
+    assert same["matched_share_of_A"] == 1.0 and same["dxy_median_nm"] == pytest.approx(0.0, abs=1e-9)
+    assert same["dz_median_nm"] == pytest.approx(0.0, abs=1e-9) and same["slope"] == pytest.approx(1.0, rel=1e-9)
+    B = _net([q + np.array([0, 0, 3.0]) for q in rods], (200.0, 100.0, 40.0))
+    sh = NW.compare(A, B, match_nm=5.0)
+    assert sh["dz_median_nm"] == pytest.approx(3.0, abs=1e-9) and sh["slope"] == pytest.approx(1.0, rel=1e-9)
+    assert sh["spearman"] == pytest.approx(1.0, abs=1e-9) and sh["rms_after_offset_nm"] == pytest.approx(0.0, abs=1e-9)
+    off = NW.compare(A, _net([np.array([[10.0, 200, 5], [190, 200, 5]])], (200.0, 300.0, 40.0)), match_nm=5.0)
+    assert off["matched_share_of_A"] == 0.0 and off["matched_share_of_B"] == 0.0
 
 
-def _rod_image_data(image, lines, noise):
-    from hydrosim import config as C
-    from hydrosim.recon import rod_protocol as RP
-    return RP.ImageData(image=image, noise=noise, lines=[np.asarray(l, float) for l in lines], line_ids=list(range(len(lines))),
-                        px=C.RECON_PIXEL_NM, bin=1, name="synthetic", line_source="test")
+def test_netzwerke_series_stop_mean_and_amsden():
+    """series_points stops at the first stuck size (D/D0 <= 0.001 or status stuck) and sets it and all larger sizes to the stuck value;
+    an incomplete series is None; mean_over_networks averages with SD / sqrt(n); amsden_xi recovers xi = 22 nm from exact Amsden values
+    (r_f = 5 nm)."""
+    from hydrosim.recon import netzwerke as NW
+    sizes = (3.0, 6.0, 12.0, 24.0)
+    sim = lambda r: {"status": "simulated", "ratio": r, "ratio_se": 0.01}
+    p = NW.series_points({3.0: sim(0.8), 6.0: sim(0.5), 12.0: sim(0.0005), 24.0: None}, sizes, 0.001)
+    assert p == {3.0: (0.8, 0.01, False), 6.0: (0.5, 0.01, False), 12.0: (0.001, 0.0, True), 24.0: (0.001, 0.0, True)}
+    q = NW.series_points({3.0: sim(0.7), 6.0: {"status": "stuck"}}, sizes, 0.001)
+    assert q[6.0][2] and q[24.0] == (0.001, 0.0, True)
+    assert NW.series_points({3.0: sim(0.7), 6.0: None}, sizes, 0.001) is None
+    m = NW.mean_over_networks([p, q])
+    assert m[0]["mean"] == pytest.approx(0.75) and m[0]["err"] == pytest.approx(np.std([0.8, 0.7], ddof=1) / np.sqrt(2))
+    assert m[1]["in_fit"] and not m[2]["in_fit"]
+    d = np.array([3.0, 6.0, 12.0, 24.0, 35.0])
+    y = NW.amsden_curve(d, 22.0, 5.0)
+    assert np.allclose(y, np.exp(-np.pi * ((d / 2 + 5) / (22 + 10)) ** 2))
+    xi, _ = NW.amsden_xi(d, y, np.full(len(d), 0.01), 5.0)
+    assert xi == pytest.approx(22.0, rel=1e-4)
 
 
-def _rod_synthetic(seed, with_hidden=False):
-    """Synthetic image with known rods (gauss_moment renderer, noise of the measured order), optional hidden weak deep rod that is
-    not in the rod list. The highest rod (z = 0) is flat, so its mean z is the gauge."""
-    from hydrosim.recon import rod_models as RM, rod_protocol as RP, renderer as RD
-    m = RM.RodModel("gauss_moment", depth="abs", sigma_per_node=True, positive="softplus", stable_alpha=True)
-    g = {"A0": 90000.0, "lam": 4.0, "sigma0": 4.5, "k": 0.05, "r": 4.4, "beta": 1.0}
-    noise = RD.Noise(9e5, 142.0)
-    shape = (150, 180)
-    lines = [[[-0.5, 20.0], [179.5, 95.0]], [[40.0, 149.5], [120.0, -0.5]], [[-0.5, 120.0], [80.0, 149.5]]]
-    zs = [[0.0, 0.0, 0.0], [2.0, 4.0, 6.0], [5.0, 5.0, 5.0]]
-    hidden = [[95.0, 149.5], [179.5, 70.0]]
-    draw = lines + ([hidden] if with_hidden else [])
-    zz = zs + ([[9.0, 9.0, 9.0]] if with_hidden else [])
-    dat = _rod_image_data(np.zeros(shape), draw, noise)
-    rods, ids = RP.make_rods(dat)
-    kn = np.zeros((len(rods), 4))
-    for k, r in enumerate(rods):
-        kn[k, :r.n_knots] = np.interp(np.linspace(0, 1, r.n_knots), [0, 0.5, 1], zz[k])
-    probe = RP.ImageFit(m, dat, rods, ids, len(rods), RM.unconstrained(m, g), kn, np.full((3, 3), 2500.0))
-    mu = probe.simulate(knots=probe.knots)
-    rng = np.random.default_rng(seed)
-    img = np.maximum(mu + rng.normal(size=shape) * np.sqrt(noise.var(mu)), 0)
-    truth = [r.basis_line @ kn[k, :r.n_knots] for k, r in enumerate(rods)][:len(lines)]
-    return m, g, noise, _rod_image_data(img, lines, noise), truth, hidden
+def test_netzwerke_empirical_depth_brightness(tmp_path, monkeypatch):
+    """centre_brightness on a synthetic V3 folder: a bright horizontal fibril (0.8 i_max) lies over a dark vertical one (0.4 i_max);
+    along each centre line the brightness is its own value; at the X crossing the dark line sees the bright one unless cross_nm
+    bridges it (then 0.4 throughout; 1e-3 = Gaussian tail of the 1 px smoothing). empirical_network gives z = D (a - b I), clipped to 0 .. D;
+    gauss_depth z = width sqrt(ln(I0 / I)) (0 at I >= I0, I_min floor) and gauss_network uses it as the standard law (constant
+    depth along each line, unchanged by the knot fit)."""
+    import json as _json
+    from hydrosim.recon import netzwerke as NW
+    i_max = 1000.0
+    img = np.zeros((100, 100))
+    img[:, 46:55] = 0.4 * i_max                        # vertical fibril x = 50 (rows = y), across the field
+    img[46:55, :] = 0.8 * i_max                        # horizontal fibril y = 50, on top
+    np.save(tmp_path / "observed.npy", img)
+    t = list(np.arange(0.0, 99.5, 1.0))
+    rods = [{"x_nm": t, "y_nm": [50.0] * len(t)}, {"x_nm": [50.0] * len(t), "y_nm": t}]
+    (tmp_path / "rods_z.json").write_text(_json.dumps({"meta": {"pixel_nm": 1.0, "field_nm": [100.0, 100.0], "field_origin_px": [0, 0]},
+                                                       "rods": rods}), encoding="utf-8")
+    (tmp_path / "summary.json").write_text(_json.dumps({"i_max": i_max}), encoding="utf-8")
+    monkeypatch.setattr(NW, "gauss_dir", lambda image: tmp_path)
+
+    def vertical(lines):
+        return next((q, I) for q, I in lines if np.ptp(q[:, 1]) > 50)
+
+    def horizontal(lines):
+        return next((q, I) for q, I in lines if np.ptp(q[:, 0]) > 50)
+    plain, _, _ = NW.centre_brightness("x", 0.0, 0.0)
+    bridged, _, _ = NW.centre_brightness("x", 0.0, 8.0)
+    assert len(plain) == 2
+    q, I = horizontal(bridged)
+    inner = (q[:, 0] > 10) & (q[:, 0] < 90)
+    assert np.allclose(I[inner], 0.8, atol=1e-3)
+    q, I = vertical(plain)
+    assert I[np.argmin(np.abs(q[:, 1] - 50))] == pytest.approx(0.8, abs=1e-3)          # crossing not bridged: sees the top fibril
+    q, I = vertical(bridged)
+    inner = (q[:, 1] > 10) & (q[:, 1] < 90)
+    assert np.allclose(I[inner], 0.4, atol=1e-3)
+    E = NW.empirical_network("x", 1.0, 1.0, 50.0, 0.0, 8.0)
+    assert E.box[2] == 50.0 and len(E.rods) == 2
+    zh = horizontal([(r[:, :2], r[:, 2]) for r in E.rods])[1]
+    zv = vertical([(r[:, :2], r[:, 2]) for r in E.rods])[1]
+    assert np.median(zh) == pytest.approx(10.0, abs=0.05) and np.median(zv) == pytest.approx(30.0, abs=0.05)
+    E = NW.empirical_network("x", 0.5, 1.0, 50.0, 0.0, 8.0)
+    assert np.median(horizontal([(r[:, :2], r[:, 2]) for r in E.rods])[1]) == 0.0      # 50 (0.5 - 0.8) < 0: clipped to the top
+    law = {"I0": 0.9, "width_nm": 60.0, "I_min": 0.02}
+    assert NW.gauss_depth([0.9, 1.0, 0.9 / np.e, 0.0], law) == pytest.approx([0.0, 0.0, 60.0, 60.0 * np.sqrt(np.log(45.0))])
+    monkeypatch.setattr(NW.C, "NET_DEPTH_LAW", {"law": "gauss", **law})
+    monkeypatch.setattr(NW.C, "NET_EMP_DEPTH", {"smooth_nm": 0.0, "cross_nm": 8.0})
+    G = NW.gauss_network("x")                                                           # standard law: Gaussian
+    zh = horizontal([(r[:, :2], r[:, 2]) for r in G.rods])[1]
+    zv = vertical([(r[:, :2], r[:, 2]) for r in G.rods])[1]
+    assert G.meta["depth_law"] == "gauss"
+    assert zh == pytest.approx(60.0 * np.sqrt(np.log(0.9 / 0.8)), abs=0.05)
+    assert zv == pytest.approx(60.0 * np.sqrt(np.log(0.9 / 0.4)), abs=0.05)
 
 
-def _rod_fit(m, g, dat, start_z=3.0):
-    from hydrosim.recon import rod_models as RM, rod_protocol as RP
-    rods, ids = RP.make_rods(dat)
-    g0 = dict(g, A0=0.95 * g["A0"], sigma0=4.3, k=0.07)     # near the truth: A0 F(r) is a valley (r -> 0, A0 -> inf) far from it
-    kn = np.zeros((len(rods), 4))
-    for k, r in enumerate(rods):
-        kn[k, :r.n_knots] = start_z
-    mf = RM.RodModel(**{**m.as_dict(), "lam_free": False})
-    bg = np.full((3, 3), float(np.percentile(dat.image, 20)))
-    return RP.ImageFit(mf, dat, rods, ids, len(rods), RM.unconstrained(mf, g0), kn, bg)
-
-
-def test_rod_protocol_z_within_uncertainty_and_reproducible(tmp_path, monkeypatch):
-    """Synthetic whole image with known depths (gauss_moment, noise of the measured order, depth scale lam known): the protocol fit
-    (recipe + block Laplace) finds every rod's mean z (relative to the highest point, the gauge) within 3 reported sd; two identical
-    runs give byte-identical params.csv (deterministic kernels, also on the GPU)."""
-    from hydrosim.recon import rod_protocol as RP
-    _rod_default_pixel_config(monkeypatch)
-    RP._deterministic()
-    m, g, noise, dat, truth, _ = _rod_synthetic(seed=3)
-    tables = []
-    for run in range(2):
-        f = _rod_fit(m, g, dat)
-        log = RP.DecisionLog(tmp_path, echo=None)
-        f.run_step("z start", np.zeros(f.n_global(), bool), True, 300)    # z first: from z = 3 nm everywhere the renderer step
-        RP.fit_recipe(f, {"alternations": 2, "max_iter": 300}, log)      # alone runs into the valley r -> 0, A0 -> inf
-        lap = RP.laplace(f)
-        rows = RP.rod_table(f, lap)
-        RP.write_csv(rows, tmp_path / f"params{run}.csv")
-        tables.append((tmp_path / f"params{run}.csv").read_bytes())
-    z_true = np.array([z.mean() for z in truth])
-    top = min(z.min() for z in truth)
-    errs = np.array([r["z_nm"] for r in rows]) - (z_true - top)
-    sd = np.array([r["z_sd_nm"] for r in rows])
-    print(f"\nsynthetic z: errors {np.round(errs, 3).tolist()} nm, reported sd {np.round(sd, 3).tolist()} nm (reference rod "
-          f"{lap['ref_rod']}, s2 {lap['s2']:.2f})")
-    assert np.all(np.abs(errs) <= 3 * sd + 0.05)
-    assert tables[0] == tables[1]
-
-
-def test_rod_phase_c_finds_hidden_deep_rod(tmp_path, monkeypatch):
-    """A weak deep rod that is missing from the rod list is found by the phase-C loop on the whole image: every accepted rod lies on
-    the hidden line (it crosses a rod in front, so it may be found in two pieces), together they cover most of it, no phantom rods."""
-    from scipy.spatial import cKDTree
-    from hydrosim import config as C
-    from hydrosim.recon import rod_protocol as RP
-    _rod_default_pixel_config(monkeypatch)
-    RP._deterministic()
-    m, g, noise, dat, truth, hidden = _rod_synthetic(seed=5, with_hidden=True)
-    f = _rod_fit(m, g, dat)
-    log = RP.DecisionLog(tmp_path, echo=None)
-    f.run_step("z start", np.zeros(f.n_global(), bool), True, 300)
-    RP.fit_recipe(f, {"alternations": 1, "max_iter": 300}, log)
-    cfg = {"optimizer": {"alternations": 1, "max_iter": 300},
-           "refit": {"max_new_rods": 4, "max_candidates": 8, "scales_sigma0": [1.0, 1.5, 2.0, 3.0], "snr_min": 5.0, "stop_frac": 0.4,
-                     "min_length_nm": 10.0, "z_max_nm": 40.0, "add_rod_min_dbic": 10.0, "add_rod_min_contrast": 1.0,
-                     "parallel_dist_nm": 10.0, "parallel_deg": 15.0}}
-    f2, info = RP.refit_loop(f, cfg, log, tmp_path, figures=False)
-    acc = info["accepted"]
-    print(f"\nphase C: accepted {[(a['rod_id'], round(a['dBIC'], 1), round(a['contrast'], 2), round(a['z_nm'], 2)) for a in acc]}, "
-          f"rejected {[(a['rod_id'], round(a['dBIC'], 1), round(a['contrast'], 2)) for a in info['rejected']]}")
-    assert 1 <= len(acc) <= 2
-    hid = np.asarray(hidden)
-    t = np.linspace(0, 1, 400)[:, None]
-    dense = hid[0] + t * (hid[1] - hid[0])
-    covered = np.zeros(len(dense), bool)
-    for rid, xy in f2.extra():
-        new = np.asarray(xy, float)
-        dist, _ = cKDTree(dense).query(new)
-        print(f"rod {rid}: distance of the found centre line to the hidden one: median {np.median(dist) * C.RECON_PIXEL_NM:.2f} nm")
-        assert np.median(dist) * C.RECON_PIXEL_NM < 2.0
-        covered |= cKDTree(new).query(dense)[0] * C.RECON_PIXEL_NM < 3.0
-    print(f"hidden line covered: {covered.mean():.2f}")
-    assert covered.mean() > 0.6
+def test_netzwerke_knot_fit_known_answer():
+    """knot_fit (4 knots per centre line): a depth profile that is itself a natural cubic spline through 4 knots equally spaced
+    along the arc length (here on a quarter circle, so arc length != x) is reproduced exactly, also with zero-mean noise added
+    to within the noise / sqrt(n); a straight line stays straight, negative values are clipped to 0; 3 points with 4 knots are
+    interpolated. knots_for_length: 2-6 points by length (rule (25, 2), (50, 3), (75, 4), (100, 5), (inf, 6)), limits exclusive."""
+    from scipy.interpolate import CubicSpline
+    from hydrosim.recon import netzwerke as NW
+    rule = ((25.0, 2), (50.0, 3), (75.0, 4), (100.0, 5), (np.inf, 6))
+    assert [NW.knots_for_length(L, rule) for L in (0.0, 24.9, 25.0, 49.9, 50.0, 99.9, 100.0, 1e4)] == [2, 2, 3, 3, 4, 5, 6, 6]
+    phi = np.linspace(0.0, 0.5 * np.pi, 401)
+    xy = 100.0 * np.column_stack([np.cos(phi), np.sin(phi)])
+    s = 100.0 * phi
+    knots = np.linspace(0.0, s[-1], 4)
+    z_true = CubicSpline(knots, [10.0, 60.0, 20.0, 45.0], bc_type="natural")(s)
+    assert NW.knot_fit(xy, z_true, 4) == pytest.approx(z_true, abs=1e-9)
+    rng = np.random.default_rng(3)
+    noise = rng.normal(0.0, 5.0, len(s))
+    assert np.max(np.abs(NW.knot_fit(xy, z_true + noise, 4) - z_true)) < 3.0
+    assert NW.knot_fit(xy, 2.0 + 0.3 * s, 4) == pytest.approx(2.0 + 0.3 * s, abs=1e-9)
+    assert NW.knot_fit(xy, 20.0 - 0.3 * s, 4) == pytest.approx(np.clip(20.0 - 0.3 * s, 0.0, None), abs=1e-9)
+    assert NW.knot_fit(xy[[0, 200, 400]], np.array([5.0, 9.0, 1.0]), 4) == pytest.approx([5.0, 9.0, 1.0], abs=1e-9)
+    knots6 = np.linspace(0.0, s[-1], 6)
+    z6 = CubicSpline(knots6, [10.0, 60.0, 20.0, 45.0, 5.0, 30.0], bc_type="natural")(s)
+    assert NW.knot_fit(xy, z6, 6) == pytest.approx(np.clip(z6, 0.0, None), abs=1e-9)
+    assert NW.knot_fit(xy, 3.0 + 0.1 * s, 2) == pytest.approx(3.0 + 0.1 * s, abs=1e-9)                # 2 points: straight line

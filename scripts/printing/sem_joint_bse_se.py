@@ -1,6 +1,6 @@
 """
 Joint BSE + SE depth reconstruction (user, 2026-10-15): the T1 (BSE) and T2 (SE) images of the same scan share the
-depth of every fibril (hydrosim/recon/joint.py). Starts from the BSE-only reconstruction of the batch (centre lines,
+depth of every fibril (hydrosim/printing/joint.py). Starts from the BSE-only reconstruction of the batch (centre lines,
 kept rods, knots, widths, renderer); SE renderer, background and noise model are new; q = SE / BSE visible-depth ratio
 is fitted. Compared: depths (joint vs BSE only), width-depth coupling, how well the SE image is explained by the
 BSE-only depths vs the joint depths, and the depth scale from the X crossings (same rule as the pipeline).
@@ -10,7 +10,7 @@ Output RECON_JOINT_OUT/<pair>_crop. Runs from the file; measured images are only
 """
 
 # Workflow: SEM reconstruction and renderer calibration.
-# Run from file: scripts/reconstruction/sem_joint_bse_se.py (no command-line arguments).
+# Run from file: scripts/printing/sem_joint_bse_se.py (no command-line arguments).
 # Model parameters and result/cache locations remain in hydrosim.config.
 from __future__ import annotations
 
@@ -64,9 +64,10 @@ def crop_window(shape, crop):
 
 
 def crop_rods(rods, ref, window, shape):
-    """Centre lines of the BSE-only fit cut to the window (recon/joint.clip_lines), rebuilt as rods of the window with
+    """Centre lines of the BSE-only fit cut to the window (printing/joint.clip_lines), rebuilt as rods of the window with
     start knots from the BSE-only depths and the width offset of the parent rod."""
-    from hydrosim.recon import data, joint as JT
+    from hydrosim.recon import data
+    from hydrosim.printing import joint as JT
     lines, zs = [], []
     for k, r in enumerate(rods):                                   # depth of the BSE-only fit at every centre-line point
         z_line = r.basis_line @ ref["knots"][k, :r.n_knots]
@@ -93,7 +94,8 @@ def run_pair(bse, se, crop=None, swapped=False):
     The fit then renders the BSE image with z / q_fit, q_fit = BSE / SE, reported as q_se_over_bse = 1 / q_fit; the
     visible depth of the BSE signal is (q_fit D_fit - z_top) c, that of the first image (D_fit - z_top) c."""
     from hydrosim.reference import noise_model
-    from hydrosim.recon import data, joint as JT, model as M, pipeline, renderer_sparse as SP
+    from hydrosim.recon import data, model as M, pipeline, renderer_sparse as SP
+    from hydrosim.printing import joint as JT
     from hydrosim.recon.renderer import Noise
     out = C.RECON_JOINT_OUT / (f"{bse}__{se}" + ("_crop" if crop else ""))
     out.mkdir(parents=True, exist_ok=True)

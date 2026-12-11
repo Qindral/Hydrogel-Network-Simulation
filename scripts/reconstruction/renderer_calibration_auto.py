@@ -106,11 +106,11 @@ def auto_crop(index, original, lines):
 
 def linked_lines(lines, depth=None, image=None, max_nm=None):
     """The automatic lines of the whole image joined into longer fibres (user, 2026-11-11: "die faserenden die verdeckt werden
-    länger ziehen und mit einer anderen Faser verbinden"): recon/fibres_iter.chain_units with the four steps of
+    länger ziehen und mit einer anderen Faser verbinden"): printing/fibres_iter.chain_units with the four steps of
     FIBRE_LINK_SCHEDULE (distance, direction, lateral offset; gaps filled straight), the result of a step is the input of the
     next. Depth along a line from the batch fit (calibration.pkl, all lines); with RECON_AUTO_LINK_DEPTH False the depth
     step at a link is not limited (an end running under another fibril has no reliable depth)."""
-    from hydrosim.recon import fibres_iter as FI
+    from hydrosim.printing import fibres_iter as FI
     depth = C.RECON_AUTO_LINK_DEPTH if depth is None else depth
     px = C.RECON_PIXEL_NM
     kn = pickle.load(open(C.RECON_BATCH_OUT / Path(C.RECON_ORIGINAL).stem / "cache" / "calibration.pkl", "rb"))["knots"]

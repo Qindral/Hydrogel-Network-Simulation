@@ -452,17 +452,17 @@ Main pipeline, in order: 2D SEM image -> 3D reconstruction -> 3D pore size -> fi
 
 - main()
 
-## scripts/reconstruction/sem_fibres_convergence.py
+## scripts/printing/sem_fibres_convergence.py
 
-[Code](../scripts/reconstruction/sem_fibres_convergence.py)
+[Code](../scripts/printing/sem_fibres_convergence.py)
 
 Convergence check of the iterative fibre reconstruction: the last iteration of the variant FIBRE_READING (user,
 
 - main()
 
-## scripts/reconstruction/sem_fibres_iterative.py
+## scripts/printing/sem_fibres_iterative.py
 
-[Code](../scripts/reconstruction/sem_fibres_iterative.py)
+[Code](../scripts/printing/sem_fibres_iterative.py)
 
 Iterative fibre reconstruction of one SEM image pair with the joint BSE + SE fit (user, 2026-10-15): FIBRE_ITERATIONS
 
@@ -481,9 +481,9 @@ Interactive tool for one SEM image (user, 2026-10-26): open an image and reconst
 - segments(lines, cols=(0, 1), scale=1.0)
 - main()
 
-## scripts/reconstruction/sem_joint_bse_se.py
+## scripts/printing/sem_joint_bse_se.py
 
-[Code](../scripts/reconstruction/sem_joint_bse_se.py)
+[Code](../scripts/printing/sem_joint_bse_se.py)
 
 Joint BSE + SE depth reconstruction (user, 2026-10-15): the T1 (BSE) and T2 (SE) images of the same scan share the
 

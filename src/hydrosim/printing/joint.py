@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from .. import config as C
-from . import model as M
+from hydrosim.recon import model as M
 from hydrosim.recon import renderer_sparse as SP
 import hydrosim.recon.backend_full as B
 

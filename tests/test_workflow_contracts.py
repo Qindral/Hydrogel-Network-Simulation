@@ -11,6 +11,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/workflow_consolidation_2026-11-16"
+# 2026-12-10: migrated files moved afterwards are read at their new path (tests/fixtures/workflow_relocations.json)
+RELOCATED = json.loads((ROOT / "tests/fixtures/workflow_relocations.json").read_text(encoding="utf8"))["files"]
 
 
 def read_json(path):
@@ -31,7 +33,7 @@ def test_all_original_workflows_have_reachable_functions():
     workflows = {p: r for p, r in ledger.items() if p.startswith("scripts/") and r["entry_function"]}
     assert len(workflows) == 52
     for original, rule in workflows.items():
-        tree = ast.parse((ROOT / rule["target"]).read_text(encoding="utf8"))
+        tree = ast.parse((ROOT / RELOCATED.get(rule["target"], rule["target"])).read_text(encoding="utf8"))
         assert any(isinstance(n, ast.FunctionDef) and n.name == rule["entry_function"]
                    for n in tree.body), original
 

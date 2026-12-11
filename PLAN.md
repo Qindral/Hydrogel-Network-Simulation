@@ -1,5 +1,329 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A32. Aufräumen: nur Torch- und Gauß-Rendering, Grafik-Skripte je Kapitel (2026-12-10)
+
+Auftrag: „beginne den Code aufzuräumen, sodass Torch Rendering und das neue Gauß-Rendering übrig bleiben … und die Skripte für die
+Bilderstellung auch aufgeräumt sind für das Methoden-Chapter und das Data-Chapter“. Alles Ausgemusterte unverändert in `obsolete/`
+(Tabelle in `obsolete/README.md`), Tests dazu in `obsolete/tests/`, Liste in `tests/fixtures/workflow_additions.json` → `retired_2026_12_10`.
+
+- [x] Ausgemustert: Zylinder-Renderer-Varianten (`rod_models/rod_protocol/rod_compare`, `rod_renderer_*`), Würfel-Ansichten
+      (`cube_views`, `occlusion_cube_views`), Okklusions-Varianten (`occlusion_reconstruction`), `occlusion_depth_profile` (Log-Gesetz),
+      aus `occlusion_full` das additive Erstmodell, das „v1“-Strichprofil, `rank_depth`, `rod_contacts`; 23 Tests verschoben.
+- [x] `occlusion_batch.py` = Gauss Simulation ohne Varianten (`--profile`, `--knot-nm` entfernt), Tiefe = Gauß-Gesetz
+      (`netzwerke.brightness_along` + `gauss_depth`); 3D-Netz/HyPoPy aller 9 Bilder mit `--pores-only` neu (Schicht 79–106 nm).
+- [x] Methoden-Kapitel: `scripts/grafiken_methoden/` (glocken_renderer, glocke_v1_angleichen, verdeckung_demo — beide jetzt mit der
+      Glocke `OCC_GLOCKE_*` —, tiefenmodell_empirisch, profile_glocken_daten, Tex-Texte, `alle_grafiken.py`); Erkundungsskripte von
+      `examples/Methodenteil_Bilder` → `obsolete/methoden_exploration/`. Alle vier laufen.
+- [x] Data-Kapitel: `grafiken_data/alle_grafiken.py` nimmt jetzt auch `abb_laengenskalen_linear.py` mit.
+- [x] Printing als eigener Codebereich (Nutzer: „das Printing als eigenen Code verwalten. -> abhängige Skripte mitnehmen“):
+      Paket `hydrosim.printing` (printmodel, joint, fibres_iter; nur Importzeilen geändert), Skripte `scripts/printing/`
+      (+ sem_joint_bse_se, sem_fibres_iterative, sem_fibres_convergence). Vertragstests lesen verschobene Dateien über
+      `tests/fixtures/workflow_relocations.json` (Bytes = Original nach Rücknahme der gelisteten Importänderungen).
+      `renderer_calibration_auto.py` bleibt in reconstruction und importiert `hydrosim.printing.fibres_iter`.
+- [x] Config: 45 Einträge, die nur noch ausgemusterter Code las (ROD_* außer OUT/DEVICE, OCC_CUT_NM, OCC_MODEL, OCC_UNIFORM_DEPTH_NM,
+      OCC_V1_REACH_SIGMA, CUBEVIEW_*, GD_* der alten Data-Skripte), entfernt; Wortlaut in `obsolete/config_entfernt_2026-12-10.md`.
+      `OCC_V1_SIGMA_NM` bleibt (Grundlage von `OCC_GLOCKE_*`).
+- [x] `methode_rekonstruktion.tex` neu: Glocke (σ 4,22 nm, deckend bis 8 nm, 0 ab 10 nm), Gauß-Tiefengesetz mit Herleitung gegen die
+      Torch-Rekonstruktion, 4 Punkte pro Fibrille; alte Fassung in `obsolete/methoden_exploration/`.
+- [x] 4 Punkte pro Fibrille (Nutzer: „Nun auch pro fibrille 4 Punkte fitten, damit sie runder werden“): `netzwerke.knot_fit`
+      (Stützstellen gleichabständig über die Bogenlänge inkl. Enden, natürlicher kubischer Spline, kleinste Quadrate, z ≥ 0),
+      `NET_DEPTH_KNOTS = 4`, Test `test_netzwerke_knot_fit_known_answer`. Ergebnis: Lp3d 60–76 nm (Mittel 69; Torch 47–82, Mittel 57;
+      vorher 43), Decke 0–3 % (Torch 1–2 %), steile Anteile 19–30 % (Torch 13–47 %); Schicht 79–105 nm, HyPoPy LT 43–60 nm.
+      Teilzustände ohne Punktfit → `NET_OUT/Alt_Gauss_ohne_Knotenfit_2026-12-10`; Gauss-Diffusion neu gestartet.
+- [x] Nutzer 2026-12-10: „je nach fibrillenlänge 2-6 punkte“, „kubischen Spline“, „eine Tiefe für alle Bilder“ →
+      `NET_DEPTH_KNOTS_BY_LENGTH_NM` (< 25 nm 2, < 50 3, < 75 4, < 100 5, sonst 6; Schwellen PROPOSED = Torch-Regel fortgesetzt),
+      `netzwerke.knots_for_length`; D global in `NET_DEPTH_LAW` jetzt entschieden. Zustände mit festen 4 Punkten →
+      `NET_OUT/Alt_Gauss_4Punkte_2026-12-10`. Glocken-Abbildung: Titel ohne α und mit festem σ (Nutzer: „s steckt nur in der
+      Intensität … führe alpha nicht auf“).
+- [x] Pytest nach der 2–6-Punkte-Änderung: 96 bestanden (2026-12-11).
+- [x] Nutzer 2026-12-11 („simmuliere dann rekonstruiere alle SEM Bilder in 3D und berechne die entsprechenden Werte nocheinmal“):
+      Gauss Simulation aller 9 Bilder komplett neu (rekonstruktion.py → occlusion_batch.py mit Fit, 4–9 min je Bild, GPU).
+      Altstände (Netze + Gauss-Zustände/Diffusion bis 350kx_011 λ 1) → `NET_OUT/Alt_Gauss_vor_Neulauf_2026-12-10`.
+      Gegen den Altstand: χ²/Pixel, Schicht, LT, EDM ±0,2 nm gleich; einzelne Fibrillen bis 5 nm in xy und s bis 0,9 anders
+      (GPU-Fit nicht bitgleich). Schicht 77–108 nm, HyPoPy LT (x/y-Schnitte) 40–55 nm, EDM 55–79 nm. Seite 37 neu (Spearman
+      0,83–0,90, Steigung 0,66–1,44, Lp3d Gauss 49–63 / Torch 47–82 nm); Methodenbilder (alle_grafiken.py) neu, alle exit 0.
+- [ ] Gauss-Diffusion neu (läuft seit 2026-12-11), Torch-Diffusion läuft weiter (Archivnetze). Danach automatisch
+      grafiken_data/alle_grafiken.py (inkl. netzwerke_diffusion_abb.py, Seite 38, Übersicht).
+
+## A31. Netzwerke Torch Simulation (V1) und Gauss Simulation (V3), Diffusion λ 1–1,3 (2026-12-10)
+
+Auftrag wörtlich: `docs/task_netzwerke_torch_gauss.md`. Pipelines: `torch` = V1 („Torch Simulation“, nur aus dem Archiv),
+`gauss` = V3 mit der an V1 angeglichenen Glocke („Gauss Simulation“, Standard: `RECON_PIPELINE = "gauss"`). Bilder `NET_IMAGES`
+(9 × 20 mg/mL, < 2 nm/px). Ergebnisse unter `OUTPUT_ROOT/Netzwerke_Torch_Gauss`.
+
+- [x] V1-Archiv `Torch_Simulation_V1` (scripts/netzwerke/torch_archiv.py): Ausschnitte (RECON_OUT), alle Bilder des V1-Batches
+      (auch 42 mg/mL und > 2 nm), alle V1-Zustände (D13_OUT, GD_RECON_CACHE), 1 332 Dateien, sha256-Manifest, schreibgeschützt.
+      V1 wird nur noch dort gelesen (occlusion_batch-Mittellinien, Methodenteil-Skripte, netzwerke-Modul, Abbildungsskripte).
+- [x] Modul `hydrosim/recon/netzwerke.py` (Netze beider Pipelines, Kennwerte Lp/Länge/ρ_L/Knotengrad, Vergleich, Graph,
+      Abbruchregel, Amsden, Zustandsordner) mit drei Tests (`test_netzwerke_*`). Graph für Torch identisch zu expansion_network.
+- [x] Gauss Simulation aller 9 Bilder (occlusion_batch.py → `Gauss_Simulation_V3`), Einstieg `scripts/netzwerke/rekonstruktion.py`.
+- [x] Vergleich (netzwerke_vergleich.py, HTML 37): Lage deckungsgleich (Δxy Median ~0,5 nm, > 94 % gefunden); Tiefe gleiche
+      Reihenfolge (Spearman ~0,6–0,8), aber Gauss gestaucht (Steigung ~0,2–0,36; Schicht ~40 statt 60–117 nm) → ρ_L/φ der Schicht ~2–3×.
+- [ ] Diffusion (netzwerke_diffusion.py, läuft): λ 1 / 1,3 / 1,1 / 1,2, Partikel 3–80 nm, Abbruch D/D0 ≤ 0,001; Torch übernimmt die
+      archivierten V1-Zustände und -Läufe. Danach netzwerke_diffusion_abb.py (HTML 38: Amsden λ 1 und 1,3, 35/50 nm gegen λ mit SPT,
+      HyPoPy 3D) und grafiken_data/alle_grafiken.py.
+- [x] Skripte: grafiken_data liest 20 mg/mL aus den neuen Zuständen (RECON_PIPELINE), 42 mg/mL aus dem V1-Archiv; abgelöst und nach
+      `obsolete/grafiken_data` verschoben: rechne_rekonstruktionen(_42mg), rechne_diffusion_lang, rechne_aufblaehung, abb_amsden_3d,
+      abb_aufblaehung_diffusion, abb_rek3_diffusion_nativ (obsolete/README.md). Migrierte Skripte (Ledger) unverändert.
+- [x] Tiefe 3D 013 (examples/Methodenteil_Bilder/tiefe_3d_013.py, HTML 39): V1, V3 jetzt, V3 mit λ = 34,3 nm (Streuung wie V1).
+- [x] Empirisches Tiefenmodell (examples/Methodenteil_Bilder/tiefenmodell_empirisch.py, HTML 40; netzwerke.centre_brightness /
+      empirical_network, Test test_netzwerke_empirical_depth_brightness, Parameter NET_EMP_DEPTH PROPOSED): z = D (a − b I),
+      I = Bildhelligkeit an der V3-Mittellinie / I_max, a = 1,061, b = 0,972 (alle 9 Bilder). Leave-one-out RMS gegen V1 9,5 nm
+      (D je Bild aus V1) / 14,3 nm (D global 83,5 nm) statt 38 nm (log jetzt); keine Decke (0 % statt ~20 % bei z < 0,5 nm),
+      Lp3D 44–62 nm (V1 47–82, V3 jetzt 28–49). Tiefenskala je Bild aus V3-Kreuzungen geht nicht (Stufe zu klein gegen Rauschen).
+- [x] ENTSCHEIDUNG Nutzer 2026-12-10: Gauß-Tiefengesetz ist Standard (`NET_DEPTH_LAW`, `netzwerke.gauss_depth`/`gauss_network`;
+      "log" nur noch für Vergleiche): I/I_max = 0,8785 exp(−(z/63,97 nm)²) → z = 63,97 nm √ln(0,8785/I), I auf 0,02 … I0 begrenzt.
+      Schicht D (99,5-%-Quantil) 78–108 nm (Mittel 96; V1 55–117, Mittel 84), tiefster Punkt ≤ 124 nm. Gegen V1: Steigung 0,67–1,46,
+      Spearman 0,83–0,90 (Seite 37 neu gerechnet). Kleine Decke: 2,8 % der Länge bei z < 0,5 nm (I ≥ I0).
+      Alte Gauss-Zustände (Log-Gesetz, 013 und 009 λ 1) nach `NET_OUT/Alt_Log_Tiefengesetz_2026-12-10` verschoben; Gauss-Diffusion
+      neu gestartet. PROPOSED darin: D global 83,5 nm (Breite = 0,766 D), I_min 0,02.
+- [ ] Offen (Nutzer): D global vs. je Bild; I_min; Decke durch I ≥ I0 (z. B. weicher machen?). Weiter offen: χ²/Pixel
+      der Glocke (013: 15 statt 3,6); 42 mg/mL nur V1; Wert 0,001 für steckende Partikel im Mittel; rek1-Dicke bleibt V1-FWHM.
+
+## A30. Grafiken_Data: Abbildungen SEM-Präparation, 3D-Rekonstruktion, Längenskalen, Aufblähung (2026-12-07)
+
+Auftrag wörtlich: `docs/task_grafiken_data.md`. Skripte `scripts/grafiken_data/` (je eine Abbildung/Tabelle, `alle_grafiken.py` für alle),
+Ausgabe `GD_OUT` (…/Grafiken_Data/01_SEM_Praeparation, 02_Rekonstruktion_3D, 03_Laengenskalen, 04_Aufblaehung); Plots PDF,
+Mikroskopie PNG 600 dpi, jede Datentabelle CSV + PDF, Zahlen in JSON. Parameter GD_* in config.py.
+
+- [x] SEM 1 Lyo/CPD nebeneinander (+ Variante mit 350kx-Detail). SEM 2 P(E>r) mit Ogston-Kurve je Schwelle, 20/42 mg/mL, Verhältnis
+      42/20: d_EDM 1,53 ± 0,22 (beide Schwellen 1,51–1,54), LT 1,52; erwartet 0,58–0,69. Aktuelles HyPoPy (mit Randkorrektur
+      2026-11-20): d_EDM 20 mg 35,2 nm, 42 mg 53,7 nm; gespeicherter Lauf 2026-10-08 ohne Randkorrektur 38,8 / 59,8 nm (= +3 px).
+      SEM 3 Porenpixel beider Schwellen über dem Bild. Tabelle Artefakte (7 Zeilen, .tex).
+- [x] Rek 1: 3D-Ausschnitt 284 × 200 nm, Fibrillenlänge (670, Median 50 nm), FWHM (713 Rods, Median 11,5 nm ohne Fit-Grenzen).
+      Rek 2: Kavität LT 49 nm, Porenkörper, Hälse, Perkolationshals 44 nm, lokale Maschenweite (neues Modul hydrosim.local_mesh,
+      Test test_local_mesh_lattice_exact bestanden), ganze Box 29 nm. Rek 3: nativ D/D0 35 nm 0,0129 (SPT 0,134, ÷10),
+      50 nm 1,3e-4 (gefangen; SPT 0,069).
+- [x] Längenskalen: Tabelle + log-Grafik (17 Zeilen). Lyo / Median nativ = 322× (2,5 Größenordnungen, nicht 3).
+- [x] Aufblähung: zusätzliche λ 1,1 / 1,2 / 1,3 / 1,34375 (50 nm) / 1,4 mit rechne_aufblaehung.py (D13_OUT); 35 nm trifft SPT bei
+      λ ≈ 1,24, 50 nm erreicht den SPT-Wert bis λ 1,4 nicht; λ* = 1,365 ist der Kompromiss der Bisektion.
+- [x] Fixture tests/fixtures/workflow_additions.json ergänzt (12 Skripte, local_mesh, GD_*-Namen, Test); pytest 105 bestanden.
+- [x] Übersicht GD_OUT/_Uebersicht/index.html (uebersicht_html.py), Kopie HTML_Seiten/33_grafiken_data_uebersicht.html; nur lokal
+      (Veröffentlichen als Artefakt wurde von der Rechteprüfung abgelehnt).
+- [x] Antworten des Nutzers 2026-12-08 (wörtlich in docs/task_grafiken_data.md): Randkorrektur ja; FRAP-Sonde d = 17 nm, Simulation
+      2–50 nm in 2-nm-Schritten; r_f = 10 nm; 3D-Werte aus 013 und allen anderen Rekonstruktionen; Bildwahl passt.
+- [x] Abb. 41 mit Randkorrektur: abb_sem4_abb41_randkorrektur.py (HyPoPys plot_comparison_dissertation, importiert): d_EDM CPD 20 mg
+      35,2 ± 9,8 nm (bisher 38,8), CPD 42 mg 53,7 ± 13,4 (59,8), Lyo 7 054 ± 742 (7 506); LT unverändert.
+- [x] Rek 2 über alle 7 BSE-Rekonstruktionen (GD_RECON_IMAGES; Zustände λ = 1 mit rechne_rekonstruktionen.py): Kavität LT 53 ± 11 nm,
+      Porenkörper-Median 34 ± 3, Perkolationshals 45 ± 10, Hälse-Median 19 ± 1, Maschenweite 30 ± 3 nm.
+- [x] Längenskalen neu: Amsden-ξ SPT 16,9 nm (r_f = 10), FRAP (d = 17 nm, 20 mg/mL laut measurements.csv) 82 nm, 3D = Mittel der
+      Rekonstruktionen, Lyo randkorrigiert; Lyo / Median nativ = 365× (2,6 Größenordnungen).
+- [x] Erster Lauf mit SPT-artigen Spuren 2–50 nm abgebrochen (Nutzer 2026-12-08: dauert zu lange; 2 nm = 44 min, weil die Spuren
+      0,23 s Echtzeit mit 0,2-nm-Schritten brauchen). Fertig nur 013: 2–16, 35, 50 nm.
+- [x] Neu (Nutzer 2026-12-08): nur Langzeit-D/D0 (GD_DIFFUSION_QUANTITY, keine Spuren/eMSD/Fit), 10–50 nm in 2-nm-Schritten (+17, 35),
+      λ = 1 und 1,3 (GD_RECON_LAMBDAS), alle 11 TIFF-Bilder 20 mg/mL der Auswahl Quantitative Auswertung\CPT (GD_RECON_IMAGES; neu die
+      SE-Bilder 004/006/80kx_016 und 50kx_014, letzteres mit der Batch-Pipeline neu rekonstruiert; 80kx_009.png ohne Metadaten nicht).
+      Fertig 2026-12-09 (rechne_rekonstruktionen.py, 6,5 h + 42-mg-Zustände λ 1 / 1,3 ohne Diffusion). abb_rek3: Mittel der Netzwerke
+      / Messung nativ SPT 35 nm 0,107 vs. 0,134 (÷1,3), SPT 50 nm 0,064 vs. 0,069 (÷1,1), FRAP 17 nm ÷2,9; gestreckt 0,27 / 0,15
+      (Messung liegt darunter, ÷0,5 / ÷0,4). Bei λ = 1 sind einzelne Netzwerke ab 40 nm gefangen, bei λ = 1,3 keins.
+      abb_rek2 über 11 Netzwerke: LT-Kavität 66 ± 28 nm, Perkolationshals 57 ± 26 nm.
+- [x] Nutzer 2026-12-08 (HTML-Seite „013 und der Ausschnitt in 3D … rotieren … SEM Bild unten … Ausschnitt cutten … Perspektive
+      abspeichern“): ansicht_rek1_html.py → 02_Rekonstruktion_3D/abb_rek1_perspektive.html (+ HTML_Seiten/34); gespeicherte Ansicht
+      GD_REK1_VIEW_FILE (abb_rek1_ansicht.json) übernimmt abb_rek1_netzwerk.py (Ausschnitt, Kamera, Projektion, Format). Noch keine
+      Ansicht vom Nutzer gespeichert.
+- [x] Nutzer 2026-12-08 („generell alle Grafiken als PDF … crisp“; „in dieser Grafik die 3D-Simulation … nativ … nur die Porengröße
+      (Cavity per Hypopy 3D)“): K.save_image schreibt PDF (Bildraster 600 dpi), alte PNG von SEM 1/SEM 3/Rek 1 gelöscht; Übersicht mit
+      SVG-Vorschauen (Raster-Seiten PNG 2800 px), Link je Tafel aufs PDF, eingebettete Kopie in HTML_Seiten schreibt uebersicht_html.py
+      selbst. Abb. 41: Layout von HyPoPys plot_comparison_dissertation hier nachgebaut (Konstanten importiert) + Spalte „3D simulation
+      native“ = cavity_lt_mean_nm je nativer Rekonstruktion: 60 ± 19 nm (n = 10; Median 52; 80kx_016 105 nm, 80kx_004 71, 80kx_007 76);
+      50kx_014 fehlt noch (rechne_rekonstruktionen.py läuft) → abb_sem4 nach dessen Ende erneut laufen lassen.
+- [x] Nutzer 2026-12-08 („nativ brauchten wir nicht … auch die 40 Milligramm … Mittelwerte … verzichten … 20 und 40 immer nebeneinander“):
+      Abb. 41 x-Reihenfolge Lyo 20 | CPD 20 | CPD 42 | 3D 20 | 3D 42, 3D nur Einzelnetzwerke (kein Mittel), Beschriftung ohne „native“.
+      42 mg/mL: GD_RECON_IMAGES_42 (5 Bilder, alle im Rekonstruktion_Batch), Zustände λ = 1 mit rechne_rekonstruktionen_42mg.py (15 min).
+      3D-Kavität je Netzwerk: 20 mg/mL (11) 42–130 nm, Median 54 (80kx_016 105, 50kx_014 130 — die niedrig aufgelösten Bilder);
+      42 mg/mL (5) 83–117 nm, Median 93. Verhältnis der Mediane 42/20 = 1,7 (SEM d_EDM 1,53) → auch in 3D größere Poren bei 42 mg/mL.
+- [x] Nutzer 2026-12-08 („das mit der Umrechnung nicht … Mesh-Size aus den SPT-Daten am Amsden-Fit … nativ unter 20 nm, bei 30 %
+      Streckung über dem“; „nur die Partikel die mobil sind. Aus dem Mittelwert D_eff/D0 fitten“; „Achse bei 1 nm … log“; „Mesh Size mit
+      L_V^-1/2 … überall herausnehmen“): Mesh size der 3D-Netzwerke = ein Amsden-ξ (_fit_xi, r_f = 10 nm wie SPT) je Konzentration
+      und λ, gefittet an das über die Netzwerke gemittelte Langzeit-D_eff/D0 der mobilen Partikel 10–50 nm (Fehler SD/√n;
+      tab_3d_amsden). 20 mg/mL (11 Netzwerke): nativ ξ = 11,6 ± 0,7 nm, +30 % ξ = 21,9 ± 0,7 nm (SPT gemessen 16,9). Log-Achse ab 1 nm.
+      L_V^-1/2 entfernt: tab_3d_kennwerte, tab_laengenskalen, abb_laengenskalen_streckung, abb_rek2 (Panel C weg, nur noch A/B),
+      abb_aufblaehung_diffusion-Daten, Übersicht; hydrosim.local_mesh, sein Test und GD_MESH_*/GD_SEED gelöscht.
+      42 mg/mL (5 Netzwerke, rechne_rekonstruktionen_42mg.py, 230 Partikelläufe, 4 h): nativ ξ = 20,4 ± 0,4 nm, +30 % ξ = 34,0 ±
+      0,4 nm; alle Partikel in allen 42-mg-Netzwerken mobil. Tabellen, Grafiken und Übersicht neu erzeugt (2026-12-09).
+      → ersetzt am 2026-12-09 (nächster Punkt): Diffusion nur 20 mg/mL, kein ξ mehr für 42 mg/mL.
+- [x] Nutzer 2026-12-09 („Diffusionssimmulation nur auf die 20 mg/mL … MSD größer als 30 Nanometer … sonst eingeschlossen …
+      Simuliere über 10 Sekunden … nativ Mesh Size weit unter 15 nm, gestreckt ca. 20 nm … nur anhand der diffundieren Partikel“):
+      neues Modul hydrosim.mobility (periodische Perkolation wrapping_components, Startpositionen, Klassifizierung je Teilchen;
+      Tests test_wrapping_components_channel_and_pockets, test_mobile_tracers_channel_and_pockets bestanden). 10 s wörtlich
+      unmöglich (4e9–2e10 BD-Schritte statt 3e6) → exakt ausgewertet: Taschen in der Laufzeit ausgelotet, perkolierende Teilchen
+      via √(6 D_eff·10 s). rechne_rekonstruktionen_42mg.py wieder nur Zustände.
+      Noch am selben Tag ersetzt (Nutzer: „mindestens 2 sec für jeden Track … keine strenge bewertung mehr für mindest MSD“; dann
+      „erstmal nur 10 14 für nativ und 35 und 50 für 30 Streckung. und für 0.3 sekunden“; Auswertung „Alle Teilchen“): 30-nm-Kriterium
+      und rechne_diffusion_mobil.py entfernt. Befund 013 nativ: D/D0 fällt zwischen 4 und 50 ms weiter (30 nm 0,184 → 0,151; 44 nm
+      0,015 → 0,005) → kurze Läufe überschätzen D. σ-Test bei gleicher Zeit: 0,2/0,4/0,6 nm gleich (30 nm 0,141/0,144/0,140).
+      Neu: rechne_diffusion_lang.py (0,3 s je Teilchen, σ 0,6 nm, 2048 Teilchen; GD_LONG_*), lang_d<d>.json; mobility.py nur noch
+      Diagnose (Anteil perkolierend). Nutzer „rechne nur 5 Netzwerke“ → GD_LONG_IMAGES = die 5 höchstaufgelösten (500kx_013,
+      500kx_009, 350kx_007, 350kx_011, 100nm_80kx_007). 013 nativ 10 nm: D/D0 0,369 (kurz 0,389; nach 0,03 s schon 0,364).
+      Lauf fertig (1 h). Amsden-ξ (Mittel D/D0 der 5 Netzwerke, r_f 10 nm): nativ 6,7 ± 0,9 nm (10 nm 0,384, 14 nm 0,267),
+      +30 % 15,6 ± 1,5 nm (35 nm 0,151, 50 nm 0,050); SPT 16,9 nm. D nach 1/10 der Zeit meist innerhalb weniger % (konvergiert).
+      Tabellen, Grafiken, Übersicht neu erzeugt. Offen: Cavity weiter über 11 Netzwerke; +30 % nur ~16 statt ~20 nm.
+      Nutzer „Amsden Grafiken zeigen“ → abb_amsden_3d.py (A nativ, B +30 %, mit SPT). Nutzer „Längenskalen · 3D-Netzwerk nativ
+      und um 30 % gestreckt updated“: Gruppe images "diffusion" (GD_LONG_IMAGES) in tab_3d_kennwerte; Streckungs-Grafik zeigt
+      für 20 mg/mL ξ und Cavity derselben 5 Netzwerke (Cavity 53,0 → 87,1 nm, ×1,64; ξ ×2,31), 42 mg/mL Cavity aller 5.
+      Übersichtstexte korrigiert (kein „> 30 nm in 10 s“ mehr). Offen: nur 2 Partikelgrößen pro Fit; +30 % ~16 statt ~20 nm.
+- [x] Nutzer 2026-12-09 („mache das gleiche nochmal mit den 20mg SEM Bildern und den weiteren Partikeln. Breche das vorgehen ab,
+      wenn die Partikel stecken bleiben. Partikel Größen von 10, 13, 17, 20, 27, 35, 42, 50, 56, 62, 70 nm“): GD_LONG_PARTICLES_NM
+      für beide λ, GD_LONG_STOP_WHEN_STUCK (stecken = kein periodisch perkolierender Cluster von F > r bzw. kein Teilchen startet
+      darin; Definition PROPOSED), GD_LONG_STUCK_RATIO = 0 im Mittel (PROPOSED). Lauf 2,97 h, 5 Netzwerke. Steckt ab (nativ / +30 %):
+      013 50 / 70; 009 56 / –; 350kx_007 50 / 70; 350kx_011 42 / –; 80kx_007 – / –. Amsden-ξ (11 Größen): nativ 6,1 ± 0,5 nm,
+      +30 % 15,6 ± 0,6 nm (SPT 16,9). abb_amsden_3d: y bis 4e-4, Zeile „stuck: n/5“. Offen: Stuck-Definition und D=0 im Mittel.
+- [x] Nutzer 2026-12-09: abb_amsden_3d y linear 0–1, zweite Version x log 1–250 nm (abb_amsden_3d_log), Fit dunkelrot ohne Band,
+      expanded orange-rot; dann „Zeichne nicht die einzelnen Networks … Datenpunkte größer mit Y-Error … Frap wieder raus … simuliere
+      noch für 3 und 6 nm“ und „Amsden Fit bei den nativen Daten bei xi = 22 nm da r_f 5 nm ist“: GD_AMSDEN_RF_NM 10 → 5 nm,
+      SPT-Werte aus GD_SPT_SIZE_DATA (SPT-Kapitel, 0,152 / 0,093, ξ = 22,0 ± 1,0 nm) in tab_laengenskalen und abb_amsden_3d.
+      3/6 nm: unterbrochen, auf „Berechne weiter“ (2026-12-10) fortgesetzt und fertig (2,4 h). Alle Grafiken neu (r_f = 5 nm):
+      Amsden-ξ Simulation nativ 8,9 ± 0,4 nm, +30 % 16,7 ± 0,4 nm (Faktor 1,87); SPT 22,0 ± 1,0 nm. 3 nm nativ 0,69–0,80,
+      +30 % 0,81–0,88. Fix: tab_laengenskalen.native_rows gab undefiniertes S zurück. Offen: abb_aufblaehung und abb_rek3 nutzen
+      weiter K_ratio (lokalisierungskorrigiert, D13_OUT) – auf SPT-Kapitel umstellen?
+- [x] Nutzer 2026-12-10: Korrelationsplot Porengröße 2D/3D gegen MPP (abb_sem5, nur für die Entscheidung; Ergebnis: 20 mg/mL ρ
+      +0,62/+0,75 mit allen Bildern, +0,45/+0,52 und nicht signifikant ohne die Bilder > 2 nm/px). Dann „Es werden keine SEM-Bilder
+      benutzt, die eine MPP von über 2 Nanometern haben“, „2 nm auch für die anderen“, „Die Grafiken bzglich mpp werden nicht benötigt“:
+      abb_sem5 samt Ausgaben, GD_MPP_* gelöscht. GD_MAX_PIXEL_NM = 2,0; _common.cpd_pixel_ok / cpd_images_within_limit /
+      cpd_fields_within_limit (Lyo ausgenommen). Weg: CPD-Felder 18 (20 mg, 80kx_016), 19/22/24 (42 mg, 100kx_001/002/004/007),
+      42-mg-Rekonstruktionen 100kx_001/007 (bleiben 200kx_003, 200kx_006, 100nm_200kx_006). SEM 1: GD_CPD_IMAGE 80kx_001 (3,37 nm/px)
+      → 350kx_007, Detail 350kx_011 → 500kx_013 (PROPOSED), Maßstab 200 nm. Neu: SEM 2 Verhältnis 42/20 d_EDM 1,42 ± 0,16
+      (vorher 1,53; 6 bzw. 3 Felder), Abb. 41 CPD 20 mg 32,0 ± 5,8 nm, 42 mg 45,6 ± 6,7 nm; tab_sem_artefakte, Übersicht.
+      Noch nicht neu (warten auf netzwerke_diffusion.py, läuft): Abb. 41 3D-Spalte (nur 3 von 9 Gauss-Zuständen), tab_3d_kennwerte,
+      tab_laengenskalen, abb_laengenskalen_*.
+- [x] Nutzer 2026-12-10 („BSE - SE getrennt auswerten“, „PT 1.3 nm“, „FRAP 25 mg“, „r_f 10 nm“, zur Zuverlässigkeit von 50kx_014/SE:
+      „weiß ich auch nicht“): GD_PT_COATING_NM = 1,3 (tab_sem_artefakte: 2,6 nm auf den Durchmesser); GD_FRAP_CONC_MG_ML = 25 (FRAP-Zeile
+      „FRAP, 25 mg/mL“; ξ 64 nm mit r_f 5); 3D-Zeilen in tab_laengenskalen, abb_laengenskalen(_linear), abb_laengenskalen_streckung(_linear)
+      je Konzentration getrennt nach BSE und SE (tab_laengenskalen.SIGNALS, Gruppen von tab_3d_kennwerte); Höhe 4,2 / 3,6 in (PROPOSED).
+      Log-Fassungen mit der alten tab_3d_kennwerte.csv (02:50, noch 11 Netzwerke) geprüft; abb_laengenskalen_linear bricht damit ab
+      (SE +30 % bis 211 nm von 50kx_014, das GD_MAX_PIXEL_NM ausschließt) → nach Ende von netzwerke_diffusion.py tab_3d_kennwerte und
+      alle_grafiken.py laufen lassen. r_f: Konfiguration hat 5 nm (Nutzer 2026-12-09, SPT ξ = 22 nm); Antwort „r_f 10 nm“ widerspricht →
+      nicht geändert, Rückfrage.
+- [ ] Offen: Bildaussagen „drei Größenordnungen“/„30 %“ umformulieren (Frage 8); r_f 5 oder 10 nm (s. o.); FWHM: 81 Rods an der unteren
+      (4,1 nm), 155 an der oberen Grenze (16,5 nm); Zuverlässigkeit der SE-Rekonstruktionen offen (Nutzer weiß es nicht).
+
+## A29. Renderer mit Verdeckung, ganzes Bild 013 (2026-12-02)
+
+Nutzer 2026-12-02: „Die Helligkeit der Fasern kann sich über Z nicht addieren … immer nur die oberste Faser darf ihr komplettes Profil
+zeigen. Die anderen werden geometrisch abgeschnitten … abbrechen lassen bei ± 9 nm … s bleibt einheitenlos zwischen 0 und 1“;
+„nehmen wir die Okklusion mit rein und simuliere nun das gesamte Bild. Und zeige den Z-Verlauf.“
+
+- [x] Renderer I = s I_max exp(−½ (d/σ(s))²), |d| ≤ 9 nm; σ(s) = 4,42 + 4,13 s^1,43 nm (relativer Fit an 400 Profile); I_max = 56 841
+      (hellste Achsenstelle); Parameter OCC_* in config.py. Methodenbilder examples/Methodenteil_Bilder (glocken_renderer, verdeckung_demo,
+      native_z_verteilung).
+- [x] recon/occlusion_full.py (harte und weiche Verdeckung, Fit von s je Knoten, L-BFGS, GPU); Tests test_occlusion_* bestanden;
+      scripts/reconstruction/occlusion_reconstruction.py → OCC_OUT (ROD_OUT/occlusion_recon).
+- [x] Lauf ganzes Bild (803 Rods, 2316 Knoten, 52 s GPU): χ²/Pixel 7,66 (Start 11,6; V2 mit Hintergrund 4,11); Pixel > 9 nm von jeder
+      Achse (7,8 %) im Mittel 7 700 counts, χ²/Pixel 34 → ohne Hintergrund nicht erklärbar. s je Länge Median 0,56 (5–95 %: 0,13–0,93);
+      55 Knoten < 0,02, 122 > 0,98; Spanne von s entlang eines Rods Median 0,20.
+- [x] Nutzer 2026-12-02: Ränder dunkler UND transparent; Transparenz ab halber Helligkeit, linear 1 → 0 in 2 nm; Zusammensetzung
+      „over“ von der obersten Faser (größtes s) bis zum glatten Hintergrund B (OCC_MODEL = "alpha"). σ(s) neu: 3,98 + 4,74 s^1,67 nm
+      (Hintergrund je Profil frei; RMS-Median 2 551). AlphaScene/fit_alpha + 2 Tests (bestanden). Ganzes Bild (alpha/, 132 s GPU):
+      χ²/Pixel 5,55 (Schnitt-Modell 7,66, V2 4,11); s je Länge Median 0,58; B 5/50/95 % = −1 751 / 6 639 / 17 329 counts.
+      Ergebnisse des Schnitt-Modells nach occlusion_recon/cut/ verschoben.
+- [x] Nutzer 2026-12-02: Transparenz ab 2/3 der eigenen Spitze, linear 1 → 0 in 3 nm (Test 1/3 + 3 nm: Profile schlechter, RMS
+      2 807). σ(s) = 3,96 + 4,43 s^1,39 nm, RMS-Median 2 321. Ganzes Bild: χ²/Pixel 5,00 (1/2 + 2 nm: 5,55, jetzt in
+      alpha_onset0.5_ramp2/); s je Länge Median 0,58. Methodenbild auch als PDF.
+- [x] Varianten ganzes Bild (transparenz_varianten.png): Schnitt 7,66, 1/3 + 3 nm 8,68, 1/2 + 2 nm 5,55, 2/3 + 3 nm 5,00 χ²/Pixel.
+      Vergleich mit V1 (vergleich_v1_*.png, 4×4 gebinnt, V1-Varianz): χ²/Pixel V1 9,27, Okklusion 2/3 15,76; s gegen V1-Tiefe
+      Spearman −0,88 (je Rod −0,90, entlang der Rods Median −0,88); z ≈ 6,0 − 17,0 ln s nm (Median |Abw.| 2,7 nm; V1 λ = 10,4 nm).
+- [x] Nutzer 2026-12-02: Kern bleibt voll deckend (kein α_max < 1); Tiefe z = 6,0 − 17,0 ln s nm (OCC_Z_MAP). Tiefenverteilung
+      (tiefe_aus_s.png): z Median 15,1 nm, 5–95 % 7,1–39,8 nm (V1: 13,3 nm, 6,8–39,7 nm); 0,27 % der Länge bei s < 0,02 (z = 72,5 nm
+      abgeschnitten). 3D-Netz mit z: OCC_OUT/alpha/rods_z.json.
+- [x] Nutzer 2026-12-02: Tiefe aus den charakteristischen Stufen an Kreuzungen (Δz = 2 r_f = 10 nm, r_f = 5 nm) statt aus V1.
+      155 X-Kreuzungen (stufen_kreuzungen.py): q = ln(s_oben/s_unten) mit zwei Gipfeln 0,16 und 0,65; 0,65 als 10-nm-Stufe →
+      z = −15,4 ln s nm (λ 14,6–16,3 nm, Bootstrap), Nullpunkt s = 1 (vorgeschlagen). Tiefe Median 8,2 nm, 5–95 % 1,0–30,6 nm.
+- [x] Nutzer 2026-12-02: Lücken ≤ 12 nm bei ≤ 15° schließen + XY-Lage mit dem Renderer anpassen (--join-xy, alpha_join_xy/):
+      10 Verbindungen (803 → 793 Rods), Verschiebung |δ| Median 1,2 nm, 469 von 2316 Knoten an der Grenze 3 nm; χ²/Pixel 4,21
+      (vorher 5,00; V2 4,11). Kreuzungen 195: Gipfel q 0,12 / 0,66 → λ = 15,3 nm (vorher 15,4). Tests: join, XY-Verschiebung.
+- [x] Nutzer 2026-12-02: Lücke 15 nm (auch an Kreuzungen), 15° auch für die Überbrückung, Hintergrund 0 (OCC_BG_MODE = "zero").
+      Lauf alpha_join_xy_bgzero: 12 Verbindungen, χ²/Pixel 7,42, 32 % der Knoten an der 3-nm-Grenze; Vergleich Hintergrund ≥ 0
+      (alpha_join_xy_bgnonneg): χ²/Pixel 4,23. Diagnose: 1 614 Endpaare ≤ 15 nm, 128 gegenüberliegend (≤ 15°), nur 11 mit Brücke
+      ≤ 15°; 1 242 von 1 606 Enden liegen ≤ 6 nm an einer anderen Faser. Abbildungen xy_und_rendering_*.png.
+- [x] Nutzer 2026-12-02: Stützstellen alle 4 nm, Hintergrund ≥ 0, Verbinden bis 45° (Lücke 15 nm), Verschiebung bis 7 nm.
+      Lauf alpha_join_xy_bgnonneg: 162 Verbindungen (803 → 641 Rods), 9 754 Knoten, χ²/Pixel 2,66; Linien teils zickzackförmig,
+      9 % der Knoten an der 7-nm-Grenze, 554 Knoten s > 0,98. Kreuzungsstufen (s der unteren Faser 12 nm neben der Kreuzung):
+      352 Kreuzungen, Gipfel 0,12 / 0,47 (Schulter) → λ 21,4 nm, instabil; OCC_Z_MAP unverändert.
+- [x] Nutzer 2026-12-02: keine Knicke, XY nur als starre Verschiebung je Faser, |dx|, |dy| ≤ 3 nm (OCC_SHIFT_MODE = "translate").
+      Lauf alpha_join_xy_bgnonneg_translate: χ²/Pixel 3,33 (per-Knoten-Verschiebung 2,66 mit Zickzack); Test test_occlusion_xy_translation_recovered.
+- [x] Methodentext (LaTeX): examples/Methodenteil_Bilder/methode_rekonstruktion.tex.
+- [x] Batch aller 20-mg-CPT-Bilder (scripts/reconstruction/occlusion_batch.py → OCC_OUT/batch): Rendering, Volumennetz (TIFF), HyPoPy-Schnitte
+      (11 Bilder, 2026-12-02). Korrektur: Stäbchenteile außerhalb des Bildfelds (s ohne Daten → Boden 0,02, z = 60 nm) gingen in
+      Schichttiefe und Volumen ein → jetzt nur Teile im Feld (`in_field`), neu gerechnet mit `--pores-only`. χ²/Pixel 2,0–4,6
+      (80kx/350kx/500kx), 7,9–10,9 bei 014 (50kx, 5,4 nm/px), 016 (3,4 nm/px), 004, 006.
+- [x] Faservolumen über die Tiefe (scripts/reconstruction/occlusion_depth_profile.py → OCC_OUT/batch/tiefenprofil, HTML_Seiten/29):
+      φ(z) je 1-nm-Scheibe der Zylinder (r = 5 nm). Alle Bilder: z50 5–9 nm, z99 37–56 nm, z50/z99 0,15–0,23 (gleichverteilt ≈ 0,5),
+      70–87 % des Volumens in den obersten 15 nm, φ_max 0,35–0,50 bei 4–7 nm → Tiefen oben verdichtet (Nutzer will ≈ Gleichverteilung).
+- [x] Vergleich 013 (examples/Methodenteil_Bilder/tiefenprofil_v1_vergleich.py, gleiche 803 Stäbchen): ln-Gesetz z50/z99 0,17;
+      V1 0,05 (z50 16 nm, 7 % des Volumens tiefer als 80 nm, bis 502 nm); gleichverteilt z = Z(1−F(s)), Z = 50 nm: 0,49.
+      s(z) der Gleichverteilung ≈ exp(−(z/36 nm)^1,38) (oben flach). Kreuzungen ≥ 2 r_f: ln 28 %, gleichverteilt (Z = 50) 65 %;
+      Z = 2 r_f / Median ΔF = 36 nm. Seite 29 enthält die drei 013-Netze.
+- [ ] Offen (Nutzer): Tiefengesetz s(z) (exponentiell / gestreckt exponentiell / rangbasiert gleichverteilt) und seine Tiefe Z.
+      2026-12-03: Nutzer findet „Verdeckung gleichverteilt“ am besten.
+- [x] Durchdringung und Poren 013 (examples/Methodenteil_Bilder/tiefe_gleichverteilt_poren.py; occlusion_full.rank_depth,
+      rod_contacts mit Tests; occlusion_batch.pores_xyz). Batch-Netz 013: X-Kreuzungen mit Durchdringung ln 197, gleichverteilt 181
+      (Median ≈ 9 nm); Ursache: verdeckte Stützstellen der unteren Faser behalten den Startwert = s der oberen Faser (88 % der
+      X-Kreuzungen; s unten an der Kreuzung 0,72 statt 0,55 daneben). Verdeckte Spanne ±12 nm linear interpoliert: gleichverteilt
+      181 → 52, ln 197 → 108. Volumenüberlapp 8–10 %. Poren (alle Schnitte): ln LT 37,2 / EDM 48,7 nm; gleichverteilt LT 31,6 /
+      EDM 40,0 nm; gemessen 2D LT 28,9 (lose) / 19,2 (restr.), EDM 30,5 nm.
+- [x] Seite 29: 3D-Darstellung wie Seite 01 (Viridis, MeshStandard, Messbild als Boden, z-Überhöhung 3×).
+- [x] Seite 30 (examples/Methodenteil_Bilder/vergleich_ausschnitte_v1.py): segmentierte Ausschnitte 1–4 von 013, V1 (Seite 01)
+      gegen Batch-Netz 013. 18/21 V1-Stäbchen ≥ 80 % gefunden, Δxy Median 1,0 nm (schlecht: 1-R1, 1-R4, 4-R8 am Rand der
+      unsegmentierten hellen Struktur). z gleichverteilt: Versatz +19,7 nm, Steigung 1,13, ρ Stäbchen 0,96, |Δz| nach Versatz 1,4 nm;
+      ln: Versatz −1,9 nm, Steigung 0,92, ρ 0,97, 1,7 nm. χ²/px V1 → jetzt: 2,4→4,7 | 2,5→1,8 | 2,7→1,4 | 9,3→2,5.
+- [x] Stützstellen, Profilform, Versatz (2026-12-03; examples/Methodenteil_Bilder/stuetzstellen_vergleich.py, profil_v1_vs_jetzt.py,
+      occlusion_batch.py --knot-nm → OCC_OUT/batch_knots10, batch_knots20; Seite 31). V1 hat 2–4 Spline-Knoten je Stäbchen (≈ 15–22 nm),
+      also weniger als jetzt (4 nm). 013 mit 4/10/20 nm: χ²/px Bild 3,57/3,81/4,33, Ausschnitte überall schlechter mit weniger Knoten;
+      z gegen V1 nach Versatz + Skala (gleichverteilt, Stäbchenmittel) 2,4/2,1/1,7 nm; Kreuzungen > 3 nm tief (gleichverteilt) 333/269/188;
+      Poren LT 37,2/39,1/43,2 nm. Profile (400, 013): V1-Gauß σ = 4,22 nm RMS/Peak 6,1 %, jetzt σ(s) 7,3 %; σ frei: 5,5 / 5,8 %;
+      freies σ wächst in beiden Formen mit s (V1-Form 3,6 → 6,1 nm). Gleichverteilt nach Versatz + Skala (z_V1 ≈ 0,72 z − 7 nm):
+      Stäbchen-RMS 2,4 nm (ln 2,9); 15/210 Paare (ln 13) umgekehrt, alle mit V1-|Δz| ≤ 2,5 nm (Median 0,5).
+- [x] V1-Intensitätsfunktion im Verdeckungs-Renderer (2026-12-03; AlphaScene profile="v1", OCC_PROFILE/OCC_V1_*, Test
+      test_occlusion_v1_profile_stroke_and_fit; occlusion_batch.py --profile v1 → OCC_OUT/batch_v1; examples/Methodenteil_Bilder/
+      profil_v1_013_vergleich.py): 013 χ²/px 3,57 → 2,99; Ausschnitte 4,75/1,79/1,35/2,47 → 4,16/1,18/1,19/1,73 (V1: 2,39/2,47/2,69/9,34);
+      z gegen V1 (ln) Versatz −0,25 nm, Steigung 1,04; LT/EDM 3D 44,1/57,7 nm (vorher 37,2/48,7).
+- [x] Glocke V3 an V1 angleichen, Formel unverändert (Nutzer 2026-12-10; examples/Methodenteil_Bilder/glocke_v1_angleichen.py,
+      occlusion_full.alpha_profile/fit_alpha_profile, GLOCKE_V1_*, Test test_alpha_profile_matches_scene_and_fit_recovers_params,
+      HTML_Seiten/35): eine Fibrille, 200 Tiefen z −5,1 … 32,4 nm (alle V1-Knoten), V1 = rod_terms "lin" (A0 48 799, σ 4,22, k ≈ 0),
+      s = A(z)/I_max; Fit relativ zum Maximum jeder V1-Glocke über B = 0 und B = 7 421 (V3-Median 013). Vorher 11,7 %; nur σ(s) frei
+      (onset 2/3, Rampe 3 nm) 8,2 %; alle frei ≡ k = 0: σ = 11,64 nm, onset 0,9958 (x_t 1,07 nm), Rampe 8,96 nm → 2,1 % (V3 bildet V1s
+      konstante Farbe + Gauß-Deckkraft mit breiter Farbglocke + linearer Rampe nach, Glocke wird zeltförmig). Nur B = 0: exakt
+      (σ 4,22, Transparenz aus), über B = 7 421 dann 36 %. Nicht in OCC_* übernommen.
+- [x] Nutzer 2026-12-10 (C „eckig“, σ 11,64 zu groß → Rampe als Ursache bestätigt; „Angleichen ohne die Alpha-Rampe … mit einem
+      Background … Alpha nachträglich … ± 8 nm und bis 10 nm von 1 auf 0“): occlusion_full.fit_gauss_sigma_law (B + (s I_max − B) Gauß),
+      onset_for_distance; Test test_gauss_sigma_law_fit_and_alpha_distance; GLOCKE_V1_FIT_BACKGROUND/ALPHA_FULL_NM/ALPHA_ZERO_NM.
+      Schritt 1 über B = 7 421: σ = 4,2224 nm, k = 0 (exakt, = V1). Schritt 2: onset 0,1662 (x_t = 8 nm), ramp 2 nm. Fehler gegen V1:
+      B = 0 2,3 % (vorher 13,0), B = 7 421 18,9 % (vorher 10,4): bis 8 nm deckt V3 voll, V1 lässt B mit (1 − g) durch → dunkler Saum
+      4–10 nm bei s < 0,79 (78 % der Tiefen), bis 6 470 counts unter V1. Nicht in OCC_* übernommen.
+- [ ] Offen (Nutzer): Ergebnis σ 4,22 / α 8→10 nm als Standard in OCC_*? Dunkler Saum über hellem Hintergrund akzeptabel?
+- [x] Nutzer 2026-12-10 („simpleren Term … .tex“; „bisherige Renderer-Bilder löschen“; „muss jetzt s(z) angeglichen werden? Minimalbeispiel
+      V1 / jetziges V3 … Ausschnitte 013-1 und 013-4“): examples/Methodenteil_Bilder/glocke_v3_formel.tex (stückweise Form, kompiliert);
+      gelöscht: Methodenteil_Bilder/glocken_renderer*.png/.pdf (alte σ(s)-Glocke und onset-1/3-Variante; Daten .json/.csv bleiben) und die
+      veralteten Vergleichsbilder in glocke_v1_angleichen/. OCC_GLOCKE_* (σ 4,2224, k 0, onset 0,1662, Rampe 2 nm) und
+      occlusion_batch.py --profile glocke → OCC_OUT/batch_glocke; Vergleich examples/Methodenteil_Bilder/lage_v1_v3_glocke.py
+      (HTML_Seiten/36).
+      Ergebnis: ganzes Bild 013 mit Glocke χ²/Pixel 15,1 (alte Glocke 3,57; voll deckender Kern bis 8 nm). Ausschnitte 1+4, 17 V1-Stäbchen,
+      1 052 Punkte, Δxy Median 0,9 nm. s_V3 = 1,24 × s_V1 (Median; Steigung 1,06, +0,07). z: log-Gesetz Versatz −3,6 nm, Steigung 1,00,
+      RMS 6,4 nm (Stäbchen −2,7 / 5,2); V1-Gesetz z = D(1 − s I_max/A0) −2,4 nm, 1,06, 5,4 (Stäbchen −3,7 / 4,9); gleichverteilt +17 nm.
+- [ ] Offen (Nutzer): s(z) anpassen? (log und V1-Gesetz fast gleich gut, beide ~3 nm zu flach); χ² 15 statt 3,6 mit der Glocke akzeptabel?
+- [x] Würfel von sechs Seiten (2026-12-03; scripts/reconstruction/occlusion_cube_views.py, recon/cube_views.py mit Tests; CUBEVIEW_*;
+      Ausgabe CUBEVIEW_OUT; Seite 32). Kalibrierter Würfel (CUBE_STATE) bis 150 nm gerendert, Vorwärtsgesetz exp (λ 15,36) bzw. gestreckt
+      (36 nm, 1,38), beide Profile, Rekonstruktion wie Messbild, Abgleich über die oben liegende Faser. Sechs Fits: λ ±1 nm; exp wird
+      wiedergefunden (V1-Profil λ 15,5, a −0,1, Median |Δz| 1,2 nm, s-Boden ab ~55 nm). KS der s-Verteilung zu 013: gestreckt 0,08–0,12,
+      exp 0,31–0,36 → Würfel stützt das gleichmäßigere Gesetz. Lückenfüllung: s-Interpolation unter Kreuzungen hilft nicht (auch Orakel);
+      Verbinden 15 nm/45°: Präzision 33–36 %, Trefferquote 4 %; ≤ 5 nm: 49–69 %; echte Lücken Median 18–21 nm, Winkel ~89°, Ursache
+      verdeckt 15–24 % / tief 26–44 % / sonst; erkannte Länge folgt der Verdeckung (90 % bis 15 nm, 46–57 % bei 45–50 nm).
+- [ ] Offen (Nutzer): V1-Profil als Standard; Tiefengesetz gestreckt/gleichverteilt statt ln, ggf. iterative Anpassung von z0, β im
+      Würfel an die s-Verteilung von 013; Verbinden auf ≤ 5 nm oder nur mit Bildbeleg; keine s-Interpolation unter Kreuzungen; Poren-
+      tiefe (Schicht begrenzen / 1/p(d)-Ergänzung / Würfel darunter); Würfel-Annahmen (Hintergrund 0, Kontaktbrücken weg, Feld 300 nm).
+- [ ] Offen (Nutzer): Stützstellenabstand (4 nm passt das Bild besser, 10–20 nm glatter in z, weniger Durchdringung); konstantes σ
+      wie V1 oder σ(s) (σ(s) folgt den freien Breiten, V1-Form mit Deckkraft g passt die Flanken besser).
+- [ ] Offen (Nutzer): verdeckte Stützstellen interpolieren (±12 nm oder „vollständig verdeckt“) und Rest-Durchdringung lösen
+      (untere Faser lokal auf ≥ 2 r_f absenken? Verbindungsstellen ausnehmen?).
+- [ ] Offen (Nutzer): Tiefenregel „jede Kreuzung ≥ 2 r_f“ → λ = 2 r_f / min q; min q ≈ 0 (013: 0,0002) → λ unbrauchbar groß;
+      Auswahl der zählenden Kreuzungen (Rauschgrenze/Quantil) nötig. λ global aus 013 vs. pro Bild; Feldgröße; I_max-Regel;
+      014/016 im Batch?; welches HyPoPy-Maß berichtet wird.
+      gegen gemessene 2D-HyPoPy-Werte. Feld je Bild 829 × 553 nm (vorgeschlagen), I_max je Bild aus den Achsen.
+- [ ] Offen beim Nutzer: welcher Gipfel ist die 10-nm-Stufe (0,65 gewählt; 0,16 wären 2,5 nm), Nullpunkt der Tiefe.
+- [ ] Offen beim Nutzer: Hintergrund ≥ 0 erzwingen?, tiefere nicht erkannte Fasern (Restbild: rote Grate neben den Fasern),
+      simulierte Fasern zu breit (blau auf den Fasern), I_max, Form von σ(s), oberste = größtes s, Abbildung s → z, Konvergenz
+      (jede β-Stufe 300 Iterationen ausgeschöpft), 53 Knoten s < 0,02 / 128 > 0,98.
+
 ## A28. Vereinfachung des Rod-Renderers und Refit, nur Bild 013 (2026-11-24)
 
 Auftrag wörtlich und Lesart: docs/task_rod_renderer_simplification.md (Plan + Tab „Programmierauftrag“). Zwei neue Workflows, angehängt

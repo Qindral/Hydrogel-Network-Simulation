@@ -29,7 +29,7 @@ include = ["hydrosim", "hydrosim.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-hydrosim = ["README.md", "recon/README.md"]
+hydrosim = ["README.md", "recon/README.md", "printing/README.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

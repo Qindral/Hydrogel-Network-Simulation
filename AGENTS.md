@@ -46,8 +46,9 @@ measured SEM pore analysis.
 ```text
 src/hydrosim/       scientific implementations; stable imports hydrosim.*
   recon/            initialization, rendering, depth fit, uncertainty, structure, reports
+  printing/         print models + BSE/SE joint fit and iterative fibres they print (own area, 2026-12-10)
 scripts/            47 migrated entrypoints (52 workflow variants) + 2 added 2026-11-20 + 2 added 2026-11-24 (tests/fixtures/workflow_additions.json)
-  reconstruction/   reconstruction/calibration/GUI
+  reconstruction/   Torch (V1) pipeline, calibration, GUI; Gauss (V3) batch occlusion_batch.py
   validation/       diagnostics and synthetic checks
   networks/         generators and calibrated cubes
   expansion/        isotropic/z expansion; diffusion variants in expansion_diffusion.py
@@ -55,11 +56,15 @@ scripts/            47 migrated entrypoints (52 workflow variants) + 2 added 202
   pores/            slab pores; both threshold workflows in threshold_user_rule.py
   analysis/         chapter crops and parameter comparisons
   figures/          cache reports; network_report and transport_report profiles
-  printing/         printable models
+  printing/         printable models; BSE/SE joint fit and iterative fibres feeding sem_print_model (2026-12-10)
   historical_fits/  reproducible historical densification workflows
+  netzwerke/        Torch (V1, archive) / Gauss (V3, standard) networks, comparison, diffusion lambda series (2026-12-10)
+  grafiken_data/    figures and tables of the Data chapter (alle_grafiken.py)
+  grafiken_methoden/ figures and text of the Methods chapter (alle_grafiken.py)
 tests/              known-answer, architecture and portable migration contracts
 docs/               methods, tasks and complete migration ledger
 examples/           synthetic example without private data
+obsolete/           retired scripts, renderers and their tests (not run, not maintained; see obsolete/README.md)
 pyproject.toml      package/build metadata
 PLAN.md             current state and next steps
 ```

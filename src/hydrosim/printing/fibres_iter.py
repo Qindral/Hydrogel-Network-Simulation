@@ -27,7 +27,8 @@ import numpy as np
 import torch
 
 from .. import config as C
-from hydrosim.recon import data, fibrils as FB, joint as JT, renderer_sparse as SP
+from hydrosim.recon import data, fibrils as FB, renderer_sparse as SP
+from hydrosim.printing import joint as JT
 import hydrosim.recon.backend_full as B
 
 
@@ -217,7 +218,7 @@ def make_fit(img_b, img_s, noise_b, noise_s, rods, knots0, state, eta0=None):
 
 def prune(fit: JT.JointFit, rods, n_bins, log=print):
     """Delta F of hiding each fibre; returns indices to keep and the deltas."""
-    from . import model as M
+    from hydrosim.recon import model as M
     D_hide = 3.0 * M.scale(C.RECON_FULL_LAW)
     x = fit.pack()
     F0 = float(fit.objective(x).detach())

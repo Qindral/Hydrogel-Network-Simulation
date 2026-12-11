@@ -154,7 +154,7 @@ RECON_AUTO_ROUNDS = 80                       # PROPOSED, most rounds of z step /
 RECON_AUTO_STOP_REL = 1e-3                   # PROPOSED, stop when the objective of the whole crops changes less than this in a round
 RECON_AUTO_BRIDGE_MAX_NM = 15.0              # decided by user, 2026-11-12 ("als distanz würde ich 15 nm machen"): longest gap that is bridged
 RECON_AUTO_BRIDGE_BRIGHT = True              # decided by user, 2026-11-12 ("ich finde 2 sehr gut"): a gap is bridged only where the image along
-                                             # the bridge is bright (the fibril lies under another one), recon/fibres_iter.bright_bridge
+                                             # the bridge is bright (the fibril lies under another one), printing/fibres_iter.bright_bridge
 RECON_AUTO_BRIDGE_REL = 0.9                  # PROPOSED, 'bright' = the 10 % quantile of the smoothed image along the bridge is at least this
                                              # share of the darker of the two fibril ends
 # -- the same calibration on the whole image (user, 2026-11-13: "evtl ändert sich das mit einer Eichung auf größerer Fläche");
@@ -663,36 +663,197 @@ D13_OUT = OUTPUT_ROOT / "sem013_diffusion"   # PROPOSED
 
 # -- Simplification of the rod renderer and refit with additional rods (user plan of 2026-11-24 with the "Programmierauftrag",
 #    docs/task_rod_renderer_simplification.md; user: "wende nur auf dem sem013 an"): phases A-C on image 013, phase D (further images)
-#    not run; scripts/reconstruction/rod_renderer_simplification.py, recon/rod_models.py, recon/rod_protocol.py, recon/rod_compare.py --
+#    not run; obsolete/scripts/reconstruction/rod_renderer_simplification.py, recon/rod_models.py, recon/rod_protocol.py, recon/rod_compare.py; entries
+#    used only there removed 2026-12-10 (obsolete/config_entfernt_2026-12-10.md) --
 ROD_OUT = OUTPUT_ROOT / "rod_renderer_013_image"   # PROPOSED (runs/<name>/, compare/<a>__vs__<b>/, B1_profile/); the crop runs of
                                              # 2026-11-24 stay in OUTPUT_ROOT/rod_renderer_013 (superseded)
-ROD_IMAGE = RECON_ORIGINAL                   # decided by user, 2026-11-24 ("wende nur auf dem sem013 an")
-ROD_LINES = "automatic"                      # decided by user, 2026-11-25 ("es sollen immer die automatisch detektierten Fibrillen benutzt
-                                             # werden, nicht mehr die vorsegmentierten"): RECON_BATCH_OUT/<image>/cache/centrelines.pkl,
-                                             # unlinked (RECON_AUTO_LINK), rods >= RECON_FULL_MIN_LENGTH_NM, on the whole image
-ROD_BIN = RECON_IMG_BIN                      # decided by user, 2026-11-11 (binning of the whole-image renderer fit, renderer_calibration_image)
 ROD_DEVICE = "cuda"                          # decided by user, 2026-11-25 ("außerdem soll auf dem GPU gerechnet werden")
-ROD_BETA = 1.0                               # PROPOSED, not approved (plan section 7: "beta frei oder fest auf 1"): fixed at 1 (projected
-                                             # thickness / volume emission), the status-quo comparison value
-ROD_SEED = 0                                 # from the plan (YAML example "seed: 0"): draw of the control group of rods
-ROD_THREADS = 8                              # PROPOSED, torch CPU threads per run (CPU parts; the fit itself runs on ROD_DEVICE)
-ROD_OPTIMIZER = {"name": "lbfgs", "max_iter": 400, "alternations": 3}   # from sem_rod_calibration_iter1.shape_comparison (status-quo
-                                             # recipe: 3 x (renderer step, z step) + joint step, L-BFGS strong Wolfe, 400 iterations each);
-                                             # the plan's example names adam: L-BFGS kept (deterministic, identical to the status quo)
-ROD_DZ_LIMIT_NM = 1.0                        # PROPOSED, not approved ("|dz| <= wenige nm"); criterion per rod |dz| <= max(ROD_DZ_LIMIT_NM,
-                                             # z sd of Referenz+) (Programmierauftrag section 7)
-ROD_HYBRID_RHO = 0.7                         # from the plan (B4: cylinder only for rods with rho = r / sigma above this)
-ROD_K_SELECT = 5                             # from the Programmierauftrag (k rods per selection rule of the diagnostic figures, default 5)
-ROD_REFIT = {"add_rod_min_dbic": 10.0,       # PROPOSED, not approved (the plan's example threshold): dBIC of a new rod
-             "add_rod_min_contrast": 1.0,    # PROPOSED, not approved: median net signal of the new rod on its axis / detector sd (as
-                                             # RECON_FULL_PRUNE_SD of the whole-image fit)
-             "max_new_rods": 30,             # PROPOSED, not approved (whole image, 773 rods; 10 on the crops)
-             "max_candidates": 60,           # PROPOSED, candidates tested at most (accepted + rejected)
-             "scales_sigma0": [1.0, 1.5, 2.0, 3.0],   # PROPOSED, ridge-filter scales x sigma0 (broad weak structures included)
-             "snr_min": 5.0,                 # PROPOSED, ridge peak (noise-normalised) for a candidate (white noise maxima reach ~4.5)
-             "stop_frac": 0.4,               # PROPOSED, a ridge is traced while its response exceeds this fraction of its peak
-             "min_length_nm": RECON_FULL_MIN_LENGTH_NM,   # from the whole-image fit (shorter rods dropped)
-             "z_max_nm": 40.0,               # PROPOSED, upper limit of the estimated start depth of a candidate
-             "parallel_dist_nm": 10.0,       # PROPOSED, C2: a new rod closer than this (median) to an existing one ...
-             "parallel_deg": 15.0}           # PROPOSED, ... and within this angle is flagged as a suspected model error
-ROD_RUN_C3 = True                            # PROPOSED (plan: optional): repeat the phase-C loop with Referenz+ (cylinder)
+
+# ══ Additions 2026-12-02 (appended; tests/fixtures/workflow_additions.json) ══
+
+# -- Whole-image renderer with occlusion (user, 2026-12-02: "Die Helligkeit der Fasern kann sich über Z nicht addieren ... immer nur
+#    die oberste Faser darf ihr komplettes Profil zeigen ... abbrechen lassen bei +- 9 nm ... s bleibt einheitenlos zwischen 0 und 1";
+#    "nehmen wir die Okklusion mit rein und simuliere nun das gesamte Bild"): recon/occlusion_full.py,
+#    obsolete/scripts/reconstruction/occlusion_reconstruction.py, scripts/grafiken_methoden/glocken_renderer.py --
+OCC_ALPHA_ONSET = 2.0 / 3.0                  # decided by user, 2026-12-02 ("bei 2/3 Imax soll es anfangen transparent zu werden"): the opacity
+                                             # alpha starts to fall where the brightness of the rod has fallen to this fraction of its own
+                                             # peak s I_max (earlier the same day: 1/2; trial 1/3)
+OCC_ALPHA_RAMP_NM = 3.0                      # decided by user, 2026-12-02 ("innerhalb von 3 nm"; before: 2 nm): alpha 1 -> 0 linearly;
+                                             # replaces the hard cut at 9 nm of the alpha model (2026-12-02)
+# core opacity: alpha = 1 up to the onset (decided by user, 2026-12-02: "Limit muss voll verdeckt bleiben"; no alpha_max < 1)
+OCC_Z_MAP = {"a_nm": 0.0, "lam_nm": 15.355}  # depth z = a - lam ln s (nm, larger = deeper). Rule decided by user, 2026-12-02: the
+                                             # characteristic brightness step at fibril crossings is a depth step of 2 r_f = 10 nm (r_f = 5
+                                             # nm); lam = 10 nm / q*, q* = 0.651 = the second peak of q = ln(s_up/s_low) at 155 X crossings
+                                             # (bootstrap 95 %: lam 14.6-16.3 nm), obsolete/methoden_exploration/stufen_kreuzungen.py.
+                                             # PROPOSED: the choice of that peak (the first, q = 0.16, would be 2.5 nm) and a = 0 (s = 1 on
+                                             # top; the steps fix only differences). Replaces 6.0 - 17.0 ln s (fit to V1, user: "so möchte
+                                             # ich das aber nicht")
+OCC_JOIN_GAP_NM = 15.0                       # decided by user, 2026-12-02 ("Die Lücken bei Kreuzungen sollen gestopft werden. Eigentlich ...
+                                             # 10 Nanometer ... dann machen wir daraus 15 Nanometer"; before: 12 nm): rods whose ends are at
+                                             # most this far apart are joined (gap bridged by a straight segment), also across crossings
+OCC_JOIN_ANGLE_DEG = 45.0                    # decided by user, 2026-12-02 ("lass ein großzügiges Verbinden zu, auch bis zu 45 Grad Winkel, es
+                                             # ist ein Konus in der z-Ebene"; before: 15 deg): largest angle between the two fibre directions
+                                             # and between each of them and the bridge
+OCC_JOIN_TANGENT_NM = 5.0                    # PROPOSED: end direction = chord over the last 5 nm of a rod
+OCC_SHIFT_MAX_NM = 3.0                       # decided by user, 2026-12-02 ("in X und Y Richtung maximal 3 Nanometer Verschiebungen"; before the
+                                             # same day 7 nm per knot, which built kinks): largest |dx| and |dy| of a rod in the XY fit
+OCC_SHIFT_MODE = "translate"                 # decided by user, 2026-12-02 ("Es sollen keine Knicke gebaut werden"): every rod is moved as a
+                                             # whole by (dx, dy) ("normal" = shift per knot along the line normal, the run before)
+OCC_KNOT_SPACING_NM = 4.0                    # decided by user, 2026-12-02 ("Stützstellen würde ich alle 4 nm machen"): knots of s and of the
+                                             # lateral shift every 4 nm along a rod (n = max(2, round(L / 4) + 1)), --join-xy runs
+OCC_BG_MODE = "nonneg"                       # decided by user, 2026-12-02 ("Hintergrund mindestens 0"; before the same day: "zero", which
+                                             # gave chi2/pixel 7.42 against 4.23): fitted smooth background >= 0 (softplus of the nodes)
+# -- All 20 mg/mL CPT images (user, 2026-12-02: "könntest du im Anschluss alle Bilder rendern ... gib mir sowohl das dreidimensionale
+#    volumetrische Fibrillnetz aus als auch die Ergebnisse von der Porengröße mit HyPoPy gemessen"): scripts/reconstruction/occlusion_batch.py
+OCC_BATCH_DIR = Path(r"E:\Daten Promotion Sicherung\SEM Hydrogel\Quantitative Auswertung\CPT")   # from user, 2026-12-02; read-only
+OCC_BATCH_PREFIX = "20mg_"                   # decided by user, 2026-10-13 (only 20 mg/mL; 42 mg/mL "uninteressant")
+OCC_BATCH_EXCLUDE = ("_Excample", "_Ladder") # PROPOSED: derived copies of 20mg_50nm_350kx_011 in the same folder
+OCC_BATCH_FIELD_NM = (829.0, 553.0)          # PROPOSED: central field of every image, the size of image 013 (same physical field)
+OCC_BATCH_IMAX_AVG_NM = 10.0                 # PROPOSED: I_max of an image = largest mean over this length of the smoothed image along the
+                                             # centre lines (as the 10 nm sections that gave OCC_I_MAX for 013)
+OCC_BATCH_Z_CUTS = (0.25, 0.5, 0.75)         # PROPOSED: HyPoPy z cuts at these fractions of the slab depth
+OCC_TUBE_RADIUS_NM = 5.0                     # decided by user, 2026-11-25 ("r_f = 5 nm"), 2026-12-02 (10 nm fibril, 1.3 nm Pt coating)
+OCC_PROFILE = "glocke"                       # decided by user, 2026-12-10 ("mit dem neuen Glockenrenderer ... V3 soll aber als standard
+                                             # sein"): alpha profile with OCC_GLOCKE_*; before: "alpha" (PROPOSED). Intensity function of the occlusion renderer, "alpha" (sigma(s), cut opacity) or "v1"
+                                             # (user, 2026-12-03: "die Intensitätsfunktion des Renderers an V1 angleichen ... schmaler");
+                                             # occlusion_batch.py --profile v1 compares, the default stays until the user decides
+OCC_V1_SIGMA_NM = 4.2224                     # from RECON_OUT/crop_1.json (sigma0 of the stäbchen renderer, iteration 1 = HTML page 01; k ~ 0)
+# -- bell of V3 (alpha profile) fitted to the bell of V1 (user, 2026-12-10: "eine Fibrille verschiedener z Lagen von min bis max simulieren
+#    und mit V1 das resultierende Gausprofil damit dann V3 angleichen ... Die Formel soll sich nicht verändern, aber die Parameter";
+#    scripts/grafiken_methoden/glocke_v1_angleichen.py, occlusion_full.fit_alpha_profile) --
+GLOCKE_V1_CROP = "crop_1.json"               # from RECON_OUT: V1 renderer (A0, sigma0, k, law "lin", D = 33 nm), the same for all crops
+GLOCKE_V1_N_Z = 200                          # PROPOSED: depths of the fitted fibril, evenly from the shallowest to the deepest V1 knot (RECON_OUT)
+GLOCKE_V1_N_CURVES = 44                      # as glocken_renderer.N_CURVES (set by user, 2026-12-01): bells drawn per panel
+GLOCKE_V1_D_MAX_NM = 15.0                    # PROPOSED: bells compared over |d| <= 15 nm (V1 reach 3.5 sigma = 14.8 nm)
+GLOCKE_V1_D_STEP_NM = 0.05                   # PROPOSED
+GLOCKE_V1_BACKGROUNDS = (0.0, 7421.0)        # PROPOSED: bells over black and over the median background of V3 on image 013 (bg_p50 of
+                                             # OCC_OUT/batch/20mg_50nm_500kx_013/summary.json); the second fixes the transparency
+GLOCKE_V1_FIT_BACKGROUND = 7421.0            # decided by user, 2026-12-10 ("ohne die Alpha-Rampe ... mit einem Background"): the Gaussian of V3 is
+                                             # fitted without opacity over this background (value PROPOSED: V3 median background of 013)
+GLOCKE_V1_ALPHA_FULL_NM = 8.0                # decided by user, 2026-12-10 ("Alpha ... nachträglich wieder eingesetzt ... bei plus minus 8 nm und
+GLOCKE_V1_ALPHA_ZERO_NM = 10.0               # bis 10 nm von 1 auf 0 abfallen"): alpha = 1 for |d| <= 8 nm, linear to 0 at 10 nm
+OCC_GLOCKE_SIGMA_LAW = {"sigma0": OCC_V1_SIGMA_NM, "k": 0.0, "g": 1.0}   # from glocke_v1_angleichen.py (2026-12-10): Gaussian of V3 fitted
+                                             # to V1 without the ramp over GLOCKE_V1_FIT_BACKGROUND -> sigma = V1 sigma, k = 0 (g irrelevant)
+OCC_GLOCKE_ONSET = float(np.exp(-0.5 * (GLOCKE_V1_ALPHA_FULL_NM / OCC_V1_SIGMA_NM) ** 2))   # = 0.1662: alpha starts at 8 nm (user)
+OCC_GLOCKE_RAMP_NM = GLOCKE_V1_ALPHA_ZERO_NM - GLOCKE_V1_ALPHA_FULL_NM                      # = 2 nm: alpha 0 from 10 nm (user)
+                                             # the three OCC_GLOCKE_* are used with occlusion_batch.py --profile glocke; OCC_PROFILE,
+                                             # OCC_SIGMA_LAW, OCC_ALPHA_ONSET, OCC_ALPHA_RAMP_NM stay until the user decides
+# -- occlusion renderer, further parameters (2026-12-02/03; the cube-view entries CUBEVIEW_* were removed 2026-12-10,
+#    obsolete/config_entfernt_2026-12-10.md) --
+OCC_BG_SPACING_NM = 50.0                     # PROPOSED: node spacing of the smooth background B (as gauss_linear_recon, 2026-11-25)
+OCC_I_MAX = 56841.0                          # PROPOSED, not approved: largest axis peak of image 013 (counts; scan of the 10 nm sections
+                                             # along all automatic centre lines, obsolete/methoden_exploration/native_z_verteilung.py)
+OCC_SIGMA_LAW = {"sigma0": 3.9567, "k": 4.4313, "g": 1.3944}   # PROPOSED, not approved: sigma(s) = sigma0 + k s^g (nm), relative
+                                             # least-squares fit to the 400 section profiles in the alpha model (onset 2/3, ramp 3 nm) with a
+                                             # free background per profile (glocken_renderer.fit_sigma_law, 2026-12-02; onset 1/2 + 2 nm gave
+                                             # 3.9785, 4.7410, 1.6748; the cut model 4.4152, 4.1337, 1.4338)
+OCC_BETAS = (30.0, 100.0, 300.0, 1000.0)     # PROPOSED: sharpness of the soft occlusion during the fit (1/s), increased step by step;
+                                             # results are rendered and reported with hard occlusion
+OCC_MAX_ITER = 300                           # PROPOSED: L-BFGS iterations per beta step
+OCC_SAMPLE_NM = 0.25                         # PROPOSED: resampling of the centre lines (as gauss_linear_recon, 2026-11-25)
+OCC_OUT = ROD_OUT / "occlusion_recon"        # PROPOSED
+
+# -- Dissertation figures "Grafiken_Data" (user, 2026-12-07: SEM preparation, reconstructed network, length scales, swelling;
+#    scripts/grafiken_data). Plots PDF, microscopy PNG 600 dpi, every data table also as CSV and PDF.
+GD_OUT = Path(r"E:\PhD Data Analysis\SPT 2025 II\Visualizations\PhD Dis Bilder"
+              r"\Experiments and Results - Data\Grafiken_Data")   # decided by user, 2026-12-07
+GD_HYPOPY_RUN = REFERENCE_RUN                # from HyPoPy batch_figure.DISSERTATION_RUN (Abb41 of the dissertation, same run)
+GD_SEM_SOURCE = Path(r"E:\Daten Promotion Sicherung\SEM Hydrogel\Quantitative Auswertung")   # from HyPoPy manual_thresholds.DEFAULT_SOURCE
+                                             # (source of GD_HYPOPY_RUN, read-only); CPT files not there are read from SEM_DATA_ROOT
+GD_LYO_IMAGE = r"Lyo\20mg_50nm_inj_1500x_001.tif"    # PROPOSED: Lyo overview of the 20mg_50nm gel, QC "ok" in GD_HYPOPY_RUN
+GD_CPD_IMAGE = r"CPT\20mg_50nm_350kx_007.tif"        # PROPOSED: CPD image of the same gel (20mg_50nm), 0.77 nm/px, 1.2 µm field. Until
+                                                     # 2026-12-10 20mg_50nm_80kx_001 (3.37 nm/px, 5.2 µm field), left out by GD_MAX_PIXEL_NM
+GD_CPD_ZOOM_IMAGE = r"CPT\20mg_50nm_500kx_013.tif"   # PROPOSED: CPD detail (single fibrils), 0.54 nm/px, the reconstruction reference image.
+                                                     # Until 2026-12-10 350kx_011 (now in panel B's place the 350kx_007 image of that series)
+GD_OVERLAY_IMAGE = r"CPT\20mg_50nm_350kx_011.tif"    # PROPOSED: image with the detected pores (HyPoPy reference image of the thresholds)
+GD_EXPECTED_RATIO_42_20 = (0.58, 0.69)       # decided by user, 2026-12-07 (expected pore-size factor 42 vs 20 mg/mL; = (42/20)^-0.73 ..
+                                             # (42/20)^-0.5)
+GD_PORE_GRID_NM = 2.0                        # PROPOSED: pore network (SNOW) on the 2 nm grid, as the 3D cavity of sem013_expanded_diffusion
+GD_RECON_CROP_NM = (284.0, 200.0)            # PROPOSED: xy section of the 013 reconstruction shown in 3D (ratio 1.42)
+# answers of the user, 2026-12-08 (open questions of the 2026-12-07 report)
+GD_RECON_CACHE = OUTPUT_ROOT / "grafiken_data_rekonstruktionen"   # PROPOSED: <image>/lam<lambda>/ of the images other than D13_IMAGE
+                                             # (D13_IMAGE stays in D13_OUT)
+GD_RECON_LAMBDAS = (1.0, 1.3)                # decided by user, 2026-12-08 ("einmal das netzwerk nativ und einmal mit 30% vergrößerung"):
+                                             # isotropic expansion of sem013_expanded_diffusion (D13_VARIANT, fibril diameter D13_FIBRIL_D_NM kept)
+GD_REK1_VIEW_FILE = GD_OUT / "02_Rekonstruktion_3D" / "abb_rek1_ansicht.json"   # PROPOSED: perspective of the 3D view of abb_rek1,
+                                             # saved by the user on the page of ansicht_rek1_html.py (user, 2026-12-08: "dass ich eine
+                                             # Perspektive abspeichere, aus der die perfekte Grafik gerendert wird"); absent -> GD_RECON_CROP_NM
+                                             # in the image centre, elevation 35 deg, azimuth 20 deg
+GD_FRAP_PROBE_D_NM = 17.0                    # decided by user, 2026-12-08 ("Durchmesser 17 nm"; FITC-dextran 150 kDa)
+GD_FRAP_CONC_MG_ML = 25                      # decided by user, 2026-12-10 ("FRAP 25 mg", as the Abb27 caption); FRAP/measurements.csv
+                                             # of Hydrogel-Data-Analysis lists gel_concentration_mg_ml 20 for every gel measurement
+GD_PT_COATING_NM = 1.3                       # decided by user, 2026-12-10 ("PT 1.3 nm"; Methods 1.3 nm, Abb42 note 1.2 nm): Pt layer on the
+                                             # CPD fibrils (tab_sem_artefakte)
+GD_AMSDEN_RF_NM = 5.0                        # decided by user, 2026-12-09 ("der Amsden Fit bei den nativen Daten bei xi = 22 nm da r_f 5 nm
+                                             # ist"); before (2026-12-08) 10 nm. Fibril radius of the Amsden fits of the figures
+GD_RECON_IMAGES_42 = ("42mg_50nm_100kx_001", "42mg_50nm_100kx_007", "42mg_50nm_200kx_003", "42mg_50nm_200kx_006",
+                      "42mg_100nm_200kx_006")
+                                             # decided by user, 2026-12-08 ("Dagegen brauchen wir auch die 40 Milligramm pro Milliliter
+                                             # Hydrogel ausgewertet", for the 3D column of Abb41; overrides "42 mg/mL uninteressant" of
+                                             # 2026-10-13 for this figure): every 42mg_*.tif of OCC_BATCH_DIR, all in Rekonstruktion_Batch
+                                             # (RECON_BATCH_OUT); only the native state (lambda 1, no diffusion), GD_RECON_CACHE/<image>/
+                                             # Also lambda 1.3 (user, 2026-12-08: mesh size and cavity "nativen Zustand und ... im
+                                             # 30%igen ... auch für die 42 Milligramm/mL"): rechne_rekonstruktionen.py, no diffusion
+GD_LONG_T_SIM_S = 0.3                        # decided by user, 2026-12-09 ("Simmuliere für mindestens 2 sec für jeden Track ansonsten ist
+                                             # nicht auszuschließen, dass sie confined sind"; then "erstmal ... für 0.3 sekunden"): simulated
+                                             # time of every tracer in rechne_diffusion_lang.py
+GD_LONG_SIGMA_NM = 0.6                       # proposed 2026-12-09 and accepted by user (question with sigma 0.6 nm, 2048 tracers): BD step
+                                             # near walls; 013 native, 30 and 44 nm at equal time: D/D0 0.141 / 0.144 / 0.140 and 0.0076 /
+                                             # 0.0082 / 0.0074 for sigma 0.2 / 0.4 / 0.6 (7x faster than 0.2)
+GD_LONG_N_TRACERS = 2048                     # proposed 2026-12-09 and accepted by user (same question): tracers per run (fewer do not run faster)
+GD_SPT_SIZE_DATA = GD_OUT / "15_SPT_Groessenabhaengigkeit" / "abb_spt7_deff_d0_groesse_daten.csv"
+                                             # from the SPT chapter workflow (figure 7, read-only; user, 2026-12-09: Amsden xi of the native
+                                             # SPT data = 22 nm with r_f 5 nm): rows method "SPT" with in_fit, columns diameter_nm (DLS),
+                                             # deff_over_d0, deff_over_d0_err; used for the SPT Amsden fit of the grafiken_data figures
+# -- Pixel-size limit of the CPD SEM images (user, 2026-12-10)
+GD_MAX_PIXEL_NM = 2.0                        # decided by user, 2026-12-10 ("Es werden keine SEM-Bilder benutzt, die eine MPP von über 2
+                                             # Nanometern haben"; "2 nm auch für die anderen"): CPD SEM images with a pixel size above this
+                                             # (nm/px) are not used, neither their 2D HyPoPy values nor their 3D reconstruction
+                                             # (grafiken_data/_common.cpd_*; NET_IMAGES). Lyo images (100-180 nm/px) are not subject to it
+RECON_PIPELINE = "gauss"                     # decided by user, 2026-12-10 ("V3 soll aber als standard sein"): default reconstruction
+RECON_PIPELINE_NAMES = {"gauss": "Gauss Simulation", "torch": "Torch Simulation"}   # decided by user, 2026-12-10 ("v1 wird nun 'Torch
+                                             # Simmulation' genannt und v3 wird 'Gauss Simmulation' genannt")
+NET_IMAGES = ("20mg_50nm_500kx_013", "20mg_50nm_500kx_009", "20mg_50nm_350kx_007", "20mg_50nm_350kx_011", "20mg_100nm_80kx_007",
+              "20mg_100nm_80kx_011", "20mg_350nm_80kx_005", "20mg_100nm_80kx_006", "20mg_100nm_80kx_004")
+                                             # decided by user, 2026-12-10 ("alle Bilder, die unter 2 Nanometer MPP haben"):
+                                             # the 20 mg/mL images with pixel size < GD_MAX_PIXEL_NM (0.54-1.35 nm/px; not 80kx_016 3.4, 50kx_014 5.4)
+NET_OUT = OUTPUT_ROOT / "Netzwerke_Torch_Gauss"   # PROPOSED: all results of this task
+TORCH_SIM_ARCHIVE = NET_OUT / "Torch_Simulation_V1"   # PROPOSED: frozen copy of V1 (user: "nicht nochmal gerechnet ... nur noch
+                                             # zugegriffen"): Ausschnitte/ = RECON_OUT, Bilder/<image>/ = RECON_BATCH_OUT/<image>, manifest.json
+GAUSS_SIM_OUT = NET_OUT / "Gauss_Simulation_V3"   # PROPOSED: occlusion_batch.py fits with the bell OCC_GLOCKE_* (default output)
+NET_STATE_OUT = NET_OUT / "Zustaende"        # PROPOSED: <pipeline>/<image>/lam<lambda>/ states (HyPoPy 3D) and diffusion runs
+NET_LAMBDAS = (1.0, 1.1, 1.2, 1.3)           # decided by user, 2026-12-10 ("einmal für nativen zustand, dann für L = 1.1 1.2 und 1.3")
+NET_PARTICLES_NM = (3.0, 6.0, 12.0, 24.0, 35.0, 50.0, 70.0, 80.0)   # decided by user, 2026-12-10, run from small to large
+NET_STUCK_RATIO = 0.001                      # decided by user, 2026-12-10 ("abbrechen, wenn ein partikel stecken bleibt (deff/D0 = 0.001)"):
+                                             # the series of a network and lambda stops at the first particle with D_eff/D0 <= this value
+                                             # (or without a periodically percolating pore space, as the retired 0.3 s runs of 2026-12-09)
+NET_MATCH_NM = 5.0                           # PROPOSED: a centre-line point of one network is matched in the other within this xy
+                                             # distance (= OCC_TUBE_RADIUS_NM, as vergleich_ausschnitte_v1.py)
+NET_SLAB_QUANTILE = 0.995                    # PROPOSED: depth of the Gauss slab = this quantile of z (as occlusion_batch.pores)
+NET_EMP_DEPTH = {"smooth_nm": 5.0, "cross_nm": 8.0}   # PROPOSED, not approved; used by the standard NET_DEPTH_LAW (user, 2026-12-10: "ein empirisches Tiefenmodell finden,
+                                             # sodass die fibrillen besser passen"): empirical depth law of the Gauss Simulation
+                                             # z = D (a - b I), I = observed centre-line brightness / i_max (netzwerke.centre_brightness),
+                                             # smoothed along the line with SD smooth_nm, values within cross_nm of an X crossing on the
+                                             # lower fibril interpolated; a, b fitted to the V1 depth of NET_IMAGES
+                                             # (scripts/grafiken_methoden/tiefenmodell_empirisch.py); leave-one-image-out RMS barely
+                                             # depends on smooth_nm 2.5-10 (9.5-9.8 nm) and cross_nm 0/8 (+-0.2 nm)
+NET_DEPTH_LAW = {"law": "gauss", "I0": 0.8785, "width_nm": 63.97, "I_min": 0.02}   # depth law of the Gauss Simulation
+                                             # (netzwerke.gauss_depth / gauss_network). "law": "gauss" decided by user, 2026-12-10
+                                             # ("dieses Gauß-Tiefenmodell soll nun der neue Standard werden"; before: "log",
+                                             # z = a - lam ln s with OCC_Z_MAP). I / i_max = I0 exp(-(z / width)^2) with I the observed
+                                             # centre-line brightness (netzwerke.centre_brightness, NET_EMP_DEPTH), solved:
+                                             # z = width sqrt(ln(I0 / I)), I clipped to I_min .. I0 (I >= I0: z = 0).
+                                             # I0 = 0.8785, width = 0.7659 D: from scripts/grafiken_methoden/tiefenmodell_empirisch.py
+                                             # (fit to the median brightness against z_V1 / D_V1 of NET_IMAGES, z < 0.9 D);
+                                             # D = 83.53 nm = mean visible depth of the V1 batch of NET_IMAGES (one D for all images decided by
+                                             # user, 2026-12-10: "eine Tiefe für alle Bilder"; so the law needs no V1); I_min = 0.02 (PROPOSED, not approved:
+                                             # as the s floor of OCC_Z_MAP; z(I_min) = 124 nm)
+NET_DEPTH_KNOTS_BY_LENGTH_NM = ((25.0, 2), (50.0, 3), (75.0, 4), (100.0, 5), (np.inf, 6))   # points per centre line (part inside the
+                                             # field) of the Gauss Simulation depth: 2-6 by length decided by user, 2026-12-10 ("ja ich
+                                             # würde je nach fibrillenlänge 2-6 punkte machen"; before the same day: 4 for every line,
+                                             # "pro fibrille 4 Punkte fitten, damit sie runder werden"); line length L < 25 nm -> 2, < 50 -> 3,
+                                             # < 75 -> 4, < 100 -> 5, else 6: thresholds PROPOSED, not approved (one point more per 25 nm, the
+                                             # 2-4 steps = RECON_KNOTS_BY_LENGTH_NM of the Torch Simulation). Knots equally spaced along the
+                                             # arc length incl. both ends, natural cubic spline between them (cubic spline decided by user,
+                                             # 2026-12-10: "kubischen Spline"; natural end condition and equal spacing PROPOSED), least
+                                             # squares to z = gauss_depth(I) (netzwerke.knot_fit)

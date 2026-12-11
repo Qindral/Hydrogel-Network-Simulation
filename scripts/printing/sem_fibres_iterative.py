@@ -1,6 +1,6 @@
 """
 Iterative fibre reconstruction of one SEM image pair with the joint BSE + SE fit (user, 2026-10-15): FIBRE_ITERATIONS
-iterations, as few fibres as possible, fibre length FIBRE_MIN_NM..FIBRE_MAX_NM (hydrosim/recon/fibres_iter.py).
+iterations, as few fibres as possible, fibre length FIBRE_MIN_NM..FIBRE_MAX_NM (hydrosim/printing/fibres_iter.py).
 Starts from the joint reconstruction (sem_joint_bse_se.py). Iteration 0 = the joint fit of the segments.
 Two readings of the length rule (FIBRE_VARIANTS): 'literal' (pieces < FIBRE_MIN_NM are not drawn, they wait in the
 reservoir for a later link) and 'tails' (such a piece is the visible part of a fibre of at least FIBRE_MIN_NM whose
@@ -12,7 +12,7 @@ Runs from the file.
 """
 
 # Workflow: SEM reconstruction and renderer calibration.
-# Run from file: scripts/reconstruction/sem_fibres_iterative.py (no command-line arguments).
+# Run from file: scripts/printing/sem_fibres_iterative.py (no command-line arguments).
 # Model parameters and result/cache locations remain in hydrosim.config.
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hydrosim import config as C  # noqa: E402
-from scripts.reconstruction.sem_joint_bse_se import find_raw  # noqa: E402
+from scripts.printing.sem_joint_bse_se import find_raw  # noqa: E402
 import hydrosim.recon.backend_full as B
 import hydrosim.recon.initial_guess_full as IGF
 
@@ -49,7 +49,8 @@ class Ctx:
 
 
 def record(ctx, fit, rods, it, label, out, extra):
-    from hydrosim.recon import fibres_iter as FI, model as M
+    from hydrosim.recon import model as M
+    from hydrosim.printing import fibres_iter as FI
     m = FI.metrics(fit, rods, ctx.px)
     _, _, _, sb, ss = fit.evaluate()
     sb, ss = sb.cpu().numpy(), ss.cpu().numpy()
@@ -116,7 +117,8 @@ def load_pair():
     """Images, noise models, segments of the batch, fixed yardstick and start state of the pair (used by main and by
     sem_fibres_convergence.py)."""
     from hydrosim.reference import noise_model
-    from hydrosim.recon import data, fibres_iter as FI, model as M, pipeline, renderer_sparse as SP
+    from hydrosim.recon import data, model as M, pipeline, renderer_sparse as SP
+    from hydrosim.printing import fibres_iter as FI
     from hydrosim.recon.renderer import Noise
     bse, se = PAIR
     root = C.FIBRE_OUT / f"{bse}__{se}"
@@ -162,7 +164,7 @@ def load_pair():
 
 
 def main():
-    from hydrosim.recon import fibres_iter as FI
+    from hydrosim.printing import fibres_iter as FI
     ctx = load_pair()
     img_b, img_s, noise_b, noise_s, px = ctx.img_b, ctx.img_s, ctx.noise_b, ctx.noise_s, ctx.px
     root, jres, seg, state0, meta_out, D_fit = ctx.root, ctx.jres, ctx.seg, ctx.state0, ctx.meta_out, ctx.D_fit

@@ -1,0 +1,225 @@
+\subsubsection{Three-dimensional reconstruction of the fibril network}\label{sec:meth:recon}
+%% ---------------------------------------------------------------------
+%% Gauss Simulation (standard reconstruction since 2026-12-10). Renderer parameters OCC_GLOCKE_* (glocke_v1_angleichen.py),
+%% depth law NET_DEPTH_LAW + NET_EMP_DEPTH + NET_DEPTH_KNOTS_BY_LENGTH_NM (tiefenmodell_empirisch.py, netzwerke.gauss_network), all in
+%% src/hydrosim/config.py. Former text (renderer sigma(s), log depth law from the crossing steps):
+%% obsolete/methoden_exploration/methode_rekonstruktion_vor_gauss_2026-12-10.tex.
+
+An SEM image of the CPD hydrogel shows fibrils down to a finite depth below
+the surface. In the backscattered-electron (BSE) signal, a fibril appears
+darker the deeper it lies. This depth contrast is used to reconstruct the
+three-dimensional arrangement of the fibrils from a single image.
+
+The reconstruction rests on the following assumptions:
+\begin{itemize}
+    \item The 2D SEM image results from cylindrical fibrils placed in $x$, $y$ and $z$.
+    \item Fibrils can form junctions or cross over each other, but they cannot merge or interpenetrate.
+    \item The brightness of a fibril is linked to its depth: the deeper it lies, the darker it appears.
+    \item Each fibril has the same diameter along its whole length.
+\end{itemize}
+
+The reconstruction has two stages. First, a renderer turns a model of the
+fibril network into an image $I_\mathrm{render}(x,y)$, and the model is fitted
+to the measured image $I_\mathrm{SEM}(x,y)$ until the residual
+\begin{equation}
+    \varepsilon(x,y) = I_\mathrm{SEM}(x,y) - I_\mathrm{render}(x,y)
+\end{equation}
+is minimal. This fixes the course of every fibril in the $x$--$y$ plane and
+which fibril covers which. Second, the depth $z$ along every fibril is read from
+the measured brightness on its centre line with an empirical depth law. The law
+was calibrated against a reference reconstruction whose depth scale is anchored
+at the fibril crossings, where the axes of two touching fibrils are one fibril
+diameter apart. This is a strong simplification of the real fibril arrangement,
+but it gives the reconstruction a physical length scale.
+
+From the reconstructed network, the pore size is calculated in 3D with the same
+methods as in 2D (\cref{sec:meth:hypopy}). The mesh size is analysed with a
+Brownian-dynamics (Monte Carlo) diffusion simulation of tracer particles of
+suitable sizes.
+
+\paragraph{Fibril $x$--$y$ placement}
+The fibril centre lines are detected automatically on the whole image
+(\SIrange{0.54}{1.35}{\nano\meter} per pixel). The algorithm has four steps:
+\begin{enumerate}
+    \item Ridge detection: bright ridges are identified by the largest negative
+          eigenvalue of the Hessian matrix of the image at the scale of a fibril.
+    \item Thresholding: the ridge response is thresholded with a hysteresis
+          relative to the response of pure detector noise.
+    \item Skeletonisation: the ridge core is thinned to a skeleton, which is split
+          into branches at its junctions; short spurs are removed.
+    \item Refinement: every branch is ordered, smoothed and resampled, and each
+          vertex is moved across the fibril to the sub-pixel maximum of the
+          intensity profile.
+\end{enumerate}
+Branches shorter than \SI{10}{\nano\meter} are discarded.
+
+The detection breaks a fibril wherever it passes under another one. Two fibril
+ends are therefore joined when all of the following hold:
+\begin{itemize}
+    \item they are at most \SI{15}{\nano\meter} apart;
+    \item the two fibril directions deviate by at most \ang{45};
+    \item the straight bridge between the ends deviates from both directions by at most \ang{45}.
+\end{itemize}
+The \ang{45} tolerance accounts for the fact that the continuation may lie at
+a different depth, so the admissible directions form a cone. Joins are accepted
+greedily, shortest gap first, and every end is used only once. During the fit,
+each fibril may additionally be translated rigidly in $x$ and $y$ by at most
+\SI{3}{\nano\meter}. This corrects small detection errors without bending the
+centre line.
+
+\paragraph{Renderer}
+The brightness of a fibril is described by a dimensionless parameter
+$s \in (0,1]$, its axis intensity relative to $I_\mathrm{max}$, the axis
+intensity of the brightest fibril in the image. A fibril at perpendicular
+distance $d$ from its centre line, lying over the background $B$, contributes
+\begin{equation}
+    I(d;s) =
+    \begin{cases}
+        s\,I_\mathrm{max}\,\exp\!\left(-\dfrac{d^{2}}{2\sigma^{2}}\right),
+            & |d| \le d_1, \\[2ex]
+        \alpha(d)\,s\,I_\mathrm{max}\,\exp\!\left(-\dfrac{d^{2}}{2\sigma^{2}}\right) + \bigl(1-\alpha(d)\bigr)\,B,
+            & d_1 < |d| < d_2, \\[2ex]
+        B, & |d| \ge d_2,
+    \end{cases}
+    \qquad
+    \alpha(d) = \frac{d_2 - |d|}{d_2 - d_1}.
+    \label{eq:meth:renderer}
+\end{equation}
+Up to $d_1 = \SI{8}{\nano\meter}$ the fibril is fully opaque and shows a
+Gaussian profile. Between $d_1$ and $d_2 = \SI{10}{\nano\meter}$ its opacity
+$\alpha$ falls linearly from 1 to 0, so that the background shows through.
+Beyond $d_2$ only the background remains. The width
+$\sigma = \SI{4.22}{\nano\meter}$ is the same for all brightnesses. It was
+obtained by fitting this profile to the profiles of the reference
+reconstruction: a single fibril was rendered with the reference renderer at
+depths from the top to the bottom of the visible layer, and $\sigma$ was fitted
+to the resulting bells (\cref{fig:meth:renderer}). The best fit has no
+dependence of the width on $s$.
+
+Brightness does not add up where fibrils overlap. Instead, the fibrils are
+composed from the top down in the order of their brightness: the brightest,
+uppermost fibril is drawn first, and through its transparent edge the fibrils
+below and finally a smooth, non-negative background $B(x,y)$ shine through:
+\begin{equation}
+    I_\mathrm{render} = \alpha_1 C_1 + (1-\alpha_1)\Big[\alpha_2 C_2 + (1-\alpha_2)\big[\dots + (1-\alpha_n)\,B\big]\Big],
+    \label{eq:meth:occlusion}
+\end{equation}
+with $C_i = s_i\, I_\mathrm{max}\exp(-d_i^2/2\sigma^2)$ and
+$s_1 \geq s_2 \geq \dots \geq s_n$. Where the core of an upper fibril covers a
+pixel, only that fibril is seen, and no pixel is brighter than its brightest
+contribution (occlusion). Along every fibril, $s$ is defined at knots every
+\SI{4}{\nano\meter} and interpolated linearly in between. $I_\mathrm{max}$ is
+the largest mean intensity over \SI{10}{\nano\meter} of centre line in the
+smoothed image.
+
+The parameters $\theta$ are fitted to the measured image:
+\begin{itemize}
+    \item $s$ at all knots;
+    \item the translation $(\Delta x, \Delta y)$ of every fibril;
+    \item the background $B$ at nodes every \SI{50}{\nano\meter}.
+\end{itemize}
+The fit minimises the noise-weighted residual
+\begin{equation}
+    \hat{\theta} = \arg\min_{\theta}\; \sum_{x,y}
+    \frac{\big[I_\mathrm{SEM}(x,y) - I_\mathrm{render}(x,y;\theta)\big]^{2}}{\sigma_\mathrm{noise}^{2}(x,y)},
+    \qquad \sigma_\mathrm{noise}^{2} = a + b\, I ,
+    \label{eq:meth:fit}
+\end{equation}
+where $a$ and $b$ describe the detector noise measured on the same image. In
+words: render the image, compare it with the measurement, change brightness,
+position and background so that $\varepsilon$ decreases, and repeat.
+
+The minimisation uses a quasi-Newton method (L-BFGS) on the GPU. Because the
+top-down order of \cref{eq:meth:occlusion} changes abruptly when two fibrils
+swap places, it is first replaced by a smooth weighting, which is sharpened
+step by step until it reaches the strict order used for the final image.
+
+\paragraph{Depth law}
+The depth of a fibril is read from the measured image along its fitted centre
+line. The image is smoothed with a Gaussian of one pixel and sampled on the
+centre line every \SI{0.5}{\nano\meter}. The values are divided by
+$I_\mathrm{max}$ and smoothed along the line with a Gaussian of standard
+deviation \SI{5}{\nano\meter}, which gives the relative brightness $I$. At an X
+crossing the pixel shows only the upper fibril. On the lower fibril, the values
+within \SI{8}{\nano\meter} of the crossing are therefore replaced by the
+straight line between the values just outside.
+
+The relative brightness falls with depth as a Gaussian,
+\begin{equation}
+    I(z) = I_0 \exp\!\left[-\left(\frac{z}{w}\right)^{2}\right]
+    \quad\Longleftrightarrow\quad
+    z(I) = w \sqrt{\ln\frac{I_0}{I}} ,
+    \label{eq:meth:depth}
+\end{equation}
+with $I_0 = 0.879$ and $w = \SI{64.0}{\nano\meter}$. $I$ is limited to the range
+$0.02 \le I \le I_0$: a point brighter than $I_0$ lies at the top ($z = 0$), and
+the darkest points lie at most \SI{124}{\nano\meter} deep.
+
+The law was derived from a reference reconstruction of the same nine images.
+That reconstruction fits the depth of every fibril directly, with a renderer in
+which the brightness depends on depth, and obtains the absolute depth scale
+from the fibril crossings. At a crossing, the axes of two touching fibrils
+are one fibril thickness (\SI{9}{\nano\meter}) apart, while fused
+crossings show no depth difference and free crossings a larger one. A maximum
+likelihood fit of this mixture to the depth differences of all crossings of an
+image gives its visible depth $D$, on average \SI{83.5}{\nano\meter}.
+For about \num{540000} centre-line points that both reconstructions share, the
+measured brightness $I$ was compared with the reference depth, expressed as
+$z/D$. The median of $I$ in bins of $z/D$ falls flat near the surface and
+steeply towards the bottom of the layer (\cref{fig:meth:depth}). The Gaussian
+of \cref{eq:meth:depth} follows this curve within $0.024$ in $I$; a straight
+line deviates by up to $0.21$, a parabola by $0.063$ and a logarithm by
+$0.070$. The fit gave $w = 0.766\,D$, which with the mean $D$ yields the width
+above. One width serves all images, so the law needs no reference
+reconstruction of a new image. Left out one image at a time and predicted from
+the other eight, the law reproduces the reference depths with a root mean
+square deviation of \SI{15}{\nano\meter} and a rank correlation of $0.87$.
+
+\paragraph{Smoothing along the fibril}
+The depth read point by point follows every fluctuation of the measured
+brightness, and the fibrils then bend more strongly in $z$ than in the image
+plane. The depth along each fibril is therefore described by a few points,
+spaced equally along the fibril with one point at each end. Their number
+grows with the length $L$ of the fibril: two points for $L < \SI{25}{\nano\meter}$
+(a straight line), and one more for every further \SI{25}{\nano\meter}, up to six
+points from $L = \SI{100}{\nano\meter}$. Between them, the depth follows a
+natural cubic spline through the points. The depths at the
+points are fitted to the point-wise depths of \cref{eq:meth:depth} by least
+squares, and negative values are set to zero. Where a fibril leaves the image,
+only its part inside the image is used.
+
+\paragraph{Three-dimensional model}
+For the 3D network, every centre line is placed at its depth $z$ and dressed as
+a volumetric cylinder of radius $r_f = \SI{5}{\nano\meter}$. The depth of the
+layer is the \SI{99.5}{\percent} quantile of all depths of the image. The
+apparent fibril diameter in the SEM images (\SI{12.5 \pm 0.75}{\nano\meter})
+includes the sputtered platinum coating of \SI{1.3}{\nano\meter} on both sides
+(\SI{2.6}{\nano\meter} in total), which leaves a fibril diameter of about
+\SI{10}{\nano\meter}, in line with the literature \cite{Heinritz2026}.
+
+The reconstruction is not an arbitrary model, but it does not claim to recover
+the exact position of every fibril either. It relies on the stated assumptions
+and takes its depth scale from the crossing rule of the reference
+reconstruction. The result is nevertheless a consistent approximation of the
+fibril network that reproduces the measured image. It holds valuable
+information on the pore size and the mesh size of the hydrogel in three
+dimensions.
+
+% ---------------------------------------------------------------------
+% Suggested figures (files in OUTPUT_ROOT/Methodenteil_Bilder):
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=\textwidth]{glocke_v1_angleichen/glocken_v1_v3.pdf}
+%   \caption{Intensity profile of one fibril at depths from the top to the bottom of the visible layer: reference
+%            renderer and the profile of \cref{eq:meth:renderer} with $\sigma = \SI{4.22}{\nano\meter}$,
+%            $d_1 = \SI{8}{\nano\meter}$, $d_2 = \SI{10}{\nano\meter}$.}
+%   \label{fig:meth:renderer}
+% \end{figure}
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=\textwidth]{tiefenmodell_empirisch/tiefenmodell_I_von_z.pdf}
+%   \caption{Relative brightness $I$ on the centre line against the depth $z/D$ of the reference reconstruction,
+%            nine images: median and interquartile range in bins of 0.05, the median of every image, and the
+%            Gaussian depth law of \cref{eq:meth:depth} compared with a straight line, a parabola and a logarithm.}
+%   \label{fig:meth:depth}
+% \end{figure}

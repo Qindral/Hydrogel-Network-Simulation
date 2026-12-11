@@ -1,0 +1,33 @@
+%% Intensity profile of one fibril in the occlusion renderer (V3), bell fitted to V1 (2026-12-10).
+%% Source: scripts/grafiken_methoden/glocke_v1_angleichen.py; parameters OCC_GLOCKE_* in src/hydrosim/config.py.
+%% General form (unchanged): I = alpha C + (1 - alpha) B, C = s I_max exp(-d^2 / 2 sigma(s)^2), sigma(s) = sigma0 + k s^g,
+%% alpha = clip(1 - (|d| - x_t) / ramp, 0, 1), x_t = sqrt(2 ln(1/onset)) sigma(s).
+%% Fitted: sigma0 = 4.22 nm, k = 0 (sigma independent of s, g irrelevant); alpha put back by the user: x_t = 8 nm
+%% (onset = exp(-(8 nm)^2 / 2 sigma^2) = 0.166), ramp = 2 nm. With constant sigma the term simplifies to the piecewise form below.
+%% Needs amsmath and siunitx.
+
+The intensity of one fibril at the perpendicular distance $d$ from its centre
+line, lying over the background $B$, is
+\begin{equation}
+    I(d;s) =
+    \begin{cases}
+        s\,I_\mathrm{max}\,\exp\!\left(-\dfrac{d^{2}}{2\sigma^{2}}\right),
+            & |d| \le d_1, \\[2ex]
+        \alpha(d)\,s\,I_\mathrm{max}\,\exp\!\left(-\dfrac{d^{2}}{2\sigma^{2}}\right) + \bigl(1-\alpha(d)\bigr)\,B,
+            & d_1 < |d| < d_2, \\[2ex]
+        B, & |d| \ge d_2,
+    \end{cases}
+    \label{eq:meth:bell}
+\end{equation}
+\begin{equation}
+    \alpha(d) = \frac{d_2 - |d|}{d_2 - d_1},
+\end{equation}
+with $\sigma = \SI{4.22}{\nano\metre}$, $d_1 = \SI{8}{\nano\metre}$ and
+$d_2 = \SI{10}{\nano\metre}$. The dimensionless brightness $0 < s \le 1$ is
+the axis intensity of the fibril relative to $I_\mathrm{max}$, the axis
+intensity of the brightest fibril of the image. Up to $d_1$ the fibril is fully
+opaque and shows a Gaussian of constant width; between $d_1$ and $d_2$ its
+opacity $\alpha$ falls linearly from 1 to 0, so that the background shows
+through; beyond $d_2$ only the background remains. Where several fibrils
+overlap, the profiles are composited from the brightest (topmost) fibril
+downwards, each covering the ones below with its opacity $\alpha$.

@@ -15,15 +15,13 @@ Berechnungen, Signaturen und Defaults beibehalten; Verweise und Importe zeigen a
 | z placement: Gesamtbild | z_placement.py | FullFit und dessen bedingte Block-Kovarianz/Unabhängigkeitsgruppen |
 | Gemeinsamer Ganzbild-Kontext | backend_full.py | Tatsächliche Geräte-/Datentypauswahl und Tensor-Konstruktion; gemeinsam für Renderer, Startwerte, Fit und Kacheln |
 | Unsicherheit: Ausschnitt | uncertainty.py | Hessian, Laplace, z-Profile, Profil-Likelihood und Renderer-Ziehungen |
-| BSE/SE und Kacheln | joint.py, tiles.py | Vorhandene ergänzende Fit-Abläufe |
+| Kacheln | tiles.py | Vorhandener ergänzender Fit-Ablauf (BSE/SE-Fit: hydrosim.printing.joint) |
 | Physikalische Tiefenskala | scale.py | Kreuzungen und Skalenfit |
-| Renderer-Varianten (2026-11-24) | rod_models.py | Zylinder (Status quo delegiert), gauss_moment, gauss_empirical, Hybrid; Tiefe clamp/abs/free_asym; Ganzbild-Rendern render_image (GPU) |
-| Protokoll-Läufe (2026-11-24/25) | rod_protocol.py, rod_compare.py | Lauf je YAML auf dem ganzen Bild mit den automatischen Linien (GPU), params/global/metrics, Entscheidungsprotokoll, Laplace in Blöcken, Phase-C-Schleife, Vergleiche und Diagnosebilder |
 
 ## Nach dem Fit
 
 - fibrils.py: Verknüpfung, Kontur und Persistenz.
-- fibres_iter.py: bisheriger iterativer Fibrillenversuch.
+- iterative Fasern (fibres_iter) und BSE/SE-Fit (joint): seit 2026-12-10 im eigenen Bereich hydrosim.printing.
 - pores3d.py: Poren der endlichen sichtbaren SEM-Schicht.
 - report*.py: vorhandene Statistiken und Ausgaben.
 - synthetic.py / truthcheck.py: synthetische Wahrheit und Vergleich.
@@ -35,3 +33,6 @@ model.py und network.py bleiben an ihren bisherigen Orten. Die Skript-Caches spe
 die verlagerten Fit-Schritte weiterhin ihre bisherigen Zustands-Dictionaries und Arrays.
 
 [Architektur](../../../docs/architecture.md) · [Bibliothek](../README.md)
+
+
+Ausgemustert 2026-12-10 (Nutzer: nur Torch- und Gauß-Rendering bleiben): rod_models.py, rod_protocol.py, rod_compare.py, cube_views.py -> obsolete/src/hydrosim/recon/; occlusion_full.py ohne das erste additive Modell, das "v1"-Strichprofil, rank_depth und rod_contacts (alte Fassung: obsolete/src/hydrosim/recon/occlusion_full_vor_aufraeumen_2026-12-10.py). Tiefengesetz der Gauss Simulation: netzwerke.gauss_depth (NET_DEPTH_LAW), pro Linie mit 2–6 Punkten je nach Länge geglättet (NET_DEPTH_KNOTS_BY_LENGTH_NM, netzwerke.knot_fit, gauss_lines).

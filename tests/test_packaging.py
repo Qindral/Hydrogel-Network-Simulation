@@ -7,6 +7,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/migration_2026-11-15"
+# 2026-12-10: migrated files moved afterwards (tests/fixtures/workflow_relocations.json) are read at their new path
+RELOCATIONS = json.loads((ROOT / "tests/fixtures/workflow_relocations.json").read_text(encoding="utf8"))
+
+
+def relocated(path):
+    return RELOCATIONS["files"].get(path, path)
+
+
+def original_bytes(path):
+    """Bytes of a moved library module with its listed import edits reversed."""
+    current = (ROOT / path).read_bytes()
+    nl = b"\r\n" if b"\r\n" in current else b"\n"
+    for old, new in RELOCATIONS["library_import_edits"].get(path, []):
+        new_b, old_b = new.encode("utf8").replace(b"\n", nl), old.encode("utf8").replace(b"\n", nl)
+        assert current.count(new_b) == 1, (path, new)
+        current = current.replace(new_b, old_b)
+    return current
 
 
 def test_library_bytes_preserved_except_explicit_path_change():
@@ -15,8 +32,10 @@ def test_library_bytes_preserved_except_explicit_path_change():
                  if p.startswith("hydrosim/") and p.endswith(".py") and p != "hydrosim/config.py"}
     assert protected
     for old, digest in protected.items():
-        current = (ROOT / "src" / old).read_bytes()
+        path = relocated("src/" + old)
+        current = original_bytes(path) if path != "src/" + old else (ROOT / path).read_bytes()
         if hashlib.sha256(current).hexdigest() != digest:
+            assert path == "src/" + old, path
             extensions = json.loads((ROOT / "tests/fixtures/workflow_source_extensions.json").read_text(encoding="utf8"))
             rule = extensions["src/" + old]
             assert rule["original_prefix_sha256"] == digest
@@ -47,10 +66,11 @@ def test_complete_original_python_mapping_and_workflow_coverage():
     assert set(mapping) == {p for p in baseline if p.endswith(".py")}
     workflows = []
     for old, entry in mapping.items():
-        assert (ROOT / entry["target"]).is_file(), old
+        target = relocated(entry["target"])
+        assert (ROOT / target).is_file(), old
         if entry.get("entry_function"):
             workflows.append(old)
-            tree = ast.parse((ROOT / entry["target"]).read_text(encoding="utf8"))
+            tree = ast.parse((ROOT / target).read_text(encoding="utf8"))
             assert any(isinstance(n, ast.FunctionDef) and n.name == entry["entry_function"] for n in tree.body), old
     assert len(workflows) == 52
 

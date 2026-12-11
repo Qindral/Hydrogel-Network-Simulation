@@ -8,7 +8,7 @@ convergence.json. Runs from the file.
 """
 
 # Workflow: SEM reconstruction and renderer calibration.
-# Run from file: scripts/reconstruction/sem_fibres_convergence.py (no command-line arguments).
+# Run from file: scripts/printing/sem_fibres_convergence.py (no command-line arguments).
 # Model parameters and result/cache locations remain in hydrosim.config.
 from __future__ import annotations
 
@@ -24,12 +24,13 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hydrosim import config as C  # noqa: E402
-from scripts.reconstruction.sem_fibres_iterative import load_pair, log  # noqa: E402
+from scripts.printing.sem_fibres_iterative import load_pair, log  # noqa: E402
 import hydrosim.recon.backend_full as B
 
 
 def main():
-    from hydrosim.recon import data, fibres_iter as FI, renderer_sparse as SP
+    from hydrosim.recon import data, renderer_sparse as SP
+    from hydrosim.printing import fibres_iter as FI
     ctx = load_pair()
     out = ctx.root / C.FIBRE_READING
     ck = pickle.load(open(out / "checkpoint.pkl", "rb"))

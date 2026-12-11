@@ -1,0 +1,188 @@
+\subsubsection{Three-dimensional reconstruction of the fibril network}\label{sec:meth:recon}
+%% ---------------------------------------------------------------------
+
+An SEM image of the CPD hydrogel shows fibrils down to a finite depth below
+the surface. In the backscattered-electron (BSE) signal, a fibril appears
+darker and broader the deeper it lies. This depth contrast is used to
+reconstruct the three-dimensional arrangement of the fibrils from a single
+image.
+
+The reconstruction rests on the following assumptions:
+\begin{itemize}
+    \item The 2D SEM image results from cylindrical fibrils placed in $x$, $y$ and $z$.
+    \item Fibrils can form junctions or cross over each other, but they cannot merge or interpenetrate.
+    \item The brightness of a fibril is linked to its depth: the deeper it lies, the darker it appears.
+    \item Each fibril has the same diameter along its whole length.
+\end{itemize}
+
+The reconstruction compares the measured image $I_\mathrm{SEM}(x,y)$ with a
+rendered image $I_\mathrm{render}(x,y)$ of a model fibril network. The model
+starts from the fibril centre lines in the $x$--$y$ plane. Each fibril carries
+a brightness parameter that encodes its depth. A renderer turns the model into
+an image, and the parameters are adjusted iteratively until the residual
+\begin{equation}
+    \varepsilon(x,y) = I_\mathrm{SEM}(x,y) - I_\mathrm{render}(x,y)
+\end{equation}
+is minimal. The fit only yields the relative order of the fibrils in $z$. The
+absolute depth scale is set afterwards by the fibril crossings: where one
+fibril rests on another, their axes are one fibril diameter apart in depth.
+This is a strong simplification of the real fibril arrangement, but it
+gives the reconstruction a physical length scale.
+
+Before the final fit, fibrils that pass underneath other fibrils, and whose
+two visible parts share direction and depth, are reconnected into one fibril.
+From the reconstructed network, the pore size is calculated in 3D with the same
+methods as in 2D (\cref{sec:meth:hypopy}). The mesh size is analysed with a
+Brownian-dynamics (Monte Carlo) diffusion simulation of tracer particles of
+suitable sizes.
+
+\paragraph{Fibril $x$--$y$ placement}
+The fibril centre lines are detected automatically on the whole image
+(\SI{0.54}{\nano\meter} per pixel). The algorithm has four steps:
+\begin{enumerate}
+    \item Ridge detection: bright ridges are identified by the largest negative
+          eigenvalue of the Hessian matrix of the image at the scale of a fibril.
+    \item Thresholding: the ridge response is thresholded with a hysteresis
+          relative to the response of pure detector noise.
+    \item Skeletonisation: the ridge core is thinned to a skeleton, which is split
+          into branches at its junctions; short spurs are removed.
+    \item Refinement: every branch is ordered, smoothed and resampled, and each
+          vertex is moved across the fibril to the sub-pixel maximum of the
+          intensity profile.
+\end{enumerate}
+Branches shorter than \SI{10}{\nano\meter} are discarded. Fibrils missed by the
+detection are added afterwards by a search for ridges in the residual image
+of a first fit.
+
+The detection breaks a fibril wherever it passes under another one. Two fibril
+ends are therefore joined when all of the following hold:
+\begin{itemize}
+    \item they are at most \SI{15}{\nano\meter} apart;
+    \item the two fibril directions deviate by at most \ang{45};
+    \item the straight bridge between the ends deviates from both directions by at most \ang{45}.
+\end{itemize}
+The \ang{45} tolerance accounts for the fact that the continuation may lie at
+a different depth, so the admissible directions form a cone. Joins are accepted
+greedily, shortest gap first, and every end is used only once. During the fit,
+each fibril may additionally be translated rigidly in $x$ and $y$ by at most
+\SI{3}{\nano\meter}. This corrects small detection errors without bending the
+centre line.
+
+\paragraph{Renderer}
+The renderer is calibrated on the measured cross-section profiles of isolated
+fibril segments (\cref{fig:meth:renderer}). Each profile is the mean of 400
+sections of \SI{10}{\nano\meter} length along the fibril and \SI{18}{\nano\meter}
+width across it. The brightness of a fibril is described by a dimensionless
+parameter $s \in (0,1]$, its peak intensity relative to the brightest fibril
+axis in the image, $I_\mathrm{max}$. In the image plane, a fibril at
+perpendicular distance $x$ from its centre line contributes
+\begin{equation}
+    I(x;s) = \alpha(x;s)\, s\, I_\mathrm{max} \exp\!\left(-\frac{1}{2}\left(\frac{x}{\sigma(s)}\right)^{2}\right),
+    \qquad \sigma(s) = \sigma_0 + k\, s^{g}.
+    \label{eq:meth:renderer}
+\end{equation}
+The width $\sigma(s)$ grows with brightness. Its parameters
+($\sigma_0 = \SI{3.96}{\nano\meter}$, $k = \SI{4.43}{\nano\meter}$, $g = 1.39$)
+were fitted to the measured profiles.
+
+The edge of a fibril becomes both darker and transparent. The opacity
+$\alpha(x;s)$ is $1$ in the core of the fibril, up to the distance $x_t$ where
+the Gaussian has fallen to $2/3$ of its peak, $x_t = \sigma(s)\sqrt{2\ln(3/2)}$.
+From there it decreases linearly to $0$ within \SI{3}{\nano\meter}.
+
+Brightness does not add up where fibrils overlap. Instead, the fibrils are
+composed from the top down in the order of their brightness: the brightest,
+uppermost fibril is drawn first, and through its transparent edge the fibrils
+below and finally a smooth, non-negative background $B(x,y)$ shine through:
+\begin{equation}
+    I_\mathrm{render} = \alpha_1 C_1 + (1-\alpha_1)\Big[\alpha_2 C_2 + (1-\alpha_2)\big[\dots + (1-\alpha_n)\,B\big]\Big],
+    \label{eq:meth:occlusion}
+\end{equation}
+with $C_i = s_i\, I_\mathrm{max}\exp(-x_i^2/2\sigma(s_i)^2)$ and
+$s_1 \geq s_2 \geq \dots \geq s_n$. Where the core of an upper fibril covers a
+pixel, only that fibril is seen, and no pixel is brighter than its brightest
+contribution (occlusion). Along every fibril, $s$ is defined at knots every
+\SI{4}{\nano\meter} and interpolated linearly in between.
+
+The parameters $\theta$ are fitted to the measured image:
+\begin{itemize}
+    \item $s$ at all knots;
+    \item the translation $(\Delta x, \Delta y)$ of every fibril;
+    \item the background $B$ at nodes every \SI{50}{\nano\meter}.
+\end{itemize}
+The fit minimises the noise-weighted residual
+\begin{equation}
+    \hat{\theta} = \arg\min_{\theta}\; \sum_{x,y}
+    \frac{\big[I_\mathrm{SEM}(x,y) - I_\mathrm{render}(x,y;\theta)\big]^{2}}{\sigma_\mathrm{noise}^{2}(x,y)},
+    \qquad \sigma_\mathrm{noise}^{2} = a + b\, I ,
+    \label{eq:meth:fit}
+\end{equation}
+where $a$ and $b$ describe the detector noise measured on the same image. In
+words: render the image, compare it with the measurement, change brightness,
+position and background so that $\varepsilon$ decreases, and repeat.
+
+The minimisation uses a quasi-Newton method (L-BFGS) on the GPU. Because the
+top-down order of \cref{eq:meth:occlusion} changes abruptly when two fibrils
+swap places, it is first replaced by a smooth weighting, which is sharpened
+step by step until it reaches the strict order used for the final image.
+
+\paragraph{Depth scaling}
+The renderer yields brightness, not depth. The conversion is anchored at fibril
+crossings. Where one fibril rests on another, their axes are one fibril diameter
+($2 r_f = \SI{10}{\nano\meter}$) apart in depth. At every X crossing, the
+brightness step
+\begin{equation}
+    q = \ln\frac{s_\mathrm{up}}{s_\mathrm{low}}
+\end{equation}
+between the upper and the lower fibril is measured, with the lower fibril taken
+beside the crossing, where it is visible. Crossings with a gap between the
+fibrils give larger steps, so touching fibrils form a characteristic peak $q^*$
+in the distribution of $q$ (\cref{fig:meth:steps}).
+
+A logarithmic depth law gives the same step $q$ for a fixed depth difference at
+every brightness:
+\begin{equation}
+    z(s) = -\lambda \ln s, \qquad \lambda = \frac{2 r_f}{q^{*}} .
+    \label{eq:meth:depth}
+\end{equation}
+The 155 X crossings of image 013 give $q^* = 0.65$, i.e.\ a brightness decay
+length of $\lambda = \SI{15.4}{\nano\meter}$ (bootstrap \SI{95}{\percent} interval
+\SIrange{14.6}{16.3}{\nano\meter}). The zero of the depth scale is set to the
+brightest fibril ($s = 1$). A second peak at $q \approx 0.16$, equivalent to
+only \SI{2.5}{\nano\meter}, is too small for a fibril lying on another. It is
+attributed to fibrils that meet at the same depth (junctions).
+
+\paragraph{Three-dimensional model}
+For the 3D network, every centre line is placed at its depth $z(s)$ along the
+fibril and dressed as a volumetric cylinder of radius $r_f = \SI{5}{\nano\meter}$.
+The apparent fibril diameter in the SEM images
+(\SI{12.5 \pm 0.75}{\nano\meter}) includes the sputtered platinum coating of
+\SI{1.3}{\nano\meter} on both sides (\SI{2.6}{\nano\meter} in total), which leaves
+a fibril diameter of about \SI{10}{\nano\meter}, in line with the literature
+\cite{Heinritz2026}.
+
+The reconstruction is not an arbitrary model, but it does not claim to recover
+the exact position of every fibril either. It relies on the stated assumptions
+and determines the depth only through the crossing rule. The result is
+nevertheless a consistent approximation of the fibril network that reproduces
+the measured image. It holds valuable information on the pore size and the mesh
+size of the hydrogel in three dimensions.
+
+% ---------------------------------------------------------------------
+% Suggested figures (files in OUTPUT_ROOT/Methodenteil_Bilder):
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=\textwidth]{glocken_renderer.pdf}
+%   \caption{(A) Cross-section profiles of 400 isolated fibril segments of image 013, coloured by their
+%            brightness $s$. (B) Renderer profile $I(x;s)$ of \cref{eq:meth:renderer} for the same range of $s$; the
+%            fading line shows the transparent edge.}
+%   \label{fig:meth:renderer}
+% \end{figure}
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=\textwidth]{stufen_kreuzungen.pdf}
+%   \caption{Brightness steps at fibril crossings. (B) Distribution of $q = \ln(s_\mathrm{up}/s_\mathrm{low})$ with
+%            its peaks; the peak at $q^* = 0.65$ corresponds to two touching fibrils ($\Delta z = 2 r_f$).
+%            (E) Resulting depth law $z(s) = -\lambda\ln s$. (F) Depth distribution of the fibrils.}
+%   \label{fig:meth:steps}
+% \end{figure}

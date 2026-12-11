@@ -3,7 +3,7 @@ Printed cubes of the SEM-calibrated network PRINT_CUBE_STATE (user, 2026-10-16):
 (PRINT_CUBE_VARIANTS) so that the mean rod diameter is 5 mm, and so that the mean 3D pore (cavity local thickness of the
 analysed cube) is 20 mm. The cube is cut out of the periodic network at PRINT_CUBE_ORIGIN_NM; every fibre, end piece
 and contact bridge is a rod of its own diameter (scaled). Parts that the cut separates from the network are dropped
-(no floating part), enclosed air pockets filled; surface by marching cubes (hydrosim/printmodel.py), watertight STL.
+(no floating part), enclosed air pockets filled; surface by marching cubes (hydrosim/printing/printmodel.py), watertight STL.
 
 Pore network of the printed piece (hydrosim/geometry.pore_network on the exact distance field of the network, 1 nm grid,
 pores cut by the cube faces left out): pore diameters, throats between neighbouring pores (smallest, quantiles),
@@ -62,7 +62,8 @@ def pieces_in_window(net, lo, hi, margin):
 def build(net, tag, s, edge_nm, origin, F_nm, t0):
     import cc3d
     import pyvista as pv
-    from hydrosim import geometry as G, printmodel as PM
+    from hydrosim import geometry as G
+    from hydrosim.printing import printmodel as PM
     h = C.PRINT_CUBE_GRID_MM
     E = C.PRINT_CUBE_EDGE_MM
     lo, hi = np.asarray(origin), np.asarray(origin) + edge_nm

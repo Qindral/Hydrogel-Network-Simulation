@@ -194,9 +194,9 @@ Figure helpers following Styleguide_Figures_Dissertation.md (v2) of Hydrogel-Dat
 - scalebar(ax, length_px, label, color='white', pad=0.04, height_frac=0.012)
 - save(fig, path)
 
-## src/hydrosim/printmodel.py
+## src/hydrosim/printing/printmodel.py
 
-[Funktionscode](../src/hydrosim/printmodel.py)
+[Funktionscode](../src/hydrosim/printing/printmodel.py)
 
 Printable model of a reconstructed SEM image (user, 2026-10-16): a base plate with the binary SEM image engraved, a
 
@@ -277,9 +277,9 @@ Segmented SEM crops: pixels, centre lines and the fixed pixel geometry of every 
 - load_crop(index, original=None, rois=None)
 - select_isolated_rods(crop, n=2)
 
-## src/hydrosim/recon/fibres_iter.py
+## src/hydrosim/printing/fibres_iter.py
 
-[Funktionscode](../src/hydrosim/recon/fibres_iter.py)
+[Funktionscode](../src/hydrosim/printing/fibres_iter.py)
 
 Iterative fibre reconstruction from the joint BSE + SE depth fit (user, 2026-10-15): as few fibres as possible, every
 
@@ -344,9 +344,9 @@ Post-processing of one reconstructed SEM image (result folder of pipeline.run_im
 - polylines(rec, fibs, factor, max_len_nm=None)
 - pores(rec, lines, factor, d_nm, window_nm=None, h=None)
 
-## src/hydrosim/recon/joint.py
+## src/hydrosim/printing/joint.py
 
-[Funktionscode](../src/hydrosim/recon/joint.py)
+[Funktionscode](../src/hydrosim/printing/joint.py)
 
 Joint depth fit of two simultaneously acquired detector images of the same scan (T1 = BSE, T2 = SE; FEI dual
 

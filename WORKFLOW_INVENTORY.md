@@ -635,8 +635,8 @@ Direkte Konfigurationswerte und ihre Verwendung stehen vollständig im JSON, lok
 
 | Attribut | Vertrag / Evidenz |
 |---|---|
-| Ursprung → Ziel | `scripts/reconstruction/sem_fibres_convergence.py` → `scripts/reconstruction/sem_fibres_convergence.py` |
-| Einstieg | `python scripts/reconstruction/sem_fibres_convergence.py`; `main` |
+| Ursprung → Ziel | `scripts/reconstruction/sem_fibres_convergence.py` → `scripts/printing/sem_fibres_convergence.py` (verschoben 2026-12-10, tests/fixtures/workflow_relocations.json) |
+| Einstieg | `python scripts/printing/sem_fibres_convergence.py`; `main` |
 | Bereich / Zweck / Modelle | A; Convergence check of the iterative fibre reconstruction: the last iteration of the variant FIBRE_READING (user, 2026-10-15) is fitted further in FIBRE_CONV_BLOCKS (blocks x L-BFGS iterations, the same objective and fibres); after every block F and the fixed residual measure (residual_stats on the whole image) are recorded. Small changes = the residuals per iteration of sem_fibres_iterative.py are not limited by the iteration budget of the fits. Start: fibres.pkl and checkpoint.pkl of that iteration (renderers, backgrounds, q). Output FIBRE_OUT/<pair>/<variant>/ convergence.json. Runs from the file. |
 | Eingaben / Konfiguration | `FIBRE_CONV_BLOCKS` = `(7, 100)`; `FIBRE_READING` = `'tails'`; `RECON_FULL_ENTRY_NM` = `22.0` |
 | Ergebnis-/Cachewurzeln | Lokale Pfadbindungen/delegierte I/O im JSON. |
@@ -651,8 +651,8 @@ Direkte Konfigurationswerte und ihre Verwendung stehen vollständig im JSON, lok
 
 | Attribut | Vertrag / Evidenz |
 |---|---|
-| Ursprung → Ziel | `scripts/reconstruction/sem_fibres_iterative.py` → `scripts/reconstruction/sem_fibres_iterative.py` |
-| Einstieg | `python scripts/reconstruction/sem_fibres_iterative.py`; `main` |
+| Ursprung → Ziel | `scripts/reconstruction/sem_fibres_iterative.py` → `scripts/printing/sem_fibres_iterative.py` (verschoben 2026-12-10, tests/fixtures/workflow_relocations.json) |
+| Einstieg | `python scripts/printing/sem_fibres_iterative.py`; `main` |
 | Bereich / Zweck / Modelle | A; Iterative fibre reconstruction of one SEM image pair with the joint BSE + SE fit (user, 2026-10-15): FIBRE_ITERATIONS iterations, as few fibres as possible, fibre length FIBRE_MIN_NM..FIBRE_MAX_NM (hydrosim/recon/fibres_iter.py). Starts from the joint reconstruction (sem_joint_bse_se.py). Iteration 0 = the joint fit of the segments. Two readings of the length rule (FIBRE_VARIANTS): 'literal' (pieces < FIBRE_MIN_NM are not drawn, they wait in the reservoir for a later link) and 'tails' (such a piece is the visible part of a fibre of at least FIBRE_MIN_NM whose prolongation may lie below the visible limit or outside the image). Residuals per iteration: objective chi2 per profile bin (its bins depend on the fibres) and the fixed yardstick (residual_stats on the band around all segments of iteration 0 and on the whole image). Output FIBRE_OUT/<pair>/<variant>: iterations.json, fibres.pkl (per iteration), maps_<it>.npz (residual maps). Runs from the file. |
 | Eingaben / Konfiguration | `FIBRE_FIT_ITER` = `300`; `FIBRE_ITERATIONS` = `4`; `FIBRE_LINK_SCHEDULE` = `[(1.0, 0.8, 3.0), (1.5, 0.75, 4.0), (2.0, 0.7, 5.0), (2.5, 0.65, 6.0)]`; `FIBRE_MAX_NM` = `800.0`; `FIBRE_MIN_NM` = `70.0`; `FIBRE_OUT` = `RECON_JOINT_OUT / 'fibres_iterative'`; `FIBRE_TAIL_DEEP` = `1.1`; `FIBRE_VARIANTS` = `('literal', 'tails')`; `RECON_BATCH_IN` = `SEM_DATA_ROOT`; `RECON_BATCH_OUT` = `SEM_DATA_ROOT / 'Rekonstruktion_Batch'`; `RECON_FULL_ENTRY_NM` = `22.0`; `RECON_FULL_LAW` = `'lin'`; `RECON_JOINT_OUT` = `RECON_BATCH_OUT.parent / 'Rekonstruktion_BSE_SE'`; `RECON_PIXEL_NM` = `0.539583`; `RECON_SMOOTH_PX` = `1.5` |
 | Ergebnis-/Cachewurzeln | Lokale Pfadbindungen/delegierte I/O im JSON. |
@@ -683,8 +683,8 @@ Direkte Konfigurationswerte und ihre Verwendung stehen vollständig im JSON, lok
 
 | Attribut | Vertrag / Evidenz |
 |---|---|
-| Ursprung → Ziel | `scripts/reconstruction/sem_joint_bse_se.py` → `scripts/reconstruction/sem_joint_bse_se.py` |
-| Einstieg | `python scripts/reconstruction/sem_joint_bse_se.py`; `main` |
+| Ursprung → Ziel | `scripts/reconstruction/sem_joint_bse_se.py` → `scripts/printing/sem_joint_bse_se.py` (verschoben 2026-12-10, tests/fixtures/workflow_relocations.json) |
+| Einstieg | `python scripts/printing/sem_joint_bse_se.py`; `main` |
 | Bereich / Zweck / Modelle | A; Joint BSE + SE depth reconstruction (user, 2026-10-15): the T1 (BSE) and T2 (SE) images of the same scan share the depth of every fibril (hydrosim/recon/joint.py). Starts from the BSE-only reconstruction of the batch (centre lines, kept rods, knots, widths, renderer); SE renderer, background and noise model are new; q = SE / BSE visible-depth ratio is fitted. Compared: depths (joint vs BSE only), width-depth coupling, how well the SE image is explained by the BSE-only depths vs the joint depths, and the depth scale from the X crossings (same rule as the pipeline). All pairs of RECON_JOINT_PAIRS (and RECON_JOINT_PAIRS_SWAPPED, roles swapped) on the central RECON_JOINT_CROP of the images (user, 2026-10-15: subset to save time; the first whole-image fit of 013/014 is in RECON_JOINT_OUT/<pair> without the _crop suffix). Output RECON_JOINT_OUT/<pair>_crop. Runs from the file; measured images are only read. |
 | Eingaben / Konfiguration | `RECON_BATCH_IN` = `SEM_DATA_ROOT`; `RECON_BATCH_OUT` = `SEM_DATA_ROOT / 'Rekonstruktion_Batch'`; `RECON_FIBRIL_THICKNESS_NM` = `9.0`; `RECON_FULL_ENTRY_NM` = `22.0`; `RECON_FULL_LAW` = `'lin'`; `RECON_FULL_SYS_SD_NM` = `1.5`; `RECON_FULL_TEST_ITER` = `500`; `RECON_JOINT_CROP` = `(512, 768)`; `RECON_JOINT_MIN_NM` = `5.0`; `RECON_JOINT_OUT` = `RECON_BATCH_OUT.parent / 'Rekonstruktion_BSE_SE'`; `RECON_JOINT_PAIRS` = `[('20mg_50nm_500kx_013', '20mg_50nm_500kx_014'), ('20mg_50nm_500kx_009', '20mg_50nm_500kx_010'), ('20mg_50nm_350kx_007', '20mg_50nm_350kx_008'), ('20mg_50nm_350kx_011', '20mg_50nm_350kx_012'), ('20mg_100nm_80kx_007', '20mg_100nm_80kx_008'), ('20mg_100nm_80kx_011', '20mg_100nm_80kx_012'), ('20mg_350nm_80kx_005', '20mg_350nm_80kx_006')]`; `RECON_JOINT_PAIRS_SWAPPED` = `[('20mg_100nm_80kx_004', '20mg_100nm_80kx_003'), ('20mg_100nm_80kx_006', '20mg_100nm_80kx_005'), ('20mg_50nm_80kx_016', '20mg_50nm_80kx_015')]`; `RECON_PIXEL_NM` = `0.539583`; `SEM_DATA_ROOT` = `Path('E:\\Daten Promotion Sicherung\\SEM Hydrogel\\CPT')` |
 | Ergebnis-/Cachewurzeln | Lokale Pfadbindungen/delegierte I/O im JSON. |

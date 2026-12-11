@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-10",
+  "decision": "user, 2026-12-10: \"das Printing als eigenen Code verwalten. -> abhängige Skripte mitnehmen\"",
+  "description": "Migrated files moved after the migration of 2026-11-15: the print models (printmodel) and the code whose output they print (joint BSE + SE fit, iterative fibres) form the package hydrosim.printing and the folder scripts/printing. Contract tests read a moved file at its new path; its statements, workflow entry functions and the bytes of a moved library module stay those of the original. A library module may differ from the original only by the listed import edits, which the bytes check reverses (\\n stands for the line ending of the file).",
+  "files": {
+    "src/hydrosim/printmodel.py": "src/hydrosim/printing/printmodel.py",
+    "src/hydrosim/recon/joint.py": "src/hydrosim/printing/joint.py",
+    "src/hydrosim/recon/fibres_iter.py": "src/hydrosim/printing/fibres_iter.py",
+    "scripts/reconstruction/sem_joint_bse_se.py": "scripts/printing/sem_joint_bse_se.py",
+    "scripts/reconstruction/sem_fibres_iterative.py": "scripts/printing/sem_fibres_iterative.py",
+    "scripts/reconstruction/sem_fibres_convergence.py": "scripts/printing/sem_fibres_convergence.py"
+  },
+  "library_import_edits": {
+    "src/hydrosim/printing/joint.py": [
+      [
+        "from . import model as M\n",
+        "from hydrosim.recon import model as M\n"
+      ]
+    ],
+    "src/hydrosim/printing/fibres_iter.py": [
+      [
+        "from hydrosim.recon import data, fibrils as FB, joint as JT, renderer_sparse as SP\n",
+        "from hydrosim.recon import data, fibrils as FB, renderer_sparse as SP\nfrom hydrosim.printing import joint as JT\n"
+      ],
+      [
+        "    from . import model as M\n",
+        "    from hydrosim.recon import model as M\n"
+      ]
+    ]
+  }
+}

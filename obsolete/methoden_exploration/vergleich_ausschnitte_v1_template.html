@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausschnitte: V1 gegen jetzt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: Messprotokoll, wie Seite 01 (Stäbchen-Renderer Iteration 1).
+   IDEA: dieselben vier Ausschnitte, jetzt zweimal rekonstruiert - V1 von Hand, jetzt automatisch.
+   PICTURE: Messbild mit beiden Mittellinien, beide Simulationen, das 3D-Modell beider Netze.
+   COLOUR and TYPE: Farben, Schriften und Viridis-Tiefenskala von Seite 01; Orange für das jetzige Netz.
+   LAYOUT: Befund, Kennzahlen, Lage, Ausschnitt mit Tabelle, Tiefenvergleich, 3D. */
+:root{--bg:#f3f5f5;--panel:#fff;--fg:#17201f;--muted:#5a6866;--line:#d3dbda;--accent:#0e6a6e;--accent-soft:#d8eceb;--warn:#9a5b12;--stage:#e6ecec;--now:#D98C3D;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111717;--panel:#182120;--fg:#e3ebea;--muted:#93a3a1;--line:#2b3837;--accent:#5cc4c6;--accent-soft:#1d3434;--warn:#e0a65a;--stage:#0b1010;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111717;--panel:#182120;--fg:#e3ebea;--muted:#93a3a1;--line:#2b3837;--accent:#5cc4c6;--accent-soft:#1d3434;--warn:#e0a65a;--stage:#0b1010;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 48px;display:grid;gap:30px}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05}h2{font-size:24px}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--accent)}
+p{margin:0;max-width:72ch}.muted{color:var(--muted)}
+header,section{display:grid;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:13px;padding:12px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+.facts b{font-weight:500;color:var(--accent)}
+.overview{position:relative;width:100%;max-width:768px}.overview img{display:block;width:100%;border-radius:3px}
+.overview svg{position:absolute;inset:0;width:100%;height:100%}
+.overview rect{fill:transparent;stroke:#ffd400;stroke-width:2.5;cursor:pointer}.overview rect.on{stroke:#00e5ff;stroke-width:3.5}
+.overview text{fill:#ffd400;font:600 22px var(--display);paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:500 14px var(--mono);min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:2px;cursor:pointer}
+button[aria-selected="true"],button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+figure{margin:0;display:grid;gap:6px;align-content:start}
+figcaption{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.img{position:relative;width:100%;background:#000}.img img{display:block;width:100%;image-rendering:pixelated}
+.img svg{position:absolute;inset:0;width:100%;height:100%}
+.note{border-left:3px solid var(--warn);padding:6px 12px;background:var(--panel);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:100%}
+th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted)}
+td.bad{color:var(--warn);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.cbar{display:grid;gap:4px;font-family:var(--mono);font-size:12px;color:var(--muted);max-width:340px}.cbar .bar{height:10px;border-radius:2px}
+.cbar .ticks{display:flex;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{position:relative;width:100%;aspect-ratio:16/10;max-height:640px;background:var(--stage);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.stage canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:15px}
+.controls label{display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--accent);min-height:44px}
+.legend3d{position:absolute;left:10px;bottom:8px;font:12px var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SEM · CPT · 20 mg/mL · Bild 20mg_50nm_500kx_013 · segmentierte Ausschnitte 1–4</div>
+    <h1 id="title">Ausschnitte: V1 gegen den jetzigen Renderer</h1>
+    <p class="muted">V1: Stäbchen-Renderer Iteration 1 (Seite 01), 21 von Hand segmentierte Stäbchen, A(z) = A₀(1 − z/D), D = 33 nm.
+      Jetzt: Verdeckungs-Renderer auf dem ganzen Bild mit automatischen Mittellinien (verbunden, starre XY-Verschiebung ≤ 3 nm),
+      Tiefe gleichverteilt z = Z(1 − F(s)), Z = 50 nm, zum Vergleich z = −λ ln s.</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <section>
+    <h2>Lage im Originalbild</h2>
+    <div class="overview" id="overview"></div>
+    <p class="muted">Rahmen anklicken, um den Ausschnitt unten zu zeigen. 1–3 waren in V1 Training, 4 der Test bei festem Renderer.</p>
+  </section>
+
+  <section>
+    <h2 id="crop-title">Ausschnitt</h2>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="trio">
+      <figure><figcaption>Gemessen · V1-Mittellinien (Farbe = z) · jetzt (orange, gestrichelt)</figcaption><div class="img" id="meas"></div></figure>
+      <figure><figcaption id="cap-v1">V1 simuliert</figcaption><div class="img" id="simv1"></div></figure>
+      <figure><figcaption id="cap-now">Jetzt simuliert</figcaption><div class="img" id="simnow"></div></figure>
+    </div>
+    <div class="cbar"><span>Farbe der V1-Mittellinie = V1-Tiefe z (nm)</span><div class="bar" id="cbar"></div><div class="ticks" id="cbart"></div></div>
+    <div class="note" id="crop-note"></div>
+    <div class="scroll"><table id="rodtable"></table></div>
+  </section>
+
+  <section>
+    <h2>Tiefe: V1 gegen jetzt</h2>
+    <div class="two">
+      <div><div class="fig"><svg id="zplot" role="img" aria-label="Mittlere Tiefe je Stäbchen, V1 gegen jetzt"></svg></div>
+        <div class="legend"><span><i style="border-color:var(--now)"></i>jetzt, gleichverteilt</span><span><i style="border-color:var(--accent)"></i>jetzt, −λ ln s</span><span><i style="border-color:var(--muted);border-top-style:dashed"></i>gleiche Tiefe (nach Versatz)</span></div></div>
+      <div id="ztext"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3D-Modell</h2>
+    <div class="controls">
+      <label for="sel3d">Ausschnitt <select id="sel3d"></select></label>
+      <span role="group" aria-label="Netz"><button data-net="v1" aria-pressed="false">V1</button> <button data-net="now" aria-pressed="false">jetzt</button> <button data-net="both" aria-pressed="true">beide</button></span>
+      <label for="law">Tiefe jetzt <select id="law"><option value="z">gleichverteilt</option><option value="zl">−λ ln s</option></select></label>
+      <label for="exag">z-Überhöhung <input id="exag" type="range" min="1" max="8" step="0.5" value="3"> <span id="exagv" style="font-family:var(--mono)">3×</span></label>
+      <label for="floor"><input id="floor" type="checkbox" checked> Messbild als Boden</label>
+    </div>
+    <div class="stage" id="stage"><div class="legend3d">Ziehen: drehen · Scrollen: zoomen · Rechtsklick: verschieben · „beide“: jetzt orange, V1 nach Tiefe</div></div>
+    <p class="muted">Röhrenradius V1 6,25 nm (wie Seite 01), jetzt 5 nm. Beide Tiefen in nm, wie sie sind: V1 hat z = 0 beim hellsten Stäbchen der
+      Ausschnitte 1–3, jetzt z = 0 beim hellsten Stäbchen des ganzen Bildes.</p>
+  </section>
+
+  <section>
+    <h2>Methode</h2>
+    <p><b>x,y:</b> Abstand jedes V1-Mittellinienpunkts zur nächsten jetzigen Mittellinie (alle 0,25 nm abgetastet). Ein Punkt gilt als
+      gefunden, wenn er ≤ 5 nm (r<sub>f</sub>) entfernt ist. <b>z:</b> an den gefundenen Punkten. Versatz = Median der Differenz, Steigung
+      aus kleinsten Quadraten, Spearman-ρ der Punkte und der Stäbchenmittel. <b>Genauigkeit:</b> χ²/Pixel = Mittel von
+      (I<sub>SEM</sub> − I<sub>render</sub>)²/Var auf den Ausschnittpixeln, für beide mit demselben Detektorrauschen (a + b·I, geglättetes Bild).
+      Die V1-Zählraten sind aus ihrem PNG über die Graustufenabbildung des gemessenen PNG zurückgerechnet (R² = 1,000). „Nahe den Stäbchen“:
+      nur Pixel ≤ 5 nm von einer V1-Mittellinie.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f = (v, d = 1) => v === undefined || v === null ? "–" : Number(v).toLocaleString("de-DE", {minimumFractionDigits: d, maximumFractionDigits: d});
+const S = D.summary, U = S.z.uniform, L = S.z.log;
+const ZMAX = 50;
+const STOPS = [[0,[253,231,37]],[0.25,[94,201,98]],[0.5,[33,145,140]],[0.75,[59,82,139]],[1,[68,1,84]]];   // as page 01
+function zcol(z) { const t = Math.min(Math.max(z / ZMAX, 0), 1);
+  for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [t0, a] = STOPS[i-1], [t1, b] = STOPS[i], u = (t - t0) / (t1 - t0);
+    return a.map((v, k) => Math.round(v + u * (b[k] - v))); }
+  return STOPS[STOPS.length-1][1]; }
+const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+$("cbar").style.background = "linear-gradient(90deg," + STOPS.map(s => `${css(s[1])} ${s[0]*100}%`).join(",") + ")";
+$("cbart").innerHTML = [0, 10, 20, 30, 40, 50].map(v => `<span>${v}</span>`).join("");
+const chiV = D.crops.map(c => c.chi2.V1), chiN = D.crops.map(c => c.chi2.now);
+$("title").textContent = `Lage auf ${f(S.dxy_median_of_rod_medians_nm)} nm gleich, Tiefenfolge gleich (ρ = ${f(U.spearman_rods, 2)}) – ` +
+  `die Tiefe ist um ${f(U.offset_median_nm, 0)} nm verschoben`;
+$("facts").innerHTML = [["V1-Stäbchen gefunden", `${S.rods_found_80pct} von ${S.n_rods_v1} (≥ 80 % der Länge)`],
+  ["Δxy Median", `${f(S.dxy_median_of_rod_medians_nm)} nm`],
+  ["z-Versatz (gleichverteilt)", `${f(U.offset_median_nm)} nm`], ["Steigung", f(U.slope, 2)],
+  ["|Δz| nach Versatz", `${f(U.rod_mean_dev_after_offset_nm)} nm (Stäbchenmittel)`],
+  ["χ²/px V1 → jetzt", D.crops.map((c, i) => `${c.id}: ${f(chiV[i], 1)} → ${f(chiN[i], 1)}`).join(" · ")]]
+  .map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("");
+
+const SC = D.overview_scale, ov = $("overview");
+ov.innerHTML = `<img src="${D.overview}" alt="Originalbild 013, verkleinert"><svg viewBox="0 0 768 512">` +
+  D.crops.map(c => `<rect data-id="${c.id}" x="${c.origin[0]*SC}" y="${c.origin[1]*SC}" width="${c.w*SC}" height="${c.h*SC}"></rect>` +
+    `<text x="${c.origin[0]*SC + 3}" y="${c.origin[1]*SC - 5}">${c.id}</text>`).join("") + `</svg>`;
+ov.addEventListener("click", e => { const r = e.target.closest("rect"); if (r) showCrop(r.dataset.id); });
+$("tabs").innerHTML = D.crops.map(c => `<button role="tab" data-id="${c.id}">Ausschnitt ${c.id}</button>`).join("");
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showCrop(b.dataset.id); });
+
+function overlay(c) {
+  const sw = Math.max(c.w, c.h) / 120;
+  return `<svg viewBox="-0.5 -0.5 ${c.w} ${c.h}" preserveAspectRatio="none">` +
+    c.now_rods.map(r => `<polyline points="${r.px.map(p => p.join(",")).join(" ")}" fill="none" stroke="#D98C3D" stroke-width="${sw}" stroke-dasharray="${3*sw} ${2*sw}"></polyline>`).join("") +
+    c.v1_rods.map(r => { const m = r.px[Math.floor(r.px.length / 2)], col = css(zcol(r.mean));
+      return `<polyline points="${r.px.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"></polyline>` +
+        `<text x="${m[0]}" y="${m[1] - 2}" font-size="${Math.max(c.w, c.h) / 22}" fill="${col}" stroke="#000" stroke-width="${Math.max(c.w, c.h) / 220}" paint-order="stroke" font-family="JetBrains Mono, monospace">${esc(r.name.split("-")[1])}</text>`; }).join("") + `</svg>`;
+}
+const NOTE = {
+  "1": "Der jetzige Renderer passt hier schlechter: 1-R1, 1-R2 und 1-R4 liegen am Rand einer großen hellen Struktur, die in V1 nicht segmentiert war und von V1 mit eigenem Hintergrund je Ausschnitt aufgefangen wird. Dort liegen auch die größten x,y-Abweichungen.",
+  "4": "V1 hat die großen hellen Bereiche (oben rechts, unten links) nicht segmentiert; deshalb das hohe χ² von V1. Der jetzige Renderer hat dort automatisch gefundene Fasern."
+};
+function showCrop(id) {
+  const c = D.crops.find(x => x.id === id);
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.id === id));
+  ov.querySelectorAll("rect").forEach(r => r.classList.toggle("on", r.dataset.id === id));
+  $("crop-title").textContent = `Ausschnitt ${id} · ${c.role} · ${f(c.w * D.px, 0)} × ${f(c.h * D.px, 0)} nm`;
+  const ar = `aspect-ratio:${c.w}/${c.h}`;
+  for (const k of ["meas", "simv1", "simnow"]) $(k).setAttribute("style", ar);
+  $("meas").innerHTML = `<img src="${c.measured}" alt="Gemessener Ausschnitt ${esc(id)}">` + overlay(c);
+  $("simv1").innerHTML = `<img src="${c.sim_v1}" alt="V1 simuliert">`;
+  $("simnow").innerHTML = `<img src="${c.sim_now}" alt="Jetzt simuliert">`;
+  $("cap-v1").textContent = `V1 simuliert · χ²/px ${f(c.chi2.V1, 2)} (nahe den Stäbchen ${f(c.chi2_near.V1, 2)})`;
+  $("cap-now").textContent = `Jetzt simuliert · χ²/px ${f(c.chi2.now, 2)} (nahe den Stäbchen ${f(c.chi2_near.now, 2)})`;
+  $("crop-note").textContent = (NOTE[id] ? NOTE[id] + " " : "") +
+    `${f(100 * c.now_extra_fraction, 0)} % der jetzigen Mittellinien in diesem Ausschnitt liegen nicht bei einem V1-Stäbchen (dort war nicht segmentiert).`;
+  $("rodtable").innerHTML = `<thead><tr><th>Stäbchen</th><th>Länge (nm)</th><th>gefunden</th><th>Δxy Median (nm)</th><th>Δxy 90 % (nm)</th>` +
+    `<th>z V1 (nm)</th><th>z jetzt gleichv. (nm)</th><th>Δz − Versatz (nm)</th><th>z jetzt −λ ln s (nm)</th><th>Δz − Versatz (nm)</th></tr></thead><tbody>` +
+    c.table.map(r => { const du = r.z_uni_nm - r.z_v1_found_nm - U.offset_median_nm, dl = r.z_log_nm - r.z_v1_found_nm - L.offset_median_nm;
+      return `<tr><td><span class="sw" style="background:${css(zcol(r.z_v1_nm))}"></span>${esc(r.name)}</td><td>${f(r.len_nm)}</td>` +
+        `<td class="${r.found < 0.8 ? "bad" : ""}">${f(100 * r.found, 0)} %</td><td class="${r.dxy_med_nm > 3 ? "bad" : ""}">${f(r.dxy_med_nm)}</td><td>${f(r.dxy_p90_nm)}</td>` +
+        `<td>${f(r.z_v1_nm)}</td><td>${f(r.z_uni_nm)}</td><td class="${Math.abs(du) > 5 ? "bad" : ""}">${f(du)}</td><td>${f(r.z_log_nm)}</td><td class="${Math.abs(dl) > 5 ? "bad" : ""}">${f(dl)}</td></tr>`; }).join("") + `</tbody>`;
+  if ($("sel3d").value !== id) { $("sel3d").value = id; build3d(); }
+}
+
+// ── depth plot ──
+const rows = D.crops.flatMap(c => c.table.filter(r => r.z_uni_nm !== undefined));
+const zp = $("zplot");
+function drawZ() {
+  const W = zp.clientWidth, H = zp.clientHeight, m = {l: 48, r: 14, t: 12, b: 42};
+  const X = v => m.l + v / 35 * (W - m.l - m.r), Y = v => H - m.b - v / 55 * (H - m.t - m.b);
+  let g = "";
+  for (let v = 0; v <= 35; v += 5) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="12" fill="var(--muted)">${v}</text>`;
+  for (let v = 0; v <= 55; v += 10) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--fg)">z V1 (nm), Stäbchenmittel</text>`;
+  g += `<text transform="translate(13,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--fg)">z jetzt (nm)</text>`;
+  for (const [o, col] of [[U.offset_median_nm, "var(--now)"], [L.offset_median_nm, "var(--accent)"]])
+    g += `<line x1="${X(0)}" y1="${Y(Math.max(0, o))}" x2="${X(35)}" y2="${Y(35 + o)}" stroke="${col}" stroke-dasharray="5 4" stroke-opacity="0.7"/>`;
+  for (const r of rows) {
+    g += `<circle cx="${X(r.z_v1_found_nm)}" cy="${Y(r.z_uni_nm)}" r="5" fill="var(--now)"><title>${esc(r.name)}: V1 ${f(r.z_v1_found_nm)} nm, gleichverteilt ${f(r.z_uni_nm)} nm</title></circle>`;
+    g += `<circle cx="${X(r.z_v1_found_nm)}" cy="${Y(r.z_log_nm)}" r="4" fill="none" stroke="var(--accent)" stroke-width="2"><title>${esc(r.name)}: V1 ${f(r.z_v1_found_nm)} nm, ln ${f(r.z_log_nm)} nm</title></circle>`;
+  }
+  zp.innerHTML = g;
+}
+const roZ = new ResizeObserver(drawZ); roZ.observe(zp);
+$("ztext").innerHTML = `<table><thead><tr><th></th><th>gleichverteilt</th><th>−λ ln s</th></tr></thead><tbody>` +
+  [["Versatz (Median)", "offset_median_nm", 1, " nm"], ["Steigung", "slope", 2, ""], ["Spearman ρ, Punkte", "spearman_points", 2, ""],
+   ["Spearman ρ, Stäbchen", "spearman_rods", 2, ""], ["|Δz| nach Versatz, Punkte (Median)", "abs_dev_after_offset_median_nm", 1, " nm"],
+   ["|Δz| nach Versatz, Stäbchen (Median)", "rod_mean_dev_after_offset_nm", 1, " nm"], ["RMS nach Versatz, Punkte", "rms_after_offset_nm", 1, " nm"]]
+  .map(([lab, k, d, u]) => `<tr><td>${lab}</td><td>${f(U[k], d)}${u}</td><td>${f(L[k], d)}${u}</td></tr>`).join("") + `</tbody></table>` +
+  `<p class="muted" style="margin-top:10px">Die Reihenfolge in der Tiefe stimmt bei beiden Gesetzen mit V1 überein. Das gleichverteilte Gesetz legt alles um
+   ${f(U.offset_median_nm, 0)} nm tiefer (sein Nullpunkt ist die hellste Faser des ganzen Bildes, Z = 50 nm statt D = 33 nm) und streckt um ${f(U.slope, 2)}.
+   Statistische V1-Unsicherheit je Stäbchen 0,1–0,4 nm; beim Auslassen eines Ausschnitts änderten sich V1-Tiefen um bis zu 31 nm (Seite 01).</p>`;
+
+// ── 3D, as page 01 ──
+const sel = $("sel3d");
+sel.innerHTML = D.crops.map(c => `<option value="${c.id}">Ausschnitt ${c.id}</option>`).join("") + `<option value="all">alle (Lage im Bild)</option>`;
+const stage = $("stage");
+let renderer, scene, camera, controls, group, net = "both";
+function init3d() {
+  if (!window.THREE || !THREE.OrbitControls) { stage.insertAdjacentHTML("beforeend", "<p style='padding:16px'>3D-Bibliothek konnte nicht geladen werden.</p>"); return; }
+  renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1.6, 1, 20000); camera.up.set(0, 0, 1);
+  controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334444, 0.75));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(300, -400, 800); scene.add(dl);
+  const ro3 = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+  ro3.observe(stage);
+  (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+}
+function tube(pts, rad, colorFn, ex, opacity) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, Math.max(8, pts.length * 2), rad, 14, false);
+  const pos = geo.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) { const k = colorFn(-pos.getZ(i) / ex); col.push(k[0] / 255, k[1] / 255, k[2] / 255); }
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.55, metalness: 0.05, transparent: opacity < 1, opacity}));
+}
+function build3d() {
+  if (!renderer) return;
+  scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() || "#e6ecec");
+  if (group) { scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  group = new THREE.Group(); scene.add(group);
+  const ex = parseFloat($("exag").value), px = D.px, law = $("law").value;
+  const list = sel.value === "all" ? D.crops : D.crops.filter(c => c.id === sel.value);
+  const box = new THREE.Box3();
+  const orange = () => [217, 140, 61];
+  list.forEach(c => {
+    const [ox, oy] = c.origin;
+    if ($("floor").checked) {
+      const tex = new THREE.TextureLoader().load(c.measured); tex.magFilter = THREE.NearestFilter;
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(c.w * px, c.h * px), new THREE.MeshBasicMaterial({map: tex, side: THREE.DoubleSide}));
+      plane.position.set((ox + c.w / 2) * px, -(oy + c.h / 2) * px, -(ZMAX + 4) * ex); group.add(plane);
+    }
+    if (net !== "now") c.v1_rods.forEach(r => { if (r.px.length < 2) return;
+      const pts = r.px.map((p, i) => new THREE.Vector3((p[0] + ox) * px, -(p[1] + oy) * px, -r.z[i] * ex));
+      const m = tube(pts, D.v1_radius_nm, zcol, ex, 1); group.add(m); box.expandByObject(m); });
+    if (net !== "v1") c.now_rods.forEach(r => { if (r.px.length < 2) return;
+      const pts = r.px.map((p, i) => new THREE.Vector3((p[0] + ox) * px, -(p[1] + oy) * px, -r[law][i] * ex));
+      const m = tube(pts, D.radius_nm, net === "both" ? orange : zcol, ex, net === "both" ? 0.8 : 1); group.add(m); box.expandByObject(m); });
+  });
+  if (box.isEmpty()) return;
+  const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), span = Math.max(size.x, size.y, size.z, 40);
+  controls.target.copy(ctr);
+  camera.position.set(ctr.x + span * 0.35, ctr.y - span * 1.25, ctr.z + span * 0.9);
+}
+sel.addEventListener("change", build3d);
+$("law").addEventListener("change", build3d);
+$("floor").addEventListener("change", build3d);
+$("exag").addEventListener("input", e => { $("exagv").textContent = `${e.target.value}×`; build3d(); });
+for (const b of document.querySelectorAll("[data-net]")) b.addEventListener("click", () => {
+  net = b.dataset.net; for (const o of document.querySelectorAll("[data-net]")) o.setAttribute("aria-pressed", String(o === b)); build3d(); });
+init3d();
+showCrop("1");
+build3d();
+}
+</script>
+</body>
+</html>
