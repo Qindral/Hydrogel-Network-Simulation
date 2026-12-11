@@ -7,7 +7,8 @@ abbrechen, wenn ein partikel stecken bleibt (deff/D0 = 0.001)").
 Pipelines (C.RECON_PIPELINE_NAMES): gauss = Gauss Simulation (V3, standard; depth from the Gaussian brightness law C.NET_DEPTH_LAW since
 2026-12-10, fitted with 2-6 points per fibril by length (NET_DEPTH_KNOTS_BY_LENGTH_NM); the states of the log law before are in NET_OUT/Alt_Log_Tiefengesetz_2026-12-10,
 the partial states of the Gaussian law without the point fit in NET_OUT/Alt_Gauss_ohne_Knotenfit_2026-12-10), torch = Torch Simulation (V1, read from the frozen
-archive C.TORCH_SIM_ARCHIVE only). Images C.NET_IMAGES, lambdas C.NET_LAMBDAS, particles C.NET_PARTICLES_NM.
+archive C.TORCH_SIM_ARCHIVE only). Images C.NET_IMAGES, lambdas C.NET_LAMBDAS, particles C.NET_PARTICLES_NM
+(user, 2026-12-11: only "12 24 35 50 und 70 nm"; runs of 3, 6 and 80 nm already on disk stay there and are not read).
 Per pipeline, image and lambda (the chain of scripts/diffusion/sem013_expanded_diffusion.py, unchanged, pointed at another graph and
 folder in this process):
   graph    hydrosim.recon.netzwerke.graph(network(image, pipeline)) (for torch identical to expansion_network.image_graph, checked

@@ -42,8 +42,14 @@ Bilderstellung auch aufgeräumt sind für das Methoden-Chapter und das Data-Chap
       Gegen den Altstand: χ²/Pixel, Schicht, LT, EDM ±0,2 nm gleich; einzelne Fibrillen bis 5 nm in xy und s bis 0,9 anders
       (GPU-Fit nicht bitgleich). Schicht 77–108 nm, HyPoPy LT (x/y-Schnitte) 40–55 nm, EDM 55–79 nm. Seite 37 neu (Spearman
       0,83–0,90, Steigung 0,66–1,44, Lp3d Gauss 49–63 / Torch 47–82 nm); Methodenbilder (alle_grafiken.py) neu, alle exit 0.
-- [ ] Gauss-Diffusion neu (läuft seit 2026-12-11), Torch-Diffusion läuft weiter (Archivnetze). Danach automatisch
-      grafiken_data/alle_grafiken.py (inkl. netzwerke_diffusion_abb.py, Seite 38, Übersicht).
+- [x] Nutzer 2026-12-11: „stoppe die Diffsusionssimulation … diese müssen wir verbessern … ab 10 nm reicht“, dann „12 24 35 50 und
+      70 nm“: beide Diffusionsläufe angehalten (Torch: λ 1 und 1,3 fertig; Gauss nur 013 λ 1 bis 24 nm), NET_PARTICLES_NM =
+      (12, 24, 35, 50, 70). Läufe mit 3/6/80 nm bleiben auf der Platte, werden nicht gelesen. Schätzung neu: ~25 min je Bild und λ.
+- [ ] Diffusion mit 12–70 nm neu starten — wartet auf den Nutzer („noch nicht“; weitere Verbesserungen offen).
+- [x] Nutzer 2026-12-11 („Rekonstruktionen von TOrch und Gauß zusammen anzeigen … 3D bild … nebeneinander … mit einer z-verteilung“):
+      scripts/netzwerke/netzwerke_3d_ansicht.py → NET_OUT/Ansicht_3D (PDF je Bild: 3D Torch | Gauss, Tiefe 3× überhöht, Tiefenverteilung,
+      Gauss- gegen Torch-Tiefe; tiefenverteilung_alle.pdf; ansicht_3d.json) und HTML_Seiten/41 (beide Netze gemeinsam drehbar, three.js).
+      Median z Torch 27–58 nm, Gauss 30–44 nm; D Torch 56–117, Gauss 77–108 nm.
 
 ## A31. Netzwerke Torch Simulation (V1) und Gauss Simulation (V3), Diffusion λ 1–1,3 (2026-12-10)
 

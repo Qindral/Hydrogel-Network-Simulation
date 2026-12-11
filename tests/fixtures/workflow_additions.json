@@ -25,6 +25,7 @@
     "scripts/netzwerke/netzwerke_vergleich.py",
     "scripts/netzwerke/netzwerke_diffusion_abb.py",
     "scripts/netzwerke/rekonstruktion.py",
+    "scripts/netzwerke/netzwerke_3d_ansicht.py",
     "scripts/grafiken_methoden/glocken_renderer.py",
     "scripts/grafiken_methoden/profile_glocken_daten.py",
     "scripts/grafiken_methoden/glocke_v1_angleichen.py",

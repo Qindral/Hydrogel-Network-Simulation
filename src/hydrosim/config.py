@@ -823,7 +823,8 @@ TORCH_SIM_ARCHIVE = NET_OUT / "Torch_Simulation_V1"   # PROPOSED: frozen copy of
 GAUSS_SIM_OUT = NET_OUT / "Gauss_Simulation_V3"   # PROPOSED: occlusion_batch.py fits with the bell OCC_GLOCKE_* (default output)
 NET_STATE_OUT = NET_OUT / "Zustaende"        # PROPOSED: <pipeline>/<image>/lam<lambda>/ states (HyPoPy 3D) and diffusion runs
 NET_LAMBDAS = (1.0, 1.1, 1.2, 1.3)           # decided by user, 2026-12-10 ("einmal für nativen zustand, dann für L = 1.1 1.2 und 1.3")
-NET_PARTICLES_NM = (3.0, 6.0, 12.0, 24.0, 35.0, 50.0, 70.0, 80.0)   # decided by user, 2026-12-10, run from small to large
+NET_PARTICLES_NM = (12.0, 24.0, 35.0, 50.0, 70.0)   # decided by user, 2026-12-11 ("12 24 35 50 und 70 nm"; before, 2026-12-10:
+                                                   # 3, 6, 12, 24, 35, 50, 70, 80), run from small to large
 NET_STUCK_RATIO = 0.001                      # decided by user, 2026-12-10 ("abbrechen, wenn ein partikel stecken bleibt (deff/D0 = 0.001)"):
                                              # the series of a network and lambda stops at the first particle with D_eff/D0 <= this value
                                              # (or without a periodically percolating pore space, as the retired 0.3 s runs of 2026-12-09)
