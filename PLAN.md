@@ -1,5 +1,130 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A34. Dissertationsbilder Dezember: Änderungen 4.18–4.28, 3D-Perspektive, Figure-Regeln (2026-12-17)
+
+Auftrag (Nutzer, 2026-12-17): je Figure-Nummer das erzeugende Skript finden, Änderungen umsetzen, neue Fassung in einem neuen Ordner,
+Daten aus den pkl-Datensätzen; 3D-Perspektive (az 20°, el 12°, FOV 35°, d = 1,15 R / sin(FOV/2), Kanten 0,8 pt) für alle 3D-Modelle;
+Netzwerk + Bild je Bild < 2 nm/px; Lp, Fibrillenlängen, HyPoPy bei λ 1 und 1,2; Nachtrag „Figure-Regeln Dissertation“ (Druckgröße).
+Ausgabe `...\Experiments and Results - Data\Auswertung_Dez`, Skripte `scripts/auswertung_dez/` (Tabelle in dessen README).
+
+- [x] `_dez.py`: Breiten 13,0/11,05/6,37/4,16 cm, Höhe Breite/1,42, rc-Regeln, Scale Bar (weiß auf Schwarz, 1/2/5·10ⁿ ≈ 1/5 Breite),
+      Speichern (Plot PDF, Bild PNG 600 dpi, nie bbox tight), Caption-Dateien, `render3d` nach Nutzervorlage. Abweichungen: Ebenen
+      max(3·max L, 4·d), Schattenkarte mit der Ebenengröße skaliert, Kastenkanten als verdeckte Vektorlinien (VTK 9.7 zeichnet Linien
+      mit Schatten nicht). Test `test_auswertung_dez_view_known_answer`.
+- [x] 4.18, 4.21 als Einzelbilder PNG (alte PDFs nach `SEM/_alt_pdf`); 4.22 ohne Local Thickness, 3D-Simulation 20 mg neben CPD
+      (d_EDM,3D 112 ± 14 nm, n = 9; Variante Kavitäten-LT 70 ± 10 nm; CPD 20: 32 ± 6 nm); 4.24 Einzelteile (3D-Ausschnitt 013, SEM-
+      Ausschnitt quadratisch, Fibrillenlänge, Lp MSED gepoolt 2D 63 / 3D 80 nm); 4.25 Kavitäten des Ausschnitts (Mittel 75 nm);
+      4.27 nur Simulation 013, λ 1 und 1,2 (ξ 14,1 / 22,1 nm); 4.28 neue Simulation 013, λ 1–1,3, Trapping über den Punkten.
+- [x] `netzwerke_bilder_3d.py`: 9 Bilder, Fenster und ganzes Bild als Mittellinien-CSV + PNG in der Perspektive.
+- [x] `lp_laengen_hypopy_lambda.py`: Lp (MSED, lang_oben/alle, Fenster/ganzes Bild), Fibrillenlängen, HyPoPy-Kennwerte λ 1 und 1,2.
+- [x] pytest gesamt 103 bestanden.
+- [x] Nutzer 2026-12-17: „Speichere natürlich D_eff und D_0“ (λ 1 und 1,2): `diffusion_deff_d0_lambda.py` → `Lp_Laengen_HyPoPy/diffusion_*`
+      (je Netz/Größe, Mittel über 9 Netze, eMSD-Kurven). D_eff/D0 = Steigung einer Geraden durch die Ensemble-MSD (letzte 75 % der
+      0,3 s BD)/6 D0 × F_hydro, kein Exponent gefittet. Diagnose neu (`hydrosim.emsd_fit`, Test `test_emsd_power_fit_known_answer`):
+      n im Langzeitfenster 0,96–1,02 (Mittel, ≤ 50 nm; 70 nm λ 1: 0,85), SPT-gleicher Fit (4 D τ^n, Lag 1–6 bei 60 fps, Echtzeit t_BD/F_hydro): n 0,97–1,0 für
+      ≤ 35 nm, 50 nm λ 1: 0,82 ± 0,21 (013: 0,93); SPT gemessen 0,82 (35 nm) und 0,71 (50 nm). Fenster `BD_EMSD_SPT_LIKE_WINDOW_S` PROPOSED.
+- [x] Nutzer 2026-12-17 zu den offenen Punkten: 4.22 nur d_EDM,3D (keine LT-Variante); Ausschnitt = Simulationsfenster von 013;
+      4.27 ohne SPT nur 013, 4.28 (013, Trapping ab 0,5 %, ohne λ*), Renderer-Abweichungen, 4.18/4.21 als PNG: passt.
+- [x] Nutzer 2026-12-17: 42 mg/mL wird nicht in 3D gerechnet (nur HyPoPy 2D). 4.22 zeigt 3D nur für 20 mg/mL.
+- [x] Warum d_EDM,3D 112 statt ~50 nm (Skript scratchpad edm_ganzes_bild.py, 2-nm-Gitter, alle 9 Netze, λ 1): ganzes Bild statt
+      Spiegelfenster ändert nichts (111,6 ± 14,2 gegen 110,9 ± 14,4 nm; Spiegeln setzt nie eine Fibrille näher als das Original).
+      Ursache ist die Tiefe: Fibrillen der Rekonstruktion liegen oben (Feststoff obere/untere Schichthälfte 11,5 / 6,7 %), d_EDM,3D je
+      Tiefe 45–71 nm in der dichtesten Lage (Mittel 56 ± 8), 100–230 nm unten. Wände oben/unten 71,8 ± 8,4, Kern 0,25–0,75 D 73,8 ± 10,6;
+      früher (2026-12-03) Wände + Faktor 6 (2D) → 72 × 6/8 ≈ 54 nm.
+- [x] Nutzer 2026-12-17: „natürlich mit Wänden … zu allen Seiten“; Kernwerte (scratchpad edm_kern.py, edm_kern_ganz.py; recon.pores3d.slab_field
+      + pores3d.edm_pore_diameter, 1-nm-Gitter, 0,5 nm für 013 ±1 nm), 9 Netze, λ 1: ganzes Bild mit Wänden an den Bildseiten, im Fenster
+      ganz 76,4 ± 8,3, Kern z 25–75 % 73,5 ± 10,6; ganzes Bild Kern (40 nm Rand) 72,9 ± 9,1. Nur Fenster mit Wänden an den Fensterseiten:
+      ganz 70,3 ± 6,9, Kern z 67,4 ± 8,8 (seitliche Fensterwände drücken), Kern z + 40 nm Rand 73,4 ± 10,6; λ 1,2: 113 ± 18.
+- [x] Nutzer 2026-12-17: r_f-4-nm-Variante und Torch-Läufe werden nicht mehr gerechnet. Alle Gauss-Läufe (9 Netze × λ 1–1,3 × 12–70 nm)
+      vollständig. 4.28 jetzt gepoolt über die 9 Netze (mean_over_networks, SD/√n, Trapping = Mittel): 35 nm 0,077/0,128/0,186/0,243,
+      50 nm 0,029/0,062/0,100/0,138 bei λ 1/1,1/1,2/1,3; Trapping 50 nm 17/7/1/0,4 %. Variante nur 013: `_013.pdf`.
+- [x] Nutzer 2026-12-17: Dateinamen = Originalnamen (LaTeX), kein „neu“: Hauptbild = Originalname, Panels `_A/_B/_C`, Zusatzteile
+      `<original>_<inhalt>`; alte Namen in `Auswertung_Dez/<Ordner>/_alt_namen`. Skript 4.28 jetzt `abb_aufblaehung_diffusion.py`.
+      4.22 ohne Kavitäten-Variante. 4.28 ohne Prozentzahlen (Trapping nur in Tabelle und Bildunterschrift).
+- [x] Nutzer 2026-12-17: Diffusion_3D alle 1\linewidth (13,0 × 9,15 cm), linear; 4.27 mit SPT-Punkten (ohne Fehlerbalken) und SPT-Amsden-Fit
+      (ξ 22,0 nm, r_f 5 nm, aus abb_spt7_deff_d0_groesse_fits.csv), Log-Fassung entfällt.
+- [x] Nutzer 2026-12-17: λ*, bei dem die gepoolte Simulation die SPT-Werte trifft, mit den neuesten SPT-Werten aus
+      Hydrogel-Data-Analysis cache/spt_buffer_hydrogel/spt_figure_data.pkl (amsden_ratios, 17.12. 03:21: 35 nm 0,152 ± 0,024,
+      50 nm 0,056 ± 0,011): `lambda_spt_abgleich.py` (Test test_lambda_spt_abgleich_known_answer) → 35 nm λ* 1,142 (1,101–1,184;
+      Netze 1,14 ± 0,04), 50 nm 1,081 (1,049–1,113; Netze 1,08 ± 0,06), beide χ² 1,107 (1,077–1,134), χ²min 1,08.
+- [x] Nutzer 2026-12-17: SPT aktuell aus spt_figure_data.pkl (C.GD_SPT_FIGURE_PKL, Hilfsmodul `_spt_pkl.py`; pkl 17.12. 19:31:
+      35 nm 0,152 ± 0,025, 50 nm 0,057 ± 0,013); SPT-Amsden mit der Fitfunktion des Data Chapters (r_f 5 nm fest) → ξ = 20,1 ± 0,9 nm.
+      4.27: SPT als pinke Sterne, pinker gestrichelter Amsden-Fit. 4.28 und λ-Abgleich auf das pkl umgestellt: λ* 35 nm 1,142
+      (1,100–1,184), 50 nm 1,087 (1,048–1,124), gemeinsam 1,112 (1,080–1,142).
+- [x] Nutzer 2026-12-17: 42 mg in 3D (Gauss V3, `rekonstruktion_42mg.py`, NET_IMAGES_42): χ²/px 2,34/3,33/2,44, 622/609/646 Stäbe.
+- [x] Nutzer 2026-12-17: immer mit Wänden (alle Seiten). `poren_3d_waende.py` (Test test_poren_3d_waende_known_answer): ganzes Bild,
+      Wände an allen Seiten, Fenster 300 nm, ganze Tiefe → 20 mg 76,4 ± 8,3 nm (Kern 73,5 ± 10,6), 42 mg 87,0 ± 6,9 nm (Kern 89,9 ± 10,6;
+      Feststoffanteil 0,05 < 20 mg 0,08 – physikalisch fraglich, Tiefengesetz/Glocke an 20 mg kalibriert). 4.22 neu gebaut mit
+      3D-Simulation 20 und 42 mg.
+- [x] Nutzer 2026-12-17: 4.22 nur mit Wänden, Tabellenwert = Grafikwert; Kern war nur ein Test → aus poren_3d_waende.py, Test und
+      4.22-Tabellen entfernt (20 mg 76,4 ± 8,3 nm, 42 mg 87,0 ± 6,9 nm). 42 mg bleibt so in 4.22 (Nutzer).
+- [x] Nutzer 2026-12-17: SPT-Pink #A34059 / #7E2945 (vom Nutzer eingestellt) in die Figure-Regeln aufgenommen (_dez.py „colours“,
+      _dez.SPT_COLOR); 4.28-Bänder bleiben in den Größenfarben.
+- [x] Render-Demo Blender (PBR-Vorgabe Nutzer 2026-12-17): `render_blender.py` → Rekonstruktion_3D_Render/render_demo_20mg_50nm_500kx_013_lam1.png
+      (+ .blend, .json): Fenster 013 λ 1 stehend (X = x, Y = Tiefe, Z = Bild-oben), Cycles/OptiX, ortho az 20 / el 12, AgX, Hintergrund
+      #E9E5E1 nachträglich hinterlegt, Schattenfänger-Boden; nur Hauptlicht wirft Schatten. 42 s.
+- [x] Nutzer 2026-12-17 (Runde 2/3): Rahmen 0,8 pt, Scalebar als 3D-Objekt in der Frontebene (z = 0) nach der Scalebar-Regel,
+      z-Licht von vorne (Flächenlicht, Abfall exp. auf 15 % bei z = -Lz über Light-Path-Strahllänge) dominant und ohne Schatten,
+      Schlagschatten nur vom Hauptlicht, wenig Umgebungslicht, Kamera az 10 / el 7 (frontaler, Vergleich mit SEM).
+- [x] Nutzer 2026-12-18: Kamera direkt von vorne (az 0 / el 0); Umgebung = Schattenfänger-Wand 40 nm hinter der Rückseite + Boden,
+      Schatten nur vom Hauptlicht (Light Linking: nur Umgebung) und durch schattenloses Umgebungslicht auf max. 33 % gemildert; Fibrillen
+      nur vom Frontlicht beleuchtet (Light Linking), Abfall exp. von z = 0 auf 20 % bei z = -Lz → Tiefe über Abdunklung. Füll- und
+      Rücklicht entfallen.
+- [x] Nutzer 2026-12-18 (Blender-Tipps, „plastikähnlich und glatt … vor allem Beleuchtungstechnik“): render_blender.py neu:
+      glattes Material (Rauheit 0,40, kein Bump, kein Coat), Drei-Punkt-Licht (Key oben links vorn mit Schatten, Fill rechts 25 %,
+      Rim hinten 35 % ohne Glanz, nur Fibrillen), AO 0,5, Tiefenmaske im Material (Gauß, max. bei z = 0, 15 % an der Rückseite;
+      ersetzt das z-Licht), Wand/Boden ohne Spiegelung. Vergleich mit SEM: render_demo_vergleich_sem_013.png.
+- [ ] Offen beim Nutzer: Demo freigeben, dann übrige 3D-Bilder rendern (welche, λ 1 und 1,2?).
+- [ ] Nutzer 2026-12-18 („Partikel … in alle Poren …, sofern sie reinpassen, nicht ob sie sich bewegen“; „mit 0.4 s“):
+      Befund: diffusion._place setzte schon gleichverteilt in jeden Porenraum mit F > a (auch Taschen); ausgeschlossen wurden nur
+      Größen ohne periodisch durchgehenden Cluster bzw. ohne Tracer darin (Status „stuck“, nicht gezählt). Jetzt
+      C.NET_LONG_START_ALL_PORES = True (netzwerke_diffusion.start_rule, Test test_long_run_start_rule_closed_pockets_only),
+      GD_LONG_T_SIM_S 0,4 s, GD_LONG_N_TRACERS 4864 (PROPOSED: gleiche Laufzeit wie 2048, gemessen). Alte 0,3-s-Läufe →
+      lam*/alt_0.3s_perkolation/ (archive_stale). Lauf Gauss, 9 Netze × λ 1–1,3 gestartet 2026-12-18 ~00:50 (~9 h); danach 4.22, 4.27,
+      4.28, lambda_spt_abgleich, diffusion_deff_d0_lambda neu bauen.
+
+## A33. Persistenzlänge 2D/3D der langen, obenliegenden Fibrillen; Bild 150nm_80kx_004 (2026-12-15)
+
+Auftrag wörtlich: `docs/task_persistenzlaenge.md` (Pipeline Lp 2D/3D mit Graph Richtungskorrelation über Länge, alle Rekonstruktionen,
+gepoolt; Bild 20mg_150nm_80kx_004 in 2D/3D, Länge und Lp der obersten vollständigen Schicht; Nachtrag: „für alle Analysen nur auf die
+langen obenliegenden Fibrillen großer Länge“).
+
+- [x] Modul `src/hydrosim/persistenz.py` (crossings, select, correlation, persistence mit Bootstrap, figure), Test
+      `test_persistenz_known_answer` (Wurmketten Lp 60/150 nm → 3D 63/150, 2D 60/149; Kreuzungsreihenfolge). pytest 100 bestanden.
+- [x] Auswahl PROPOSED (`LP_*` in config): lang = xy-Länge ≥ 100 nm; obenliegend = an keiner echten xy-Kreuzung unter einer anderen
+      Fibrille (z-Median ± 5 nm); vollständig = Enden ≥ 10 nm im Feld (nur für die Länge). Absolute Tiefe taugt nicht (lange, sichtbar
+      obere Fibrillen haben im Gauss-Netz mittleres z 20–40 nm). Fit ln⟨cos⟩ = ln A − s/(a Lp), a = 2 (2D) / 1 (3D), 2–100 nm.
+- [x] `scripts/netzwerke/persistenzlaenge.py` → `LP_OUT`, HTML_Seiten/47: je Bild/Pipeline ein Graph, gepoolt je Pipeline, Übersicht.
+      Gepoolt Gauss (246 Fibrillen): Lp 2D 56 (52–62), 3D 87 (81–93) nm; Torch (587): 2D 70 (66–74), 3D 94 (90–99) nm.
+      Je Bild Gauss 2D 37–120, 3D 64–150 nm. Mit allen Fibrillen (Vergleich) ist Lp 2D eher größer: Extraktion trennt an Knicken
+      (split_at_kinks), kurze Stücke sind gerade; der lokale Knick je 5 nm ist bei den ausgewählten nicht größer (9,7° gegen 10,5°).
+- [x] `scripts/netzwerke/oberste_schicht_bild.py` → `TOPLAYER_OUT`, HTML_Seiten/46: Gauss Simulation des ganzen Bildes (keine V1;
+      Mittellinien hier extrahiert, 5723 Linien, 919 Verbindungen, χ²/Pixel 21,0 — SE-Bild, höher als die BSE-Bilder), 2D-Überlagerungen,
+      3D-Röhren (Aufsicht, Schrägansicht 900 × 600 nm), drehbare three.js-Ansicht. 218 lange obenliegende Fibrillen, 213 vollständig:
+      Länge Median 122, Mittel 131 ± 30 nm (Verteilung beginnt bei der Schwelle 100 nm); Lp 2D 98 (89–109), 3D 124 (116–132) nm.
+      3D-Kurve nicht einfach exponentiell (schneller Abfall bis ~50 nm aus den z-Wellen, dann flach).
+- [x] Nutzer 2026-12-15: „Die Schwellen passen so“ (LP_MIN_LENGTH_NM 100, LP_TOP_MAX_UNDER 0, LP_FIT_MAX_NM 100;
+      in config als entschieden markiert). Frage „Aussage möglich, wenn Lp ≈ Länge?“: Wurmketten mit den 218 gemessenen Längen (scratchpad
+      lp_kurz2.py) geben Lp 25–3000 nm unverzerrt zurück (± ~10 %, 8 Wiederholungen); flach 2D und 3D gleich gut. Projizierte 3D-Ketten
+      mit 2D-Formel: scheinbar ≈ 0,4 × wahr → 80kx_004: wahr 98 (flach) bis ~240 nm (zufällig orientiert projiziert). Reale Linien glatt
+      (Bogenlänge +2 % gegen 2-nm-Glättung, Lp 97–98 nm bei 0–4 nm Glättung).
+- [x] Nutzer 2026-12-15: MSED und MSMD ergänzt (`persistenz.msed/msmd/all_methods`, Fit auf log-Skala mit Rauschkonstante c,
+      Test `test_persistenz_msed_msmd_known_answer`). Simulation mit gemessenen Längen: MSED/MSMD ±5 %, cos ±10–15 %.
+      Gepoolt Lp 2D cos/MSED/MSMD, 3D cos/MSED/MSMD: Gauss 56/63/63, 87/80/80; Torch 70/68/70, 94/82/86 nm.
+      80kx_004: 98/83/81, 124/88/88 nm. Seiten 46/47 mit allen drei Verfahren.
+- [x] 2D-Äquilibrierungstest (Kurtosis des Winkelwechsels, wie Easyworm2): 80kx_004 3,5 bei 10–80 nm, gepoolt Gauss/Torch 2,7–3,2;
+      projizierte 3D-Ketten (Lp 100) hätten 9,0 bei 10 nm → Fibrillen liegen eher flach, 2D-Formel a = 2 gestützt.
+- [x] Nutzer „mit Easyworm analysieren?“: Easyworm2 braucht MATLAB oder MATLAB Runtime R2020a (nicht installiert, GUI). Export
+      `_ew1.mat` (Easyworm1 nachgebaut, gegen Repo-Beispiel geprüft: identisch bis 4e-7) je Bild, gepoolt und 80kx_004 in `LP_EASYWORM_OUT`
+      mit LIESMICH.txt. Test `test_persistenz_kurtosis_easyworm_known_answer`.
+- [x] Nutzer 2026-12-15 Entscheidung: für die Arbeit Gauss gepoolt (NET_IMAGES) mit MSED (`GD_LP_PIPELINE`, `GD_LP_METHOD`).
+      `scripts/grafiken_data/abb_rek6_persistenzlaenge_msed.py` (in alle_grafiken, Übersicht Abschnitt rek6): linear + log-log, ohne
+      Erklärtext und Fibrillenzahl in der Grafik; alles in `abb_rek6_msed_daten.csv`. Lp 2D 63 ± 3 (68 %: 61–66), 3D 80 ± 3 (78–83) nm,
+      ± = SD des Bootstraps über 246 Fibrillen.
+- [ ] OFFEN (Nutzer): MATLAB Runtime R2020a installieren und Easyworm2 selbst laufen lassen?
+- [ ] OFFEN (Nutzer): 2D-Formel a = 2 (Kette liegt flach) oder Projektionskorrektur; 3D-Lp nur mit glatterer Tiefe sinnvoll?
+      80kx_004 als SE-Bild mit BSE-Glocke rekonstruiert — so lassen?
+
 ## A32. Aufräumen: nur Torch- und Gauß-Rendering, Grafik-Skripte je Kapitel (2026-12-10)
 
 Auftrag: „beginne den Code aufzuräumen, sodass Torch Rendering und das neue Gauß-Rendering übrig bleiben … und die Skripte für die
@@ -45,7 +170,23 @@ Bilderstellung auch aufgeräumt sind für das Methoden-Chapter und das Data-Chap
 - [x] Nutzer 2026-12-11: „stoppe die Diffsusionssimulation … diese müssen wir verbessern … ab 10 nm reicht“, dann „12 24 35 50 und
       70 nm“: beide Diffusionsläufe angehalten (Torch: λ 1 und 1,3 fertig; Gauss nur 013 λ 1 bis 24 nm), NET_PARTICLES_NM =
       (12, 24, 35, 50, 70). Läufe mit 3/6/80 nm bleiben auf der Platte, werden nicht gelesen. Schätzung neu: ~25 min je Bild und λ.
-- [ ] Diffusion mit 12–70 nm neu starten — wartet auf den Nutzer („noch nicht“; weitere Verbesserungen offen).
+- [x] Diffusion 12–70 nm (r_f 5 nm) fertig: Torch 2026-12-11 22:48, Gauss 2026-12-12 12:04; alle_grafiken.py danach exit 0 (14:30).
+      Langsam: abb_rek2_hals.pdf (Tabellen-PDF mit 3227 Zeilen, 85 min) und die SNOW-Porennetze der neuen Zustände (tab_3d_kennwerte, 47 min).
+- [x] r_f-Variante 4 nm FERTIG 2026-12-12 23:35 (alle 9 Netze bei λ 1 und 1.3; Amsden ξ λ1: 12.2 (r_f 5) / 13.8 nm (r_f 4), λ1.3: 23.1 / 26.4 nm, SPT 22.0 / 22.7 nm; Seite 42 und Übersicht neu, exit 0; Zustand 80kx_004 λ1 brauchte 283 min; davor pausiert 17:13–18:19) (Nutzer 2026-12-12 „mit den 20 mg Gel nativ und 1.3 für r_f =4 nm“): netzwerke_diffusion.py --pipeline gauss
+- [x] 2026-12-13 Nutzer: „Wir bleiben bei r_f = 5 nm“; Dissertationsbilder nur Gauss, Bezeichnung „3D simulation“ (config GD_DIFF_SIM_LABEL, GD_DIFF_AMSDEN_LAMBDAS = (1, 1.2)). Neues Skript scripts/grafiken_data/abb_rek3_diffusion_lambda.py (in alle_grafiken vor netzwerke_diffusion_abb): abb_rek3_amsden_lambda.pdf (λ 1 und 1.2 + SPT in einem Graphen; ξ 12.2 / 20.1 nm, SPT 22.0), abb_rek4_deff_sim_spt.pdf (D_sim/D_SPT 35/50 nm gegen λ; ≈1 bei λ 1.2), tab_rek_diffusion_lambda.csv (λ, Proteinanteil ± SD, ξ_mob ± Fitfehler und SD der Einzelnetz-Fits, HyPoPy d_EDM ± SD; ohne LT und Porosität, Nutzer 2026-12-13). Übersicht: Abschnitte Rek 3/Rek 4 statt Torch/Gauss-Diffusion. OFFEN: 42 mg/mL-3D in den Dissertationsbildern (abb_sem4, tab_3d_kennwerte, tab_laengenskalen, abb_laengenskalen_streckung) kommt noch aus dem Torch-Archiv (keine Gauss-Rekonstruktion 42 mg) — Nutzer fragen.
+- [ ] 2026-12-13 Frage Nutzer „Warum haut der Amsden-Plot nicht hin?“ — Analyse (scratchpad amsden_zerlegung.py, z_dichte.py): (1) D/D0 = sterisch × Brinkman (globales φ); sterischer Anteil allein folgt Amsden bis 35 nm (−ln S/(r_s+r_f)² konstant ≈ 2,5e-3 nm⁻²; ξ_steric 25,5 nm bei λ1, 39,7 nm bei λ1,2), Brinkman ist algebraisch, Produkt nicht Gauß-förmig → Fit drückt ξ auf 12 nm. (2) Fetter Schwanz 50/70 nm: Faserdichte entlang z stark geschichtet, Boden der Schicht (gespiegelt = Mitte der periodischen Box) nur 0,15–0,26 × mittlere Dichte → ~40 nm dünne, lateral durchgehende Lage = Schnellbahn für große Partikel (Tiefengesetz, verdeckte tiefe Fibrillen fehlen). BD-Numerik unauffällig (σ 0,6 nm, Rejection 1,8 %, erstes Zehntel = Gesamt, perkolierend 99,9 %). OFFEN, Nutzer entscheidet: kombiniertes Modell Brinkman × Amsden fitten (auch SPT), D_xy gegen D_z auswerten, ggf. nur gut rekonstruierte obere Lage / ohne z-Spiegelung rechnen.
+- [x] 2026-12-13 Würfel 500 nm (Nutzer: „gleiche Menge an Fibrillen mit ähnlicher Persistenzlänge“, λ 1 und 1,2 affin): neuer Generator src/hydrosim/wlc.py (Wurmketten, periodisch, ohne Brücken; Test test_wlc_network_known_answer), scripts/netzwerke/wuerfel_500nm.py, L_V = Mittel der λ1-Gauss-Zustände (Masche 33,3 nm), Lp = Mittel Lp3d Gauss (56,9 nm; gemessen im Würfel 53,9 nm), Kontur 1000 nm PROPOSED. Der Druck-Generator (network.py) gibt bei φ 7,5 % nur Lp ≈ 20 nm. Läuft (PID in scratchpad/pids_wuerfel.txt), Ausgabe NET_OUT/Wuerfel_500nm. ERGEBNIS: λ1 φ 6,9 %, Lp 53,9, Kavität 58, Hals 54, EDM 112 nm, z-Profil gleichmäßig 0,90–1,08; D/D0 12/24/35/50 nm 0,470/0,200/0,074/0,005, 70 nm steckt; ξ Amsden 13,5 ± 0,1 (sterisch allein 19,7). λ1,2 φ 4,9 %, Lp 63,8, Kavität 70, Hals 71, EDM 140; D/D0 0,547/0,297/0,150/0,041, 70 steckt; ξ 19,2 ± 0,1 (sterisch 31,3). Rekonstruktionen λ1 zum Vergleich 0,41/0,164/0,077/0,028/0,008: gleichmäßiges Netz sperrt 50/70 nm viel stärker → stützt die Erklärung „leere Lage am Schichtboden = Schnellbahn“.
+- [x] 2026-12-13 Beispielbild 20mg_50nm_350kx_011_Excample.tif (Ausschnitt x 695, y 42 px des Originals): Gauss-Rekonstruktion + 5 2D-Darstellungen, scripts/netzwerke/beispiel_render_2d.py, HTML_Seiten/43_beispiel_render_2d.html.
+- [x] 2026-12-13 Renderer-Studie (scripts/netzwerke/render_varianten.py, 8 Varianten, HTML_Seiten/44) als erster Tryout; Nutzer: „zu viele Varianten“, finales Rendering in Blender. Export für Blender: scripts/netzwerke/blender_export.py → NET_EXAMPLE_OUT/Blender (fibrillen_import.py = Kurven mit rundem Bevel r 5 nm, fibrillen.obj = Rohr-Mesh, fibrillen_mittellinien.json; 1 Einheit = 1 nm). Offen: Look in Blender wählen (Nutzer).
+- [x] 2026-12-13 3D-Porengröße λ 1 / 1,2 (Nutzer): HyPoPy in 3D (src/hydrosim/pores3d.py, Test test_pores3d_hypopy_known_answer; EDM-Faktor 8, vom Nutzer bestätigt 2026-12-14, Knie-Footprint wie HyPoPy), scripts/grafiken_data/abb_rek5_poren_3d_lambda.py → tab_rek_poren_3d_lambda.csv: d_EDM,3D 112 ± 14 / 163 ± 18 nm, Kavität LT 70 ± 9 / 99 ± 11, Einzelporen 64 ± 7 / 85 ± 11 (SD in der Verteilung 22 / 32), SNOW 44 / 59, Perkolationshals 58 / 84. Befund: Einzelporen hängen am Knie-Footprint (9 vs 10–15 Voxel). Würfel-Seite HTML_Seiten/45 (scripts/netzwerke/wuerfel_500nm_seite.py) mit 3D-Poren der simulierten Würfelnetze. Persistenzlänge: Schätzer an Testketten geprüft (3D unverzerrt, 2D-Projektion × 0,4–0,7); Würfel nutzt die gestauchte Lp 57 nm — offen: Würfel mit Lp 450 nm (Kalibrierung 2026-10-13) neu rechnen? (Nutzer)
+- [x] 2026-12-13 Lp-Diagnose der Gauss-Linien (Nutzer: „warum 60 nm, nicht glatt genug?“; scratchpad lp_diag.py, lp_knick.py, lp_welle.py): Rauschen der Mittellinien nur 0,4 nm RMS, 5-nm-Glättung ändert Lp 3D kaum (57 → 63). Hauptursache ist die Tiefe z: Wellen ±2–3 nm auf 20–40 nm (Tiefe aus Helligkeit, 2–6 Knoten); z 20 nm geglättet → 102 nm, xy und z geglättet → 155 nm. xy allein: Lp2D 60–75 nm gleichmäßig über 10–200 nm (Richtungsänderung ≈ 60° je 100 nm) → nach Projektionstest wahr ≈ 150–200 nm. Offen: Tiefe glätter fitten (weniger Knoten)? Augenvergleich WLC 150/300/450/1000 nm gegen SEM?
+- [x] 2026-12-14 Würfel gerendert (Nutzer: „mit einer scale bar ... schatten und drop shadow ... 1 zu 1.42 ... pdf“): scripts/netzwerke/wuerfel_render.py, λ 1, 10 × 14,2 cm, 2400 × 3408 px (0,5 nm/px, 2×2 überabgetastet), Röhren r 5 nm, weiche Sonne + Umgebungsverdeckung, Schlagschatten auf unsichtbarem Boden (10 nm weichgezeichnet), Maßstab 100 nm (gilt in der Bildebene). Ausgabe WUERFEL_OUT/Render/wuerfel_render_lam1.pdf.
+  Danach (Nutzer 2026-12-14): Ausschnitt statt ganzem Würfel, Quader 400 (x) × 200 (y, Tiefe) × 300 (Höhe) nm mittig (SUB_BOX_NM); Fibrillen in 100-nm-Stücken (PIECE_NM PROPOSED), ein Stück ganz gezeichnet wenn > 50 % innen (ragt max. 40 nm hinaus), sonst weggelassen; Querformat 14,2 × 10 cm, 3400 × 2394 px; Maßstab unter der linken Quaderecke. Ausgabe WUERFEL_OUT/Render/wuerfel_render_lam1_quader_400x200x300_quer.pdf.
+  Danach (Nutzer 2026-12-14: „Fibrillen ... glatter ... zentrierter ... nicht ganz so schräg ... immer die Fibrillen in einem geschlossenen Rohr rendern und nicht aneinander gesetzten Kugeln. Für finale PNG und PDF-Bilder“): neues Modul src/hydrosim/tube_render.py (geschlossenes Dreiecksnetz je Fibrille, drehungsminimierende Rahmen, Halbkugel-Kappen, Rasterung mit Phong-Normalen, Schattenkarten; Test test_tube_render_known_answer); Mittellinien 3 nm geglättet (nur Darstellung), Kamera 20° gedreht / 22° von oben (vorher 35 / 28), Quader mittig. Ausgabe …_quer_rohr.pdf (die alte …_quer.pdf war in einem anderen Programm geöffnet und gesperrt). blender_export.py nutzt dieselbe Rohr-Funktion.
+      --rf-variante, λ 1 und 1.3 als zwei Prozesse, Ausgabe NET_RF_VARIANT_OUT (Zustaende_rf4nm); Mittellinien, Tiefe und Expansion wie der
+      Standardlauf (X_lam*.npy kopiert), nur Fibrillendurchmesser 8 nm in Abstandsfeld/phi/Brinkman. Auswertung netzwerke_rf_vergleich.py (Seite 42) läuft danach automatisch (scratchpad/nach_rf4.ps1).
+- [x] Nutzer 2026-12-12 „nur noch csv keine pdf für dabellen“: grafiken_data/_common.write_data schreibt nur CSV (table_pdf entfernt);
+      28 alte Tabellen-PDFs nach Grafiken_Data/_Tabellen_PDF_alt_2026-12-12 verschoben (nicht gelöscht).
 - [x] Nutzer 2026-12-11 („Rekonstruktionen von TOrch und Gauß zusammen anzeigen … 3D bild … nebeneinander … mit einer z-verteilung“):
       scripts/netzwerke/netzwerke_3d_ansicht.py → NET_OUT/Ansicht_3D (PDF je Bild: 3D Torch | Gauss, Tiefe 3× überhöht, Tiefenverteilung,
       Gauss- gegen Torch-Tiefe; tiefenverteilung_alle.pdf; ansicht_3d.json) und HTML_Seiten/41 (beide Netze gemeinsam drehbar, three.js).

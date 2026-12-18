@@ -27,7 +27,7 @@ User, 2026-12-08: in 3D only cavity and throat ("Neck und Pore Bodies ... benöt
 SEM images left out ("unwichtig, Local Thickness in 2D und 3D mit reinzunehmen"); 42 mg/mL shown as well.
 Kinds: "diameter" = pore diameter, "mesh size" = fibril spacing (affine, rheology), "Amsden xi" = mesh parameter of the obstruction
 model, a radius-like length (it stands next to the particle radius in the model).
-Output GD_OUT/03_Laengenskalen: tab_laengenskalen.csv | .pdf | .tex, abb_laengenskalen.pdf (log axis, full width), sidecar .json.
+Output GD_OUT/03_Laengenskalen: tab_laengenskalen.csv | .tex, abb_laengenskalen.pdf (log axis, full width), sidecar .json.
 
 Run from file: scripts/grafiken_data/tab_laengenskalen.py
 """

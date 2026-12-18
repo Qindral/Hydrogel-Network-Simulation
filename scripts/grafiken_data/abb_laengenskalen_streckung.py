@@ -12,7 +12,7 @@ below 20 nm native and above 20 nm at +30 %) and cavity = local thickness mean (
 smallest to largest); tab_3d_kennwerte.csv. BSE and SE images in rows of their own (TL.SIGNALS; user, 2026-12-10: "BSE - SE getrennt
 auswerten"): cavity over all networks of the group, Amsden xi (20 mg/mL only) over the networks of the group with complete diffusion. Axis and style as abb_laengenskalen (tab_laengenskalen.scale_plot: same log
 range 1 nm - 30 µm as the figure with the Lyo pores).
-Output GD_OUT/03_Laengenskalen: abb_laengenskalen_streckung.pdf (full width), data table abb_laengenskalen_streckung_daten (.csv + .pdf),
+Output GD_OUT/03_Laengenskalen: abb_laengenskalen_streckung.pdf (full width), data table abb_laengenskalen_streckung_daten (.csv),
 sidecar .json (ratios expanded / native).
 
 Run from file: scripts/grafiken_data/abb_laengenskalen_streckung.py (after tab_3d_kennwerte.py and tab_laengenskalen.py)

@@ -1,19 +1,19 @@
 """
 Shared helpers of scripts/grafiken_data (user, 2026-12-07). No analysis here: output folders, saving after the dissertation style guide
-(hydrosim/plotting.py = Styleguide_Figures_Dissertation.md, the style of the "Refined" figures), data tables as CSV and as PDF, SEM
-image access through HyPoPy (hydrosim/hypopy_bridge.py).
+(hydrosim/plotting.py = Styleguide_Figures_Dissertation.md, the style of the "Refined" figures), data tables as CSV, SEM image
+access through HyPoPy (hydrosim/hypopy_bridge.py).
 
 Saving rules (style guide section 3, user 2026-12-07 "alle Daten als PDF" and 2026-12-08 "generell alle Grafiken als PDF"):
   plots                      -> <name>.pdf (vector, fixed size, no bbox="tight")
   microscopy images/overlays -> <name>.pdf as well (axes, text and scale bar vector; the image raster resampled at 600 dpi)
-  every data table           -> <name>.csv (UTF-8 with BOM, opens in Excel) and <name>.pdf (rendered table with sources)
+  every data table           -> <name>.csv only (UTF-8 with BOM, opens in Excel); no table PDF (user, 2026-12-12: "nur noch csv keine
+                                pdf für Tabellen"; before: also <name>.pdf, a rendered table, 85 min for the 3227 rows of abb_rek2_hals)
   numbers shown              -> <name>.json sidecar
 """
 from __future__ import annotations
 
 import json
 import sys
-import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -77,64 +77,13 @@ def _json_default(o):
     raise TypeError(type(o))
 
 
-def _fmt(v):
-    if isinstance(v, (float, np.floating)):
-        if not np.isfinite(v):
-            return ""
-        a = abs(v)
-        if a != 0 and (a >= 1e5 or a < 1e-3):
-            return f"{v:.3e}"
-        return f"{v:.4g}"
-    return "" if v is None else str(v)
-
-
-def table_pdf(df, path, title, notes=(), rows_per_page=32, wrap=28):
-    """Data table rendered as a PDF (A4 landscape, one or more pages), title and source notes above the table."""
-    from matplotlib.backends.backend_pdf import PdfPages
-    path = Path(path).with_suffix(".pdf")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    cells = [[textwrap.fill(_fmt(v), wrap) for v in row] for row in df.itertuples(index=False)]
-    header = [textwrap.fill(str(c), 16) for c in df.columns]
-    pages = [cells[i:i + rows_per_page] for i in range(0, max(len(cells), 1), rows_per_page)] or [[]]
-    note_text = "\n".join(textwrap.fill(n, 190) for n in notes)
-    with PL.style(), PdfPages(path) as pdf:
-        for k, page in enumerate(pages):
-            fig = plt.figure(figsize=(11.69, 8.27))
-            fig.set_layout_engine("none")
-            fig.text(0.03, 0.97, title + (f"  (page {k + 1}/{len(pages)})" if len(pages) > 1 else ""), fontsize=10,
-                     fontweight="bold", va="top")
-            n_note = note_text.count("\n") + 1 if note_text else 0
-            if note_text:
-                fig.text(0.03, 0.935, note_text, fontsize=6.5, va="top", color="#333333")
-            top = 0.92 - 0.016 * n_note
-            ax = fig.add_axes([0.03, 0.03, 0.94, max(top - 0.03, 0.2)])
-            ax.set_axis_off()
-            if page:
-                t = ax.table(cellText=page, colLabels=header, loc="upper center", cellLoc="left", colLoc="left")
-                t.auto_set_font_size(False)
-                t.set_fontsize(6.5)
-                lines = [max(c.count("\n") + 1 for c in row) for row in page]
-                hl = max(h.count("\n") + 1 for h in header)
-                unit = 0.95 / max(sum(lines) + hl, 1)
-                for (r, c), cell in t.get_celld().items():
-                    cell.set_linewidth(0.3)
-                    cell.set_height(unit * (hl if r == 0 else lines[r - 1]) * min(1.0, 0.035 / unit))
-                    if r == 0:
-                        cell.set_text_props(fontweight="bold")
-                        cell.set_facecolor("#eeeeee")
-                t.auto_set_column_width(list(range(len(header))))
-            pdf.savefig(fig)
-            plt.close(fig)
-    return path
-
-
 def write_data(df, path, title, notes=()):
-    """Data table as CSV and PDF (same name)."""
+    """Data table as CSV only (user, 2026-12-12: "nur noch csv keine pdf für Tabellen"); title and notes are kept in the signature for
+    the callers and are not written."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path.with_suffix(".csv"), index=False, encoding="utf-8-sig")
-    table_pdf(df, path, title, notes)
-    print(f"  data   {path.with_suffix('.csv')} (+ .pdf)")
+    print(f"  data   {path.with_suffix('.csv')}")
     return path
 
 

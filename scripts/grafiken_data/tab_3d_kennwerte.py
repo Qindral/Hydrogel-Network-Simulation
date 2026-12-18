@@ -37,7 +37,7 @@ Mesh size, 20 mg/mL only (one value per lambda and image group, not per network)
               median = xi, sd = fit error, min / max = xi -+ fit error, n = networks.
 A state not yet built is listed as missing and left out; a state without complete diffusion is listed as missing diffusion.
 Output GD_OUT/03_Laengenskalen: tab_3d_kennwerte_netzwerke (per network and lambda), tab_3d_kennwerte (summary, long format) and
-tab_3d_amsden (mean D_eff/D0 per particle size and the fit), each .csv + .pdf; sidecar .json. Read by tab_laengenskalen.py and
+tab_3d_amsden (mean D_eff/D0 per particle size and the fit), each .csv; sidecar .json. Read by tab_laengenskalen.py and
 abb_laengenskalen_streckung.py.
 
 Run from file: scripts/grafiken_data/tab_3d_kennwerte.py (after scripts/netzwerke/netzwerke_diffusion.py)

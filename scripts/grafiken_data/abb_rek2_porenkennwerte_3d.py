@@ -21,7 +21,7 @@ out (geometry.pore_network exclude_border).
 Pooling: every reconstruction has the same weight (mean of the normalised densities); thin lines = single reconstructions, D13_IMAGE
 drawn darker. Key values: per reconstruction, mean +- SD and range over the reconstructions (abb_rek2_kennwerte).
 Output GD_OUT/02_Rekonstruktion_3D: abb_rek2_porenkennwerte_3d.pdf (full width, 2 panels), data tables abb_rek2_kavitaet,
-abb_rek2_poren, abb_rek2_hals (long format, column image), abb_rek2_kennwerte (.csv + .pdf), cache of the pore networks in _cache/,
+abb_rek2_poren, abb_rek2_hals (long format, column image), abb_rek2_kennwerte (.csv), cache of the pore networks in _cache/,
 sidecar .json.
 
 Run from file: scripts/grafiken_data/abb_rek2_porenkennwerte_3d.py (after scripts/netzwerke/netzwerke_diffusion.py)

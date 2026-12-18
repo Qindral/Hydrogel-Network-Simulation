@@ -15,7 +15,7 @@ Fibrils = 3D polylines in nm in image coordinates, depth below the top layer (Ga
      (rods.json of the V1 batch, archive: only the Torch Simulation fits a width; the Gauss Simulation uses a fixed bell); rods within FIT_LIMIT_TOL_NM of the smallest / largest value of the image sit at a limit of the width fit and are
      shown separately (grey); with the fibril diameter decided by the user (FIBRIL_DIAMETER_MEAN_NM +- SD) and the simulation diameter D13_FIBRIL_D_NM.
 Output GD_OUT/02_Rekonstruktion_3D: abb_rek1_netzwerk.pdf (full width; the 3D view embedded as raster), abb_rek1_netzwerk_3d.pdf
-(3D view alone, raster 600 dpi), data tables abb_rek1_fibrillenlaengen and abb_rek1_fibrillendicken (.csv + .pdf), sidecar .json.
+(3D view alone, raster 600 dpi), data tables abb_rek1_fibrillenlaengen and abb_rek1_fibrillendicken (.csv), sidecar .json.
 
 Run from file: scripts/grafiken_data/abb_rek1_netzwerk.py
 """

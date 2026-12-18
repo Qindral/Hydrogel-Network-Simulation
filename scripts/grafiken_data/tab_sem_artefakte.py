@@ -14,7 +14,7 @@ Magnitudes are computed from this work's data where possible (read-only):
   coating                 Pt layer GD_PT_COATING_NM = 1.3 nm (user, 2026-12-10)
 Literature keys are the ones of the discussion chapter (Discussion.tex, sec. disc:sem); the directions are physical, the magnitudes
 of the literature rows are not estimated here ("not quantified").
-Output GD_OUT/01_SEM_Praeparation: tab_sem_artefakte.csv | .pdf | .tex (booktabs, for the thesis), sidecar .json.
+Output GD_OUT/01_SEM_Praeparation: tab_sem_artefakte.csv | .tex (booktabs, for the thesis), sidecar .json.
 
 Run from file: scripts/grafiken_data/tab_sem_artefakte.py
 """

@@ -33,7 +33,7 @@ lower axis, one more legend entry. The stored Abb41 (SEM_Pore_Analysis) is not t
 
 Output GD_OUT/01_SEM_Praeparation: abb_sem4_abb41_randkorrektur.pdf, data tables abb_sem4_abb41_bildfelder (per field, stored and
 corrected), abb_sem4_abb41_kennwerte (mean +- SD per case, stored and corrected; the chapter values; and the 3D row),
-abb_sem4_abb41_bilder (per image), abb_sem4_abb41_3d (per network), each .csv + .pdf; sidecar .json.
+abb_sem4_abb41_bilder (per image), abb_sem4_abb41_3d (per network), each .csv; sidecar .json.
 
 Run from file: scripts/grafiken_data/abb_sem4_abb41_randkorrektur.py (after scripts/netzwerke/netzwerke_diffusion.py)
 """

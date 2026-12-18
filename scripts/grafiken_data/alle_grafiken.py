@@ -28,6 +28,9 @@ ORDER = [
     "tab_laengenskalen.py",
     "abb_laengenskalen_streckung.py",       # after tab_laengenskalen (SPT row) and tab_3d_kennwerte
     "abb_laengenskalen_linear.py",          # linear broken x axis; after tab_laengenskalen and abb_laengenskalen_streckung
+    "abb_rek3_diffusion_lambda.py",         # dissertation: Amsden lambda 1 / 1.2, D_sim/D_SPT against lambda, table (3D simulation only)
+    "abb_rek5_poren_3d_lambda.py",          # dissertation: 3D pore size lambda 1 / 1.2 (HyPoPy in 3D, local thickness), table
+    "abb_rek6_persistenzlaenge_msed.py",    # dissertation: Lp by MSED, Gauss pooled, linear and log-log, CSV with all values
     "../netzwerke/netzwerke_diffusion_abb.py",  # Amsden, 35/50 nm against lambda, HyPoPy 3D (runs of netzwerke_diffusion.py)
     "uebersicht_html.py",                   # overview page of all outputs, last
 ]

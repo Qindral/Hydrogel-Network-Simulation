@@ -25,7 +25,7 @@ beside it. Local thickness is unchanged in HyPoPy since 2026-10-16 and is taken 
 
 Output GD_OUT/01_SEM_Praeparation: abb_sem2_porengroessen_20_42.pdf (full width, 3 panels) and the data tables
 abb_sem2_bilder (per image), abb_sem2_bildfelder (per field), abb_sem2_verteilungen (P(E > r)), abb_sem2_histogramme,
-abb_sem2_verhaeltnis (ratios), each .csv + .pdf; sidecar .json.
+abb_sem2_verhaeltnis (ratios), each .csv; sidecar .json.
 
 Run from file: scripts/grafiken_data/abb_sem2_porengroessen_20_42.py
 """

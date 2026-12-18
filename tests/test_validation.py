@@ -1856,3 +1856,370 @@ def test_netzwerke_knot_fit_known_answer():
     z6 = CubicSpline(knots6, [10.0, 60.0, 20.0, 45.0, 5.0, 30.0], bc_type="natural")(s)
     assert NW.knot_fit(xy, z6, 6) == pytest.approx(np.clip(z6, 0.0, None), abs=1e-9)
     assert NW.knot_fit(xy, 3.0 + 0.1 * s, 2) == pytest.approx(3.0 + 0.1 * s, abs=1e-9)                # 2 points: straight line
+
+
+def test_wlc_network_known_answer():
+    """hydrosim.wlc: the von Mises-Fisher kernel has mean cosine exp(-step / Lp); a network of worm-like fibrils has exactly the
+    requested length density, its tangent correlation gives back the input persistence length (fibrils.persistence, 3D) within 8 %;
+    the affine expansion by lambda divides the length density by lambda^2, multiplies Lp by lambda and keeps the radius."""
+    from hydrosim import wlc
+    from hydrosim.recon import fibrils as FB
+    for step, lp in ((1.0, 56.0), (0.5, 10.0)):
+        k = wlc.vmf_kappa(step, lp)
+        assert 1.0 / np.tanh(k) - 1.0 / k == pytest.approx(np.exp(-step / lp), rel=1e-10)
+    rng = np.random.default_rng(1)
+    t = np.tile([0.0, 0.0, 1.0], (200000, 1))
+    k = wlc.vmf_kappa(1.0, 56.0)
+    assert wlc._vmf_step(t, k, rng)[:, 2].mean() == pytest.approx(np.exp(-1.0 / 56.0), abs=2e-4)
+    net = wlc.wlc_network(300.0, 9e-4, 56.0, 300.0, 5.0, step_nm=1.0, seed=4)
+    assert wlc.total_length(net) / 300.0 ** 3 == pytest.approx(9e-4, rel=1e-9)
+    assert set(net.kinds) == {"fibril"} and np.all(net.radii == 5.0)
+    curves = [FB.resample_3d(l_[:, :2], l_[:, 2], 1.0) for l_ in net.lines]
+    lp = FB.persistence([c for c in curves if c is not None and len(c) >= 30], dims=3)["Lp"]
+    assert lp == pytest.approx(56.0, rel=0.08)
+    big = wlc.scale(net, 1.2)
+    assert wlc.total_length(big) / float(np.prod(big.box)) == pytest.approx(9e-4 / 1.44, rel=1e-9)
+    assert np.all(big.radii == 5.0) and big.box == pytest.approx([360.0] * 3)
+    curves = [FB.resample_3d(l_[:, :2], l_[:, 2], 1.0) for l_ in big.lines]
+    lp2 = FB.persistence([c for c in curves if c is not None and len(c) >= 30], dims=3)["Lp"]
+    assert lp2 / lp == pytest.approx(1.2, rel=0.08)
+
+
+def test_pores3d_hypopy_known_answer():
+    """HyPoPy EDM pore size in 3D (hydrosim.pores3d): a ball of radius R gives factor 8 x mean F = 2R (factor 6 for a disc, as HyPoPy);
+    two overlapping balls give two watershed pores with the diameters of the balls."""
+    from scipy import ndimage as ndi
+    from hydrosim import pores3d
+    h, R = 0.5, 20.0
+    g = (np.arange(int(2 * R / h) + 9) - (int(2 * R / h) + 8) / 2) * h
+    z, y, x = np.meshgrid(g, g, g, indexing="ij")
+    F = np.clip(R - np.sqrt(x ** 2 + y ** 2 + z ** 2), 0, None)
+    d, _ = pores3d.edm_pore_diameter(F, 8.0)
+    assert abs(d - 2 * R) / (2 * R) < 0.02, d
+    F2 = np.clip(R - np.sqrt(x[0] ** 2 + y[0] ** 2), 0, None)
+    d2, _ = pores3d.edm_pore_diameter(F2, 6.0)
+    assert abs(d2 - 2 * R) / (2 * R) < 0.02, d2
+    h = 1.0
+    gx, gy, gz = np.arange(70) * h, np.arange(40) * h, np.arange(40) * h
+    Z, Y, X = np.meshgrid(gz, gy, gx, indexing="ij")
+    r1 = np.sqrt((X - 22) ** 2 + (Y - 20) ** 2 + (Z - 20) ** 2)
+    r2 = np.sqrt((X - 42) ** 2 + (Y - 20) ** 2 + (Z - 20) ** 2)
+    mask = (r1 < 12) | (r2 < 9)
+    F = ndi.distance_transform_edt(mask) * h
+    res = pores3d.edt_watershed_pores(F, h, footprint=5)
+    assert res["n_pores"] == 2, res["n_pores"]
+    d = np.sort(res["pore_d"])
+    assert abs(d[0] - 18) <= 2 * h and abs(d[1] - 24) <= 2 * h, d
+    fp, counts = pores3d.knee_footprint(F)
+    assert fp in pores3d.CANDIDATES and len(counts) == len(pores3d.CANDIDATES)
+    print(f"pores3d: ball d_EDM {pores3d.edm_pore_diameter(np.clip(R - np.sqrt(x ** 2 + y ** 2 + z ** 2), 0, None), 8.0)[0]:.2f} "
+          f"(2R = 40), disc {d2:.2f}, two balls {d.round(1)} (18, 24), knee footprint {fp}")
+
+
+def test_tube_render_known_answer():
+    """Closed-tube rasterizer (hydrosim.tube_render): a straight tube of radius 5 along x, seen along +z, covers |y| <= 5, its front
+    surface lies at z = -sqrt(r^2 - y^2) (within the chord sag of the 24-gon), the interpolated normal is the exact radial direction, and a shadow map along +z shadows a
+    point behind the tube but not one beside it or on its lit surface."""
+    import torch
+    from hydrosim import tube_render as TR
+    r = 5.0
+    p = np.column_stack([np.linspace(-20, 20, 41), np.zeros(41), np.zeros(41)])
+    V, Nn, F, _ = TR.mesh_from_lines([p], [r], sides=24, cap=6)
+    t = lambda a: torch.tensor(a, dtype=torch.float32, device=TR.DEV)  # noqa: E731
+    Vc, Nc, Ft = t(V), t(Nn), torch.tensor(F, dtype=torch.long, device=TR.DEV)
+    g = 0.1
+    grid = TR.Grid(-10.0, -8.0, g, 200, 160)
+    depth, owner = TR.rasterize(Vc, Nc, Ft, grid)
+    P, n = TR.surface(depth, owner, grid, Vc, Nc, Ft)
+    y = (torch.arange(grid.ny).float() + 0.5) * g + grid.y0
+    col = owner[:, 100].cpu() >= 0
+    assert bool(col[y.abs() < 4.95].all()) and not bool(col[y.abs() > 5.05].any())
+    for yy in (0.0, 3.0, -4.0):
+        j = int(torch.argmin((y - yy).abs()))
+        yv = float(y[j])
+        z_exact = -np.sqrt(r * r - yv * yv)
+        tol = r * (1 - np.cos(np.pi / 24)) / abs(z_exact / r) + 0.01          # chord sag of the 24-gon, seen along the rays
+        assert abs(float(depth[j, 100]) - z_exact) < tol, (yy, float(depth[j, 100]), z_exact, tol)
+        n_exact = np.array([0.0, yv / r, z_exact / r])
+        ang = np.degrees(np.arccos(np.clip(float((n[j, 100].cpu().numpy() * n_exact).sum()), -1, 1)))
+        assert ang < 1.5, (yy, ang)
+    sm = TR.ShadowMap(np.array([0.0, 0.0, 1.0]), Vc, Nc, Ft, t(np.zeros(3)), 0.2)
+    lit = sm.lit(t([[0.0, 0.0, 10.0], [0.0, 7.0, 10.0], [0.0, 0.0, -5.0]])).cpu().numpy()
+    print(f"\n  tube render: depth within the 24-gon sag, normal within 1.5 deg, shadow behind/beside/top = {lit}")
+    assert lit[0] == 0.0 and lit[1] == 1.0 and lit[2] == 1.0
+
+
+def test_persistenz_known_answer():
+    """hydrosim.persistenz: worm-like chains of known Lp give it back from the direction correlation (3D: <cos> = exp(-s / Lp), chains
+    in 3D; 2D: <cos> = exp(-s / (2 Lp)), chains in a plane) within 10 %, with A = 1 within 2 %; three crossing lines get the right
+    crossing order (top / below), long, complete and selected flags."""
+    from hydrosim import persistenz as PZ
+    rng = np.random.default_rng(3)
+
+    def chain3(lp, n, step=0.5):
+        t = rng.normal(size=3)
+        t /= np.linalg.norm(t)
+        T = np.empty((n, 3))
+        for i in range(n):
+            T[i] = t
+            u = rng.normal(size=3)
+            u -= u.dot(t) * t                               # perpendicular kick, <theta^2> = 2 step / Lp
+            t = t + np.sqrt(step / lp) * u
+            t /= np.linalg.norm(t)
+        return np.cumsum(T, axis=0) * step
+
+    def chain2(lp, n, step=0.5):
+        th = np.cumsum(rng.normal(scale=np.sqrt(step / lp), size=n)) + rng.uniform(0, 2 * np.pi)
+        return np.column_stack([np.cumsum(np.cos(th)), np.cumsum(np.sin(th)), np.zeros(n)]) * step
+
+    for lp in (60.0, 150.0):
+        r3 = PZ.persistence([chain3(lp, 800) for _ in range(150)], 3, fit_max_nm=100.0, max_ds=150.0, n_boot=50)
+        r2 = PZ.persistence([chain2(lp, 800) for _ in range(150)], 2, fit_max_nm=100.0, max_ds=150.0, n_boot=50)
+        print(f"Lp {lp:.0f}: 3D {r3['Lp']:.1f} (A {r3['A']:.3f}, ci {r3['ci68'][0]:.0f}-{r3['ci68'][1]:.0f}), "
+              f"2D {r2['Lp']:.1f} (A {r2['A']:.3f})")
+        assert r3["Lp"] == pytest.approx(lp, rel=0.10) and r2["Lp"] == pytest.approx(lp, rel=0.10)
+        assert r3["A"] == pytest.approx(1.0, abs=0.02) and r2["A"] == pytest.approx(1.0, abs=0.02)
+        assert r3["ci68"][0] < r3["Lp"] < r3["ci68"][1]
+    x = np.linspace(0.0, 200.0, 401)
+    A = np.column_stack([x, np.full_like(x, 100.0), np.full_like(x, 5.0)])            # top: z 5 nm, long, complete
+    B = np.column_stack([np.full_like(x[:201], 50.0), x[:201], np.full_like(x[:201], 20.0)])   # under A at (50, 100); y 0..100 -> border
+    Cl = np.column_stack([np.full_like(x[:121], 150.0), 40.0 + x[:121], np.full_like(x[:121], 1.0)])  # over A at (150, 100), short
+    rows = PZ.select([A, B, Cl], (-10.0, 210.0, 0.0, 210.0), min_length_nm=100.0, max_under=0, edge_nm=10.0)
+    cr = PZ.crossings([A, B, Cl])
+    assert len(cr[0]) == 2 and len(cr[1]) == 1 and len(cr[2]) == 1
+    assert [r["n_under"] for r in rows] == [1, 1, 0]
+    assert [r["long"] for r in rows] == [True, True, False]
+    assert [r["complete"] for r in rows] == [True, False, True]
+    assert [r["selected"] for r in rows] == [False, False, False]
+    rows = PZ.select([A, B, Cl], (-10.0, 210.0, 0.0, 210.0), min_length_nm=50.0, max_under=0, edge_nm=10.0)
+    assert [r["selected"] for r in rows] == [False, False, True]
+    assert cr[0][0]["s"] == pytest.approx(50.0, abs=0.6) and cr[0][1]["s"] == pytest.approx(150.0, abs=0.6)
+
+
+def test_persistenz_msed_msmd_known_answer():
+    """hydrosim.persistenz MSED and MSMD: the closed forms equal the double integral of the tangent correlation exp(-|u - v| / lam)
+    (<R^2>) and its midpoint combination; the MSMD tends to s^3 / (48 Lp) in 2D; worm-like chains of known Lp (2D flat and 3D) are
+    recovered within 10 % by both estimators, the noise constant c stays below 0.05 nm^2 for noise-free chains."""
+    from hydrosim import persistenz as PZ
+    for dims, lam_f in ((2, 2.0), (3, 1.0)):
+        lp, s = 80.0, 60.0
+        lam = lam_f * lp
+        u = np.linspace(0, s, 1201)
+        K = np.exp(-np.abs(u[:, None] - u[None, :]) / lam)
+        R2 = np.trapezoid(np.trapezoid(K, u, axis=1), u)
+        assert PZ.msed_wlc(s, lp, dims) == pytest.approx(R2, rel=1e-4)
+        h = u[:601]
+        A = np.trapezoid(np.trapezoid(K[:601, :601], h, axis=1), h)          # <|A|^2> = <R^2>(s/2)
+        AB = np.trapezoid(np.trapezoid(K[:601, 600:], u[600:], axis=1), h)   # <A.B>
+        assert PZ.msmd_wlc(s, lp, dims) == pytest.approx(0.25 * (2 * A - 2 * AB), rel=1e-3)
+    assert PZ.msmd_wlc(2.0, 500.0, 2) == pytest.approx(2.0 ** 3 / (48 * 500.0), rel=1e-3)
+    rng = np.random.default_rng(5)
+
+    def chain3(lp, n, step=0.5):
+        t = rng.normal(size=3)
+        t /= np.linalg.norm(t)
+        T = np.empty((n, 3))
+        for i in range(n):
+            T[i] = t
+            v = rng.normal(size=3)
+            v -= v.dot(t) * t
+            t = t + np.sqrt(step / lp) * v
+            t /= np.linalg.norm(t)
+        return np.cumsum(T, axis=0) * step
+
+    def chain2(lp, n, step=0.5):
+        th = np.cumsum(rng.normal(scale=np.sqrt(step / lp), size=n)) + rng.uniform(0, 2 * np.pi)
+        return np.column_stack([np.cumsum(np.cos(th)), np.cumsum(np.sin(th)), np.zeros(n)]) * step
+
+    for lp in (60.0, 150.0):
+        c2 = [chain2(lp, 800) for _ in range(150)]
+        c3 = [chain3(lp, 800) for _ in range(150)]
+        for name, f in (("MSED", PZ.msed), ("MSMD", PZ.msmd)):
+            r2 = f(c2, 2, fit_max_nm=100.0, max_ds=150.0, n_boot=20)
+            r3 = f(c3, 3, fit_max_nm=100.0, max_ds=150.0, n_boot=20)
+            print(f"{name} Lp {lp:.0f}: 2D {r2['Lp']:.1f} (c {r2['c']:.3f}), 3D {r3['Lp']:.1f} (c {r3['c']:.3f})")
+            assert r2["Lp"] == pytest.approx(lp, rel=0.10) and r3["Lp"] == pytest.approx(lp, rel=0.10)
+            assert r2["c"] < 0.05 and r3["c"] < 0.05
+
+
+def test_persistenz_kurtosis_easyworm_known_answer(tmp_path):
+    """hydrosim.persistenz: the 2D angle-change kurtosis is 3 for worm-like chains lying flat and well above 3 at 10 nm for 3D chains
+    seen in projection (Easyworm2 equilibration test); the Easyworm1 matrices of a straight line are cos 1, R = contour, delta 0, and of a
+    circular arc the chord, the arc length and the sagitta rho (1 - cos(phi / 2)); write_easyworm gives a file with one struct entry per
+    chain in Easyworm's field layout."""
+    from scipy.io import loadmat
+    from hydrosim import persistenz as PZ
+    rng = np.random.default_rng(9)
+    step = 0.5
+
+    def chain2(lp, n):
+        th = np.cumsum(rng.normal(scale=np.sqrt(step / lp), size=n)) + rng.uniform(0, 2 * np.pi)
+        return np.column_stack([np.cumsum(np.cos(th)), np.cumsum(np.sin(th)), np.zeros(n)]) * step
+
+    def chain3(lp, n):
+        t = rng.normal(size=3)
+        t /= np.linalg.norm(t)
+        T = np.empty((n, 3))
+        for i in range(n):
+            T[i] = t
+            v = rng.normal(size=3)
+            v -= v.dot(t) * t
+            t = t + np.sqrt(step / lp) * v
+            t /= np.linalg.norm(t)
+        q = np.cumsum(T, axis=0) * step
+        q[:, 2] = 0.0
+        return q
+
+    k2 = PZ.angle_kurtosis([chain2(100.0, 600) for _ in range(150)], (10.0, 40.0))
+    k3 = PZ.angle_kurtosis([chain3(100.0, 600) for _ in range(150)], (10.0, 40.0))
+    print(f"kurtosis flat {k2}, projected {k3}")
+    assert k2[10.0] == pytest.approx(3.0, abs=0.25) and k2[40.0] == pytest.approx(3.0, abs=0.25)
+    assert k3[10.0] > 4.5
+    x = np.arange(0.0, 50.0, 5.0)
+    m = PZ.easyworm_matrices(np.column_stack([x, 0.5 * x]))
+    assert np.allclose(m["corel"][:, 0], 1.0) and np.allclose(m["wormlike"][:, 0], m["wormlike"][:, 1])
+    assert np.allclose(m["deviations"][:, 0], 0.0, atol=1e-9)
+    N = len(x)
+    assert len(m["corel"]) == len(m["wormlike"]) == len(m["deviations"]) == (N - 2) * (N - 1) // 2
+    rho, phi = 40.0, np.radians(4.0)
+    a = np.arange(30) * phi
+    m = PZ.easyworm_matrices(np.column_stack([rho * np.cos(a), rho * np.sin(a)]))
+    n2 = len(a) - 2                                                   # rows of the secants over 2 segments come first
+    first_n4 = n2 + (len(a) - 3)                                      # first secant over 4 segments
+    d, sec = m["deviations"][first_n4]
+    assert sec == pytest.approx(2 * rho * np.sin(2 * phi), rel=1e-9)
+    sag = rho * (1 - np.cos(2 * phi))                                 # the midpoint of the arc is a chain point; Easyworm1 refines the
+    assert sag * 0.998 < d <= sag                                     # vertex distance to the line through it and a neighbour (slightly less)
+    seg = 2 * rho * np.sin(phi / 2)
+    assert m["wormlike"][0, 1] == pytest.approx(seg) and m["corel"][0, 0] == pytest.approx(np.cos(phi))
+    f = tmp_path / "test_ew1.mat"
+    n = PZ.write_easyworm(f, [chain2(100.0, 400), chain2(100.0, 300)], interval_nm=5.0)
+    d = loadmat(f)
+    assert n == 2 and d["mat_wormlike"].shape == (1, 2) and d["mat_wormlike"].dtype.names == ("wormfib",)
+    assert set(d) >= {"contour_lengths", "intervals_means", "intervals_sd", "bsplines_norm", "bsplines_norm2pl", "mat_deviations",
+                      "mat_correlations", "mat_wormlike"}
+    assert d["intervals_means"][0, 0]["meanitv_fib"][0, 0] == pytest.approx(5.0, rel=0.02)
+
+
+def test_auswertung_dez_view_known_answer():
+    """3D view of the December figures (scripts/auswertung_dez/_dez.py, user 2026-12-17): the eye lies at distance d = 1.15 R / sin(17.5 deg)
+    from the box centre at azimuth +20 deg (towards +x from the front view along +y) and elevation +12 deg; network -> plot coordinates is a
+    rotation (determinant +1, no mirror image); the box has 12 edges of the three side lengths; scale-bar length 1, 2 or 5 x 10^n nearest
+    to a fifth of the field."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_dez", Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez" / "_dez.py")
+    Z = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(Z)
+    L = (300.0, 300.0, 100.0)
+    c, eye, d = Z.camera(L)
+    R = 0.5 * np.linalg.norm(L)
+    assert np.isclose(d, 1.15 * R / np.sin(np.radians(17.5)))
+    v = eye - c
+    assert np.isclose(np.linalg.norm(v), d)
+    assert np.isclose(np.degrees(np.arcsin(v[2] / d)), 12.0)
+    assert np.isclose(np.degrees(np.arctan2(v[0], -v[1])), 20.0)
+    P = np.array([[0.0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
+    Q = Z.plot_coords([P], *L)[0]
+    assert np.allclose(Q[0], [0, 300, 100])
+    assert np.isclose(np.linalg.det(Q[1:] - Q[0]), 1.0)
+    edges = Z.box_edges(L)
+    assert len(edges) == 12
+    assert sorted(np.round([np.linalg.norm(b - a) for a, b in edges]).tolist()) == [100.0] * 4 + [300.0] * 8
+    assert Z.nice_length(784.0) == 200.0 and Z.nice_length(300.0) == 50.0 and Z.nice_length(2.6e5) == 50000.0
+
+
+def test_emsd_power_fit_known_answer():
+    """emsd_fit.emsd_power_fit (SPT eMSD estimator, 2026-12-17): an exact power law MSD = 6 D t^n over log-spaced times returns D and n
+    exactly; only points inside the window count; 2D convention MSD = 4 D t^n with dim = 2; fewer than 4 points in the window raise."""
+    from hydrosim import emsd_fit
+    t = np.geomspace(1e-4, 1.0, 40)
+    for D, n in ((2.0e5, 1.0), (3.0e4, 0.8), (1.0e3, 0.5)):
+        msd = 6 * D * t ** n
+        msd[t > 0.2] *= 0.1                               # outside the window: must not influence the fit
+        r = emsd_fit.emsd_power_fit(t, msd, 0.01, 0.1, dim=3)
+        assert np.isclose(r["D"], D, rtol=1e-9) and np.isclose(r["n"], n, rtol=1e-9) and r["n_se"] < 1e-9
+        assert r["points"] == int(((t >= 0.01) & (t <= 0.1)).sum())
+        r2 = emsd_fit.emsd_power_fit(t, 4 * D * t ** n, 0.01, 0.1, dim=2)
+        assert np.isclose(r2["D"], D, rtol=1e-9)
+    rng = np.random.default_rng(3)
+    noisy = 6 * 5e4 * t ** 0.9 * np.exp(rng.normal(0, 0.02, t.size))
+    r = emsd_fit.emsd_power_fit(t, noisy, 1e-3, 1.0)
+    assert abs(r["n"] - 0.9) < 3 * r["n_se"] + 1e-3 and abs(np.log(r["D"] / 5e4)) < 3 * r["D_se"] / r["D"] + 1e-3
+    with pytest.raises(ValueError):
+        emsd_fit.emsd_power_fit(t, 6 * t, 0.5, 0.6)
+
+
+def test_lambda_spt_abgleich_known_answer():
+    """lambda* of scripts/auswertung_dez/lambda_spt_abgleich.py (2026-12-17): on a straight line y = 0.1 + 0.5 (lambda - 1) the crossing
+    of y = 0.15 is lambda 1.1, outside the range nan, a non-increasing curve raises; two sizes whose targets both lie on their lines at
+    lambda 1.17 give the chi2 minimum 1.17 with chi2 ~ 0, and the 1-sigma range widens with the errors."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lsa", Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez" / "lambda_spt_abgleich.py")
+    M = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(M)
+    lams = np.array([1.0, 1.1, 1.2, 1.3])
+    y = 0.1 + 0.5 * (lams - 1)
+    assert np.isclose(M.crossing(lams, y, 0.15), 1.1) and np.isclose(M.crossing(lams, y, 0.2125), 1.225)
+    assert np.isnan(M.crossing(lams, y, 0.5))
+    with pytest.raises(ValueError):
+        M.crossing(lams, y[::-1], 0.15)
+    y2 = 0.03 + 0.4 * (lams - 1)
+    t = [0.1 + 0.5 * 0.17, 0.03 + 0.4 * 0.17]
+    lam, lo, hi, c2, _, _ = M.joint_lambda(lams, [y, y2], [np.full(4, 0.001)] * 2, t, [0.001, 0.001])
+    assert abs(lam - 1.17) <= M.GRID_STEP and c2 < 1e-6 and lo < lam < hi
+    _, lo2, hi2, _, _, _ = M.joint_lambda(lams, [y, y2], [np.full(4, 0.01)] * 2, t, [0.01, 0.01])
+    assert hi2 - lo2 > hi - lo
+
+
+def test_poren_3d_waende_known_answer():
+    """Walled 3D pore size of scripts/auswertung_dez/poren_3d_waende.py (2026-12-17): in an empty cube of side a with walls on all faces
+    the mean distance to the nearest face is a/8, so d_EDM,3D (factor 8) = a (grid 0.5 nm: within 5 %); the central column of half
+    the width (lateral walls farther away) gives a larger value."""
+    import importlib.util
+    from hydrosim.recon import pores3d as RP
+    spec = importlib.util.spec_from_file_location("p3w", Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez" / "poren_3d_waende.py")
+    M = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(M)
+    a, h = 40.0, 0.5
+    F, zc = RP.slab_field([], a, a, a, h, 0.0, z_top_pad=0.0)
+    d, solid = M.window_edm(F, zc, h, (a, a), a, a, 8.0)
+    assert abs(d - a) / a < 0.05 and solid < 6.5 / (a / h + 1)      # only the nodes on the six faces have distance 0
+    d_mid, _ = M.window_edm(F, zc, h, (a, a), a, a / 2, 8.0)
+    assert d_mid > d
+
+
+def test_long_run_start_rule_closed_pockets_only(monkeypatch):
+    """Start rule of the long BD (netzwerke_diffusion.start_rule; user, 2026-12-18: particles "in alle Poren ..., sofern sie
+    reinpassen, nicht ob sie sich bewegen"): a box with only the two closed pockets of _channel_and_pockets (radius 6 and 5 nm, no
+    percolating cluster) is simulated under the new rule and was "stuck" under the rule of 2026-12-09. Known answers for a = 1 nm:
+    share of tracers in the larger pocket (6 - a)^3 / ((6 - a)^3 + (5 - a)^3) = 125/189 = 0.661; long-time MSD = 6/5 R'^2 per
+    pocket (two uniform points in a sphere of radius R' = R - a), weighted 6/5 (125 * 25 + 64 * 16) / 189 = 26.34 nm^2; D/D0 -> 0."""
+    from hydrosim import config as C
+    from hydrosim import mobility
+    import scripts.netzwerke.netzwerke_diffusion as ND
+    n, a = 40, 1.0
+    g = np.arange(n, dtype=np.float64)
+    X, Y, Z = np.meshgrid(g, g, g, indexing="ij")
+
+    def mi(d):
+        return d - n * np.round(d / n)
+    s1 = 6.0 - np.sqrt(mi(X - 30) ** 2 + mi(Y - 30) ** 2 + mi(Z - 30) ** 2)
+    s2 = 5.0 - np.sqrt(mi(X - 0) ** 2 + mi(Y - 30) ** 2 + mi(Z - 10) ** 2)
+    F = np.maximum(s1, s2).astype(np.float32)
+    lab_wraps = mobility.wrapping_components(F > a)
+    assert not lab_wraps[1].any()
+    monkeypatch.setattr(C, "NET_LONG_START_ALL_PORES", True)
+    assert ND.start_rule(F, a, C.GD_LONG_SIGMA_NM, lab_wraps) is None
+    monkeypatch.setattr(C, "NET_LONG_START_ALL_PORES", False)
+    assert ND.start_rule(F, a, C.GD_LONG_SIGMA_NM, lab_wraps)["status"] == "stuck"
+    assert ND.start_rule(F, 5.5, C.GD_LONG_SIGMA_NM, lab_wraps)["status"] == "no room"
+    res = diffusion.simulate(F, 1.0, (n, n, n), 2 * a, n_particles=8192, total_steps=60_000, n_records=24, seed=7)
+    start = mobility.start_positions(F, 1.0, (n, n, n), 2 * a, 8192, 7)                # same seed and kernel as simulate
+    share = float(np.mean(np.linalg.norm(mi(start - np.array([30.0, 30.0, 30.0])), axis=1) < 6.0))
+    plateau = float(np.mean(res["msd"][-6:]))
+    d_all, e_all = diffusion.d_eff_ratio(res)
+    print(f"\npockets only: share in large pocket {share:.4f} (true 0.6614), MSD plateau {plateau:.2f} nm^2 (true 26.34), "
+          f"D/D0 {d_all:.5f} +- {e_all:.5f} (true 0)")
+    assert abs(share - 125 / 189) < 0.03
+    assert abs(plateau - 1.2 * (125 * 25 + 64 * 16) / 189) < 0.1 * 26.34
+    assert abs(d_all) < 0.01

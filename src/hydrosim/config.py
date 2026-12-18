@@ -794,13 +794,19 @@ GD_RECON_IMAGES_42 = ("42mg_50nm_100kx_001", "42mg_50nm_100kx_007", "42mg_50nm_2
                                              # (RECON_BATCH_OUT); only the native state (lambda 1, no diffusion), GD_RECON_CACHE/<image>/
                                              # Also lambda 1.3 (user, 2026-12-08: mesh size and cavity "nativen Zustand und ... im
                                              # 30%igen ... auch für die 42 Milligramm/mL"): rechne_rekonstruktionen.py, no diffusion
-GD_LONG_T_SIM_S = 0.3                        # decided by user, 2026-12-09 ("Simmuliere für mindestens 2 sec für jeden Track ansonsten ist
-                                             # nicht auszuschließen, dass sie confined sind"; then "erstmal ... für 0.3 sekunden"): simulated
-                                             # time of every tracer in rechne_diffusion_lang.py
+GD_LONG_T_SIM_S = 0.4                        # decided by user, 2026-12-18 ("Außerdem soll die Simulation lang genug gehen mit 0.4 s soll
+                                             # es optimiert werden"): simulated time of every tracer of the long BD (netzwerke_diffusion.py);
+                                             # before 0.3 s (user, 2026-12-09: "Simmuliere für mindestens 2 sec für jeden Track ansonsten ist
+                                             # nicht auszuschließen, dass sie confined sind"; then "erstmal ... für 0.3 sekunden"); the 0.3 s
+                                             # runs are archived in lam*/alt_0.3s_perkolation/ of each state
 GD_LONG_SIGMA_NM = 0.6                       # proposed 2026-12-09 and accepted by user (question with sigma 0.6 nm, 2048 tracers): BD step
                                              # near walls; 013 native, 30 and 44 nm at equal time: D/D0 0.141 / 0.144 / 0.140 and 0.0076 /
                                              # 0.0082 / 0.0074 for sigma 0.2 / 0.4 / 0.6 (7x faster than 0.2)
-GD_LONG_N_TRACERS = 2048                     # proposed 2026-12-09 and accepted by user (same question): tracers per run (fewer do not run faster)
+GD_LONG_N_TRACERS = 4864                     # PROPOSED 2026-12-18, not approved (user, 2026-12-18: "mit 0.4 s soll es optimiert werden"):
+                                             # 38 SMs x 128 threads of the RTX 3060 Ti; measured 013 lambda 1, 12 nm, 6e6 steps: 24.1 s
+                                             # against 23.3 s with 2048 (two processes at once: 44 s each, no gain), so 2.4x the tracers
+                                             # at the same runtime. Before 2048 (proposed 2026-12-09 and accepted by user; "fewer do not
+                                             # run faster")
 GD_SPT_SIZE_DATA = GD_OUT / "15_SPT_Groessenabhaengigkeit" / "abb_spt7_deff_d0_groesse_daten.csv"
                                              # from the SPT chapter workflow (figure 7, read-only; user, 2026-12-09: Amsden xi of the native
                                              # SPT data = 22 nm with r_f 5 nm): rows method "SPT" with in_fit, columns diameter_nm (DLS),
@@ -822,6 +828,37 @@ TORCH_SIM_ARCHIVE = NET_OUT / "Torch_Simulation_V1"   # PROPOSED: frozen copy of
                                              # zugegriffen"): Ausschnitte/ = RECON_OUT, Bilder/<image>/ = RECON_BATCH_OUT/<image>, manifest.json
 GAUSS_SIM_OUT = NET_OUT / "Gauss_Simulation_V3"   # PROPOSED: occlusion_batch.py fits with the bell OCC_GLOCKE_* (default output)
 NET_STATE_OUT = NET_OUT / "Zustaende"        # PROPOSED: <pipeline>/<image>/lam<lambda>/ states (HyPoPy 3D) and diffusion runs
+NET_RF_VARIANT_NM = 4.0                      # decided by user, 2026-12-12 ("eine Diffusionssimmulatin ... mit den 20 mg Gel nativ und 1.3 für
+                                             # r_f = 4 nm"): fibril radius of the variant states (fibril diameter 8 nm in the distance field, phi
+                                             # and Brinkman; the standard stays D13_FIBRIL_D_NM = 10 nm). Centre lines and depth (NET_DEPTH_LAW) and
+                                             # the expansion graph (RECON_FIBRIL_THICKNESS_NM) are those of the standard Gauss Simulation
+NET_RF_VARIANT_LAMBDAS = (1.0, 1.3)          # decided by user, 2026-12-12 ("nativ und 1.3")
+NET_RF_VARIANT_OUT = NET_OUT / "Zustaende_rf4nm"   # PROPOSED: <pipeline>/<image>/lam<lambda>/ states and runs of the r_f variant
+GD_DIFF_SIM_LABEL = "3D simulation"          # decided by user, 2026-12-13 ("Es wird für die Dissertationsbilder ausschließlich der Gauss
+                                             # angewandt / als Bezeichnung wird nur 3D Simmulation angegeben"): name of the Gauss Simulation
+                                             # (RECON_PIPELINE) in the dissertation figures (English, as the other Grafiken_Data labels)
+GD_DIFF_AMSDEN_LAMBDAS = (1.0, 1.2)          # decided by user, 2026-12-13 ("der Amsden Fit mit Lambda 1 und dem Lambda 1.2 wird gegenüber
+                                             # gestellt. beide Lambda beim Amsden in einen Graph"); r_f stays GD_AMSDEN_RF_NM = 5 nm (user,
+                                             # 2026-12-13: "Wir bleiben bei r_f = 5 nm")
+WUERFEL_L_NM = 500.0                         # decided by user, 2026-12-13 ("einen Würfel von 500 Nanometer mit einem Netz ausfüllen"): edge of
+                                             # the periodic cube of worm-like fibrils (hydrosim.wlc, scripts/netzwerke/wuerfel_500nm.py)
+WUERFEL_LAMBDAS = (1.0, 1.2)                 # decided by user, 2026-12-13 (question: "λ = 1,2" and "Affin skalieren"): the lambda-1.2 cube is a
+                                             # network made with the lambda-1 parameters in a cube of WUERFEL_L_NM / 1.2, expanded x 1.2
+WUERFEL_CONTOUR_NM = 1000.0                  # PROPOSED, contour length of each worm-like fibril (the reconstructed pieces, median 37-51 nm,
+                                             # are cut by the image and at crossings, so they give no fibril length)
+WUERFEL_STEP_NM = 1.0                        # PROPOSED, step of the worm-like chains
+WUERFEL_SEED = 71                            # PROPOSED
+WUERFEL_OUT = NET_OUT / "Wuerfel_500nm"      # PROPOSED: lam<lambda>/ network.pkl, state.json, lang_d<d>.json
+NET_EXAMPLE_FILE = OCC_BATCH_DIR / "20mg_50nm_350kx_011_Excample.tif"   # decided by user, 2026-12-13 ("könntest du in einem html die
+                                             # ...\\CPT\\20mg_50nm_350kx_011_Excample.tif mit Gauss 3D konstruieren und 5 verschiedene
+                                             # Umsetzungen des Renders erzeugen, wie man es in 2D darstellen kann"); read-only; a 425 x 425 px
+                                             # crop of NET_EXAMPLE_PARENT (located by template matching in scripts/netzwerke/beispiel_render_2d.py)
+NET_EXAMPLE_PARENT = OCC_BATCH_DIR / "20mg_50nm_350kx_011.tif"   # from the file name of NET_EXAMPLE_FILE; FEI pixel size and the automatic
+                                             # centre lines of the batch run belong to it
+NET_EXAMPLE_OUT = NET_OUT / "Beispiel_350kx_011"   # PROPOSED: fit, 3D lines, the five 2D renderings and their previews
+GD_PORE3D_LAMBDAS = (1.0, 1.2)                # decided by user, 2026-12-13 ("wie groß ist die Durchschnittliche Porengröße bei Lambda =1 und L = 1.2")
+HYPOPY_3D_EDM_FACTOR = 8.0                   # decided by user, 2026-12-14 ("EDM-Faktor von 8 in 3D ist richtig"): HyPoPy EDM pore size in 3D = factor x mean distance to the fibril surface; 8 is exact
+                                             # for spherical pores (HyPoPy 2D uses 6, exact for circular pores); hydrosim.pores3d
 NET_LAMBDAS = (1.0, 1.1, 1.2, 1.3)           # decided by user, 2026-12-10 ("einmal für nativen zustand, dann für L = 1.1 1.2 und 1.3")
 NET_PARTICLES_NM = (12.0, 24.0, 35.0, 50.0, 70.0)   # decided by user, 2026-12-11 ("12 24 35 50 und 70 nm"; before, 2026-12-10:
                                                    # 3, 6, 12, 24, 35, 50, 70, 80), run from small to large
@@ -858,3 +895,55 @@ NET_DEPTH_KNOTS_BY_LENGTH_NM = ((25.0, 2), (50.0, 3), (75.0, 4), (100.0, 5), (np
                                              # arc length incl. both ends, natural cubic spline between them (cubic spline decided by user,
                                              # 2026-12-10: "kubischen Spline"; natural end condition and equal spacing PROPOSED), least
                                              # squares to z = gauss_depth(I) (netzwerke.knot_fit)
+# -- Persistence length of the long top-lying fibrils (user, 2026-12-15, docs/task_persistenzlaenge.md) --
+LP_OUT = NET_OUT / "Persistenzlaenge"        # PROPOSED: graphs, tables and JSON of scripts/netzwerke/persistenzlaenge.py
+LP_PIPELINES = ("gauss", "torch")            # PROPOSED: every reconstruction of NET_IMAGES (Gauss Simulation = standard, Torch archive)
+LP_MIN_LENGTH_NM = 100.0                     # decided by user, 2026-12-15 ("Die Schwellen passen so"): a fibril is "long" from this xy contour length on (user, 2026-12-15:
+                                             # "nur auf die langen obenliegenden Fibrillen großer Länge"; ~ 90 % quantile of the reconstructed
+                                             # fibril lengths, about 8 fibril diameters)
+LP_TOP_MAX_UNDER = 0                         # decided by user, 2026-12-15 ("Die Schwellen passen so"): a fibril is "top-lying" if it lies below another fibril at no more than
+                                             # this many of its true crossings (xy intersections of the centre lines; the one with the larger
+                                             # depth z, median over LP_CROSS_WINDOW_NM around the crossing, lies below). Absolute depth does not
+                                             # work as rule: the long, visibly upper fibrils have mean z 20-40 nm in the Gauss Simulation
+LP_CROSS_WINDOW_NM = 5.0                     # PROPOSED: depth at a crossing = median z within +- this arc length of the crossing
+LP_EDGE_NM = 10.0                            # PROPOSED: a fibril is complete (its length is a true length) if both ends lie at least this
+                                             # far inside the image field; fibrils cut by the border count for Lp, not for the length
+LP_TANGENT_NM = 2.0                          # from recon/fibrils.persistence (tangent = chord over 2 nm, as the existing Lp values)
+LP_FIT_MAX_NM = 100.0                        # decided by user, 2026-12-15 ("Die Schwellen passen so"): <cos theta>(s) fitted on LP_TANGENT_NM < s <= this (= LP_MIN_LENGTH_NM,
+                                             # so every selected fibril contributes at every fitted separation)
+LP_PLOT_MAX_NM = 200.0                       # PROPOSED: largest separation shown in the graphs
+LP_MIN_PAIRS = 200                           # PROPOSED: separations with fewer tangent pairs are neither fitted nor shown
+LP_N_BOOT = 500                              # PROPOSED: bootstrap over fibrils for the 68 % interval of Lp and of the curve
+TOPLAYER_IMAGE = Path(r"E:\Daten Promotion Sicherung\SEM Hydrogel\CPT\20mg_150nm_80kx_004.tif")   # from user, 2026-12-15 ("die
+                                             # Mittellinien in 2D und in 3D dieses Bildes ... so gut wie möglich darstellen"); read-only
+                                             # SE image (T2), 1.80 nm/px, 1536 x 1024 px, no V1 reconstruction
+TOPLAYER_OUT = NET_OUT / "Oberste_Schicht_150nm_80kx_004"   # PROPOSED: Gauss Simulation of the whole image, figures, analysis
+LP_KURTOSIS_S_NM = (10.0, 20.0, 40.0, 60.0, 80.0)   # PROPOSED: contour separations of the 2D equilibration test (persistenz.angle_kurtosis,
+                                             # as Easyworm2: kurtosis 3 for chains lying flat, >> 3 at small s for 3D chains seen in projection)
+LP_EASYWORM_INTERVAL_NM = 5.0                # PROPOSED: point spacing of the centre lines written for Easyworm2 (persistenz.write_easyworm;
+                                             # Easyworm1 traces by hand with ~27 nm between spline points in its 1-2 um examples)
+LP_EASYWORM_OUT = LP_OUT / "Easyworm"        # PROPOSED: _ew1.mat input files for Easyworm2 (user, 2026-12-15: "könntest du das mit Easyworm
+                                             # analysieren")
+GD_LP_PIPELINE = "gauss"                     # decided by user, 2026-12-15 ("Gauss gepoolt mit den relevanten Bildern mit Mean Square
+                                             # End-to-End Distance ist das Relevante für meine Arbeit"): dissertation Lp, images NET_IMAGES
+GD_LP_METHOD = "msed"                        # decided by user, 2026-12-15 (same): persistenz.msed, 2D and 3D, long top-lying fibrils pooled
+
+# ══ Additions 2026-12-17 (appended; tests/fixtures/workflow_additions.json) ══
+SPT_FPS = 60.00240009600384                  # from the SPT films (Hydrogel-Data-Analysis abb_spt5_emsd_wasser_hydrogel_fits.csv, column fps)
+SPT_EMSD_FIT_LAGS = 6                        # from Hydrogel-Data-Analysis run_spt_uncorrected_powerlaw.py (E004 A, E047): the SPT eMSD is fitted
+                                             # with MSD = 4 D tau^n in log space over the first 6 lags (1/fps ... 6/fps = 0.1 s)
+BD_EMSD_SPT_LIKE_WINDOW_S = (1.0 / SPT_FPS, SPT_EMSD_FIT_LAGS / SPT_FPS)   # PROPOSED, not approved: the same lag window applied to the
+                                             # simulated eMSD (real time = BD time / F_hydro) for a diagnostic D_n and n next to the SPT values
+NET_IMAGES_42 = ("42mg_50nm_200kx_003", "42mg_50nm_200kx_006", "42mg_100nm_200kx_006")   # decided by user, 2026-12-17 ("simuliere mit
+                                             # 42 Milligramm in 3D und bestimme mit HypoPy die Porengröße ... fig 4.22 ... immer mit Wänden"):
+                                             # the 42 mg/mL images of GD_RECON_IMAGES_42 with pixel size <= GD_MAX_PIXEL_NM (1.35 nm/px);
+                                             # Gauss Simulation with the settings of the 20 mg/mL images (bell and depth law fitted on 20 mg/mL)
+GD_SPT_FIGURE_PKL = HYDRO_ANALYSIS_ROOT / "hydro_analysis" / "MSD_Trackmate" / "cache" / "spt_buffer_hydrogel" / "spt_figure_data.pkl"
+                                             # from user, 2026-12-17 ("Die Daten sind nicht die aktuellen. xi ist jetzt bei 20 nm, die daten
+                                             # dafür sind im ... spt_figure_data.pkl"): current SPT D_eff/D0 (table amsden_ratios) of
+                                             # Hydrogel-Data-Analysis, read-only; replaces GD_SPT_SIZE_DATA in the Dez figures
+NET_LONG_START_ALL_PORES = True              # decided by user, 2026-12-18 ("die sollen gleich in alle Poren gesetzt werden, sofern sie
+                                             # reinpassen, nicht ob sie sich bewegen"): every size of the long BD is simulated as soon as the
+                                             # particle centre fits anywhere (F > a + 2 sigma, diffusion._place), whether or not a periodically
+                                             # percolating pore cluster exists or a tracer starts in it; D/D0 = all tracers. False = rule
+                                             # of 2026-12-09 (no percolating cluster or no tracer in it -> status "stuck", not simulated)

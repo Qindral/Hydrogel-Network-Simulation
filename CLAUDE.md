@@ -61,6 +61,7 @@ scripts/            47 migrated entrypoints (52 workflow variants) + 2 added 202
   netzwerke/        Torch (V1, archive) / Gauss (V3, standard) networks, comparison, diffusion lambda series (2026-12-10)
   grafiken_data/    figures and tables of the Data chapter (alle_grafiken.py)
   grafiken_methoden/ figures and text of the Methods chapter (alle_grafiken.py)
+  auswertung_dez/   December 2026 dissertation figures (4.18-4.28 changes, 3D view, figure rules; _dez.py) (2026-12-17)
 tests/              known-answer, architecture and portable migration contracts
 docs/               methods, tasks and complete migration ledger
 examples/           synthetic example without private data
