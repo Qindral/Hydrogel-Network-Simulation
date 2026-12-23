@@ -63,18 +63,28 @@ def native(image, lam=1.0):
 
 
 def pore_net(image, net, lam=1.0):
-    """SNOW pore network of the box (cached)."""
-    from hydrosim import field, geometry
-    cache = K.folder("recon") / "_cache" / f"pore_network_{NW.state_pipeline(image)}_{image}_lam{lam:g}_h{C.GD_PORE_GRID_NM:g}.npz"
+    """SNOW pore network of the box and its HyPoPy EDM pore size in 3D ("d_edm": HYPOPY_3D_EDM_FACTOR x mean distance to the fibril
+    surface over the pore voxels of the periodic box, hydrosim.pores3d.edm_pore_diameter; user 2026-12-22: "Alle Cavity werte sollen
+    mit Hypopy berechnet werden (d_EDM)"), cached. The cache name holds a fingerprint of the state (state.json), so a state rebuilt with
+    another depth law is not read from an old cache (before 2026-12-22 the name held only image and lambda)."""
+    import hashlib
+    from hydrosim import field, geometry, pores3d
+    tag = hashlib.md5((state_dir(image, lam) / "state.json").read_bytes()).hexdigest()[:10]
+    cache = (K.folder("recon") / "_cache" /
+             f"pore_network_{NW.state_pipeline(image)}_{image}_lam{lam:g}_h{C.GD_PORE_GRID_NM:g}_{tag}.npz")
     if cache.exists():
         z = np.load(cache)
-        return {k: z[k] for k in z.files}
+        out = {k: z[k] for k in z.files}
+        if "d_edm" in out:
+            return out
     F = field.full_field(net, C.FIELD_H_NM).astype(np.float32)
+    d_edm, d_edm_sd = pores3d.edm_pore_diameter(F, C.HYPOPY_3D_EDM_FACTOR)
     k = int(round(C.GD_PORE_GRID_NM / C.FIELD_H_NM))
     F2 = np.ascontiguousarray(F[::k, ::k, ::k])
     res = geometry.pore_network(F2, C.GD_PORE_GRID_NM)
     out = {"pore_d": res["pore_d"], "throat_d": res["throat_d"], "coordination": np.array(res["coordination"]),
-           "n_pores": np.array(res["n_pores"]), "n_throats": np.array(res["n_throats"])}
+           "n_pores": np.array(res["n_pores"]), "n_throats": np.array(res["n_throats"]),
+           "d_edm": np.array(d_edm), "d_edm_sd": np.array(d_edm_sd)}
     cache.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache, **out)
     return out

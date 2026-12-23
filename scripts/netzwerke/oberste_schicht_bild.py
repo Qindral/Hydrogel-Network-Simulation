@@ -36,6 +36,7 @@ matplotlib.use("Agg")
 import numpy as np  # noqa: E402
 
 from hydrosim import config as C  # noqa: E402
+from hydrosim.recon import netzwerke as NW  # noqa: E402
 
 OUT = Path(C.TOPLAYER_OUT)
 NAME = Path(C.TOPLAYER_IMAGE).stem
@@ -68,10 +69,42 @@ def centre_lines(img, px):
     return lines, (float(a), float(b))
 
 
+def save_fit(img, R, out_meta):
+    np.save(OUT / "observed.npy", img.astype(np.float32))
+    np.save(OUT / "rendered.npy", R["sim"].astype(np.float32))
+    (OUT / "rods_z.json").write_text(json.dumps({"meta": out_meta, "xyz_nm": [np.round(q, 2).tolist() for q in R["xyz"]], "rods_2d": [
+        {k: np.round(r[k], 2 if k.endswith("_nm") else 4).tolist() for k in ("x_nm", "y_nm", "s", "s_order")} for r in R["rods"]]}), encoding="utf-8")
+    (OUT / "fit.json").write_text(json.dumps({**out_meta, "fit_history": R["hist"]}, indent=1, default=float), encoding="utf-8")
+    return img.astype(np.float32), R["sim"].astype(np.float32), R["xyz"], out_meta
+
+
+def reorder(d):
+    """Stored centre lines with another depth law: depth, order and brightness again (occlusion_batch.order_fit); the old files go to
+    alt_<date>/ first."""
+    import shutil
+    import torch
+    import occlusion_batch as OB
+    old = OUT / f"alt_{time.strftime('%Y-%m-%d')}"
+    old.mkdir()                                                   # fails if it exists: nothing is overwritten
+    for f in OUT.iterdir():
+        if f.is_file() and f.name not in ("centrelines.pkl", "run_log.txt"):
+            shutil.copy2(f, old / f.name)
+    img, m, t0 = np.load(OUT / "observed.npy").astype(float), d["meta"], time.time()
+    _, noise = centre_lines(img, m["pixel_nm"])
+    R = {"rods": [{k: np.asarray(v, float) for k, v in r.items()} for r in d["rods_2d"]], "i_max": m["i_max"], "chi2_per_pix": m["chi2_per_pix"],
+         "hist": json.loads((OUT / "fit.json").read_text(encoding="utf-8"))["fit_history"]}
+    law = NW.depth_law(NAME)
+    R = OB.order_fit(img, R, m["pixel_nm"], noise, law, C.ROD_DEVICE if torch.cuda.is_available() else "cpu", log)
+    return save_fit(img, R, {**m, "depth": "occlusion_batch.order_fit", "depth_law": law, "chi2_per_pix_brightness_order": m["chi2_per_pix"],
+                             "chi2_per_pix": R["chi2_per_pix"], "time_s": time.time() - t0})
+
+
 def reconstruct():
     """Observed image, rendered image, 3D centre lines (nm, image coordinates, z = depth) and metadata; cached."""
     if (OUT / "rods_z.json").exists():
         d = json.loads((OUT / "rods_z.json").read_text(encoding="utf-8"))
+        if d["meta"].get("depth_law") != json.loads(json.dumps(NW.depth_law(NAME))):
+            return reorder(d)
         return (np.load(OUT / "observed.npy"), np.load(OUT / "rendered.npy"), [np.asarray(q, float) for q in d["xyz_nm"]], d["meta"])
     import torch
     import occlusion_batch as OB
@@ -85,23 +118,15 @@ def reconstruct():
     lines, noise = centre_lines(img, px)
     log(f"  {len(lines)} automatic centre lines >= {C.RECON_FULL_MIN_LENGTH_NM:g} nm, noise a {noise[0]:.1f}, b {noise[1]:.3f}")
     dev = C.ROD_DEVICE if torch.cuda.is_available() else "cpu"
-    R = OB.fit_image(img, lines, px, noise, dev, log)
-    xyz = OB.depth_lines(img, R["rods"], px, R["i_max"])
+    law = NW.depth_law(NAME)                                       # D from the crossing fit in C.NET_LADDER_OUT
+    R = OB.order_fit(img, OB.fit_image(img, lines, px, noise, dev, log), px, noise, law, dev, log)
     out_meta = {"image": NAME, "file": str(C.TOPLAYER_IMAGE), "pixel_nm": px, "shape_px": list(img.shape), "field": "whole image",
                 "n_lines_extracted": len(lines), "n_rods": R["n_rods"], "n_joins": R["n_joins"], "n_knots": R["K"],
                 "chi2_per_pix": R["chi2_per_pix"], "i_max": R["i_max"], "bg_pct": R["bg_pct"], "device": dev,
                 "signal": meta["signal"], "detector": meta["detector"], "HV": meta["HV"],
-                "depth": "occlusion_batch.depth_lines (C.NET_DEPTH_LAW)", "time_s": time.time() - t0}
-    np.save(OUT / "observed.npy", img.astype(np.float32))
-    np.save(OUT / "rendered.npy", R["sim"].astype(np.float32))
-    (OUT / "rods_z.json").write_text(json.dumps({"meta": out_meta, "xyz_nm": [np.round(q, 2).tolist() for q in xyz],
-                                                 "rods_2d": [{"x_nm": np.round(r["x_nm"], 2).tolist(), "y_nm": np.round(r["y_nm"], 2).tolist(),
-                                                              "s": np.round(r["s"], 4).tolist()} for r in R["rods"]]}),
-                                     encoding="utf-8")
-    (OUT / "fit.json").write_text(json.dumps({**out_meta, "fit_history": R["hist"]}, indent=1, default=float), encoding="utf-8")
-    log(f"  fit: {R['n_rods']} rods ({R['n_joins']} joins), chi2/pixel {R['chi2_per_pix']:.2f}, {len(xyz)} 3D lines, "
-        f"{time.time() - t0:.0f} s")
-    return img.astype(np.float32), R["sim"].astype(np.float32), xyz, out_meta
+                "depth": "occlusion_batch.order_fit", "depth_law": law, "chi2_per_pix_brightness_order": R["chi2_per_pix_brightness_order"], "time_s": time.time() - t0}
+    log(f"  fit: {R['n_rods']} rods ({R['n_joins']} joins), chi2/pixel {R['chi2_per_pix']:.2f}, {len(R['xyz'])} 3D lines")
+    return save_fit(img, R, out_meta)
 
 
 # ── figures ──

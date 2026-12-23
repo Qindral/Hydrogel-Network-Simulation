@@ -204,7 +204,7 @@ def main():
     for im, d in data.items():
         E = NW.empirical_network(im, a, b, Dg, C.NET_EMP_DEPTH["smooth_nm"], C.NET_EMP_DEPTH["cross_nm"])
         Ei = NW.empirical_network(im, a, b, d["D1"], C.NET_EMP_DEPTH["smooth_nm"], C.NET_EMP_DEPTH["cross_nm"])
-        Gs = NW.gauss_network(im)
+        Gs = NW.gauss_network(im, "gauss")          # the law of 2026-12-10 this report documents
         nets = {"V1": d["T"], "V3 log (bisher)": d["G"], "V3 empirisch": E, "V3 empirisch, D je Bild": Ei, GAUSS: Gs}
         nat[im] = {k: shape(n) for k, n in nets.items()}
         meas[im] = {k: {q: NW.network_measures(n)[q] for q in ("phi", "Lp3d_nm", "junction_functionality")} for k, n in nets.items()}

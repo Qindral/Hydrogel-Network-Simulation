@@ -60,6 +60,12 @@ CM = 1 / 2.54
 TEXTWIDTH_CM = 13.0                                 # user, 2026-12-17 (Overleaf_Clone/Settings.tex)
 WIDTH_CM = {"full": 13.0, "0.85": 11.05, "half": 6.37, "third": 4.16}   # user, 2026-12-17
 WIDTH_CM["0.75"] = 9.75                             # methods chapter, 0.75\linewidth (user's size table, 2026-12-17)
+WIDTH_CM["0.5"] = 6.5                              # user, 2026-12-22: length, Lp and pore-size figures "mit dem Faktor 0,5 Line-Width"
+WIDTH_CM["styleguide_0.75"] = 11.7                 # 0.75\linewidth (9.75 cm) drawn at the same 0.83 print scale as styleguide_half (user, 2026-12-22:
+                                                    # appendix side view "darunter etwas größer")
+WIDTH_CM["styleguide_half"] = 7.8                  # PL.WIDTH["half"] 3.07 in (styleguide half). User, 2026-12-22: the 0.5-linewidth figures drawn at 6.5 cm
+                                                    # were "zu klein skaliert ... als ob es für ein 3x3 panel ist": drawn at 7.8 cm and set to
+                                                    # 0.5\linewidth (6.5 cm) in LaTeX, i.e. printed at 0.83 x (labels 7.5 pt, ticks 6.6 pt)
 RATIO = 1.42                                        # user, 2026-12-17: height = width / 1.42
 RC = {"axes.labelpad": 1.5, "axes.linewidth": 0.8, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8,
       "legend.fontsize": 8, "legend.frameon": False, "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
@@ -185,9 +191,10 @@ def scalebar_box(ax, px_nm, shape, length_nm):
     return {"scale_bar_nm": length_nm, "scale_bar_px": L, "bar_thickness_pt": SCALEBAR_THICK_PT}
 
 
-def image_figure(img, px, bar_nm, path, width_key, ratio=None, lo_hi=(0.5, 99.8), draw=None):
+def image_figure(img, px, bar_nm, path, width_key, ratio=None, lo_hi=(0.5, 99.8), draw=None, limits=None):
     """One grey image filling the figure (width WIDTH_CM[width_key], aspect of the image unless ratio), scale bar, PNG 600 dpi.
-    bar_nm None: nice_length() of the field width. Returns (lo, hi, scale-bar info)."""
+    bar_nm None: nice_length() of the field width. limits (lo, hi): fixed grey values instead of the percentiles lo_hi (a rendered
+    image shown on the grey scale of its measured image). Returns (lo, hi, scale-bar info)."""
     h, w = img.shape[:2]
     W = width_in(width_key)
     ratio = w / h if ratio is None else ratio
@@ -195,7 +202,11 @@ def image_figure(img, px, bar_nm, path, width_key, ratio=None, lo_hi=(0.5, 99.8)
         fig = plt.figure(figsize=(W, W / ratio))
         fig.set_layout_engine("none")
         ax = fig.add_axes([0, 0, 1, 1])
-        lo, hi = K.show_gray(ax, img, lo_hi=lo_hi)
+        if limits is None:
+            lo, hi = K.show_gray(ax, img, lo_hi=lo_hi)
+        else:
+            lo, hi = (float(v) for v in limits)
+            ax.imshow(img, cmap="gray", vmin=lo, vmax=hi, interpolation="lanczos")
         if draw is not None:
             draw(ax)
         ax.set_xlim(-0.5, w - 0.5)

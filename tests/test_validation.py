@@ -2186,6 +2186,12 @@ def test_poren_3d_waende_known_answer():
     assert abs(d - a) / a < 0.05 and solid < 6.5 / (a / h + 1)      # only the nodes on the six faces have distance 0
     d_mid, _ = M.window_edm(F, zc, h, (a, a), a, a / 2, 8.0)
     assert d_mid > d
+    lam = 1.2                                                          # expanded networks (2026-12-22): affine stretch -> lambda a
+    rods, (W, H, D), win = M.stretch([np.array([[0.0, 0.0, 1.0], [10.0, 0.0, 1.0]])], (a, a, a), a, lam)
+    assert np.allclose(rods[0], [[0.0, 0.0, lam], [10.0 * lam, 0.0, lam]]) and np.isclose(W, lam * a) and np.isclose(win, lam * a)
+    F2, zc2 = RP.slab_field([], W, H, D, h, 0.0, z_top_pad=0.0)
+    d2, _ = M.window_edm(F2, zc2, h, (W, H), D, win, 8.0)
+    assert abs(d2 - lam * a) / (lam * a) < 0.05
 
 
 def test_long_run_start_rule_closed_pockets_only(monkeypatch):
@@ -2223,3 +2229,269 @@ def test_long_run_start_rule_closed_pockets_only(monkeypatch):
     assert abs(share - 125 / 189) < 0.03
     assert abs(plateau - 1.2 * (125 * 25 + 64 * 16) / 189) < 0.1 * 26.34
     assert abs(d_all) < 0.01
+
+
+def test_flat_tube_known_answer():
+    """scripts/auswertung_dez/_three.flat_tube: straight tube (r 5, length 40) with flat ends: closed, outward faces (signed volume of
+    the mesh = area of the 64-gon x length), all vertices between the end planes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez"))
+    import _three as T3
+    p = np.column_stack([np.linspace(0, 40, 41), np.zeros(41), np.full(41, -7.0)])
+    V, N, F, z = T3.flat_tube(p, 5.0)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    vol = np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6
+    true = 0.5 * 64 * 25 * np.sin(2 * np.pi / 64) * 40
+    print(f"\nflat tube: volume {vol:.3f} (true {true:.3f})")
+    assert abs(vol - true) < 1e-6 * true
+    assert V[:, 0].min() > -1e-9 and V[:, 0].max() < 40 + 1e-9
+    assert np.all(np.einsum("ij,ij->i", np.cross(b - a, c - a), N[F[:, 0]]) > 0)
+    assert np.allclose(z, -7.0)
+
+
+def test_fit_rect_known_answer():
+    """scripts/auswertung_dez/_three.fit_rect: camera straight down on a 400 x 200 nm box, image 1000 x 600 px. After the fit the box
+    corners and the bar lie inside the 600 top rows with the margin, centred left/right; the box is width-limited, so its projected
+    width is 1000 - 2 margin px; eye, direction and angle are unchanged."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez"))
+    import _three as T3
+    cam = {"position": [200.0, -100.0, 3000.0], "focal_point": [200.0, -100.0, 0.0], "up": [0, 1, 0], "view_angle_deg": 30.0}
+    P = np.array([[x, y, 0.0] for x in (0.0, 400.0) for y in (0.0, -200.0)])
+    bar = np.array([[300.0, -210.0, 0.0], [380.0, -210.0, 0.0]])
+    out = T3.fit_rect(cam, P, bar, 1000, 600, 20.0, margin=0.02)
+    q, b = T3.project(P, out, 1000), T3.project(bar, out, 1000)
+    print(f"\nfit_rect: x {q[:, 0].min():.2f}-{q[:, 0].max():.2f}, y {q[:, 1].min():.2f}-{max(q[:, 1].max(), b[:, 1].max()):.2f} px")
+    assert out["position"] == cam["position"] and out["view_angle_deg"] == 30.0
+    assert abs(q[:, 0].min() - 12.0) < 1e-6 and abs(q[:, 0].max() - 988.0) < 1e-6
+    lo, hi = q[:, 1].min(), max(q[:, 1].max(), b[:, 1].max()) + 20.0
+    assert lo >= 12.0 - 1e-6 and hi <= 588.0 + 1e-6 and abs((lo - 0) - (600 - hi)) < 1e-6
+
+
+def test_volumenanteil_skalierung_known_answer():
+    """scripts/auswertung_dez/volumenanteil_skalierung.scale: a network with 8 x the native volume fraction must be expanded by lambda 2
+    (phi = phi_0 / lambda^3 with kept contour length and diameter, as hydrosim.expand), linear shrinkage 50 %, volume 87.5 %; the
+    native volume fraction of 20 mg/mL at 1.35 g/cm^3 is 0.01481; expanding a reconstructed tube network by lambda divides its phi
+    by lambda^3, so scale() of the expanded network gives 1."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez"))
+    import volumenanteil_skalierung as VS
+    from hydrosim import config as C
+    lam, s, v = VS.scale(8 * 0.0148, 0.0148)
+    assert abs(lam - 2.0) < 1e-12 and abs(s - 0.5) < 1e-12 and abs(v - 0.875) < 1e-12
+    pn = C.polymer_volume_fraction(20.0)
+    assert abs(pn - 20.0 / 1350.0) < 1e-12
+    L, r, lam0 = 3000.0, 5.0, 1.7                      # one straight tube of contour L in a box, then expanded by lam0 (contour kept)
+    V0 = (L * np.pi * r ** 2) / (pn * lam0 ** 3)        # box volume so that phi = pn x lam0^3
+    phi0 = L * np.pi * r ** 2 / V0
+    lam1, _, _ = VS.scale(L * np.pi * r ** 2 / (V0 * lam0 ** 3), pn)
+    print(f"\nvolume fraction scaling: lambda {VS.scale(phi0, pn)[0]:.6f} (true {lam0}), after expansion {lam1:.6f} (true 1)")
+    assert abs(VS.scale(phi0, pn)[0] - lam0) < 1e-9 and abs(lam1 - 1.0) < 1e-9
+
+
+def test_depth_order_scene_known_answer():
+    """recon/order_scene.DepthOrderScene: two crossing rods of brightness 0.8 and 0.4. Far apart in depth the crossing
+    pixel shows the upper rod only, also when it is only 0.1 nm higher (no shining through) and over its whole opaque width: the overlap
+    region equals the image of the upper rod alone up to 8 nm from its centre line. A lower rod whose depth crosses that of the upper
+    one inside the region stays below throughout. Away from the crossing the image equals that of AlphaScene."""
+    import torch
+    from hydrosim.recon import order_scene as GT
+    from hydrosim import config as C
+    lines = [np.array([[5.0, 40.0], [75.0, 40.0]]), np.array([[40.0, 5.0], [40.0, 75.0]])]
+    args = ((81, 81), lines, 1.0, C.OCC_GLOCKE_SIGMA_LAW, C.OCC_GLOCKE_ONSET, C.OCC_GLOCKE_RAMP_NM, 0.25, ((np.inf, 2),), 50.0)
+    s_k = torch.tensor([0.8, 0.8, 0.4, 0.4], dtype=torch.float64)
+    sc, old = GT.DepthOrderScene(*args), GT.OF.AlphaScene(*args)
+    G = torch.zeros(sc.bg_shape, dtype=torch.float64)
+    ref = old.render_alpha(s_k, G, 1.0).numpy().reshape(81, 81)
+    alone = [GT.OF.AlphaScene(args[0], [q], *args[2:]).render_alpha(torch.full((2,), v, dtype=torch.float64), G, 1.0).numpy().reshape(81, 81)
+             for q, v in zip(lines, (0.8, 0.4))]
+    for z, want in (((0, 0, 60, 60), 0.8), ((60, 60, 0, 0), 0.4), ((9, 9, 9.1, 9.1), 0.8), ((9.1, 9.1, 9, 9), 0.4), ((0, 17, 9, 9), 0.8)):
+        sc.set_order(z)
+        im = sc.render_alpha(s_k, G, 1.0).numpy().reshape(81, 81)
+        print(f"\norder {z}: crossing {im[40, 40]:.5f} (true {want})")
+        assert abs(im[40, 40] - want) < 1e-6
+        assert np.allclose(im[:, 60:], ref[:, 60:], atol=1e-9)
+        strip = (slice(33, 48), slice(28, 53)) if want == 0.8 else (slice(28, 53), slice(33, 48))
+        assert np.allclose(im[strip], alone[0 if want == 0.8 else 1][strip], atol=1e-9)
+    # three rods a over b (8 nm), c over a (5 nm), b over c (3 nm): a cycle; the least clear region b-c is turned as a whole, c on top of b
+    tri = [np.array([[5.0, 30.0], [75.0, 30.0]]), np.array([[20.0, 5.0], [50.0, 75.0]]), np.array([[60.0, 5.0], [30.0, 75.0]])]
+    cyc = GT.DepthOrderScene(args[0], tri, *args[2:])
+    cyc.set_order([0.0, 60.0, 30.0, 30.0, 33.0, 33.0])
+    assert (cyc.n_regions, cyc.n_turned) == (3, 1)
+    im = cyc.render_alpha(torch.tensor([0.8, 0.8, 0.6, 0.6, 0.4, 0.4], dtype=torch.float64), G, 1.0).numpy().reshape(81, 81)
+    assert im[52, 40] == pytest.approx(0.4, abs=0.01) and im[30, 31] == pytest.approx(0.8, abs=0.01) and im[30, 49] == pytest.approx(0.4, abs=0.01)
+
+
+def test_depth_clip_to_d_known_answer(tmp_path, monkeypatch):
+    """NET_DEPTH_CLIP_TO_D (user 2026-12-22): ladder_depth with 9 nm = the visible depth of a V1 fit made with 9 nm (90 nm stays 90 nm);
+    depth_law carries z_max_nm = D; gauss_depth = width sqrt(ln(I0 / I)) below D and exactly D for darker lines (I0 0.8785, width
+    0.7659 D: I = 0.5 -> 0.7659 * 90 * sqrt(ln 1.757) = 51.8 nm; I = 0.05 -> 0.7659 * 90 * 1.6935 = 116.7 nm -> 90 nm); without the
+    clip the law reaches 116.7 nm."""
+    import json as _json
+    from hydrosim.recon import netzwerke as NW
+    d = tmp_path / "Bilder" / "x"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(_json.dumps({"visible_depth_nm": 90.0, "thickness_assumed_nm": 9.0}), encoding="utf-8")
+    monkeypatch.setattr(NW.C, "TORCH_SIM_ARCHIVE", tmp_path)
+    monkeypatch.setattr(NW.C, "NET_DEPTH_THICKNESS_NM", 9.0)
+    monkeypatch.setattr(NW.C, "NET_DEPTH_CLIP_TO_D", True)
+    law = NW.depth_law("x", "gauss_ladder")
+    assert NW.ladder_depth("x") == pytest.approx(90.0)
+    assert law["z_max_nm"] == pytest.approx(90.0)
+    w = NW.C.NET_DEPTH_WIDTH_PER_D * 90.0
+    I0 = NW.C.NET_DEPTH_LAW["I0"]
+    assert NW.gauss_depth(0.5, law) == pytest.approx(w * np.sqrt(np.log(I0 / 0.5)))
+    assert w * np.sqrt(np.log(I0 / 0.05)) > 110.0
+    assert NW.gauss_depth(0.05, law) == pytest.approx(90.0)
+    assert NW.gauss_depth(np.array([0.01, 0.9]), law) == pytest.approx([90.0, 0.0])
+    monkeypatch.setattr(NW.C, "NET_DEPTH_CLIP_TO_D", False)
+    free = NW.depth_law("x", "gauss_ladder")
+    assert "z_max_nm" not in free
+    assert NW.gauss_depth(0.05, free) == pytest.approx(w * np.sqrt(np.log(I0 / 0.05)))
+
+
+def test_depth_law_ladder_and_bending_known_answer(tmp_path, monkeypatch):
+    """ladder_depth: 90 nm visible depth fitted with 9 nm fibrils = 100 nm for 10 nm; an image without V1 fit raises. depth_law:
+    width = 0.7659 D and bend_nm4 = Lp S with S = noise_per_D2_nm D^2. knot_fit with the bending penalty mu: a straight line stays
+    exact for any mu; mu -> 0 is the plain fit; mu -> inf the least-squares straight line; a cosine with free ends and many knots
+    (cos(q s), q = 2 pi n / L, amplitude 10 nm) is damped by 1 / (1 + mu q^4) in the middle; the energy of the fit is a minimum."""
+    import json as _json
+    from hydrosim.recon import netzwerke as NW
+    d = tmp_path / "Bilder" / "x"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(_json.dumps({"visible_depth_nm": 90.0, "thickness_assumed_nm": 9.0}), encoding="utf-8")
+    monkeypatch.setattr(NW.C, "TORCH_SIM_ARCHIVE", tmp_path)
+    monkeypatch.setattr(NW.C, "NET_DEPTH_THICKNESS_NM", 10.0)
+    monkeypatch.setattr(NW.C, "NET_DEPTH_BEND", {"Lp_nm": 60.0, "noise_per_D2_nm": 0.02})
+    assert NW.ladder_depth("x") == pytest.approx(100.0)
+    law = NW.depth_law("x", "gauss_ladder")
+    assert law["width_nm"] == pytest.approx(100.0 * NW.C.NET_DEPTH_WIDTH_PER_D)
+    assert law["bend_nm4"] == pytest.approx(60.0 * 0.02 * 100.0 ** 2)
+    assert NW.depth_law("x", "gauss")["bend_nm4"] == 0.0
+    with pytest.raises(FileNotFoundError):
+        NW.depth_law("no_v1", "gauss_ladder")
+
+    s = np.linspace(0.0, 800.0, 1601)
+    xy = np.column_stack([s, np.zeros_like(s)])
+    line = 30.0 + 0.1 * s
+    for mu in (1e2, 1e5, 1e9):
+        assert NW.knot_fit(xy, line, 6, mu) == pytest.approx(line, abs=1e-6)
+    z = 50.0 + 10.0 * np.cos(2 * np.pi * 8 * s / 800.0)                     # wavelength 100 nm
+    assert NW.knot_fit(xy, z, 81, 1e-6) == pytest.approx(NW.knot_fit(xy, z, 81), abs=1e-6)
+    wavy = z + 0.05 * s
+    assert NW.knot_fit(xy, wavy, 81, 1e14) == pytest.approx(np.polyval(np.polyfit(s, wavy, 1), s), abs=0.05)
+    mu, q = 5e4, 2 * np.pi / 100.0
+    mid = (s > 300) & (s < 500)
+    f = NW.knot_fit(xy, z, 81, mu)
+    assert 0.5 * np.ptp(f[mid]) == pytest.approx(10.0 / (1 + mu * q ** 4), rel=0.02)
+
+    def energy(v):
+        return np.trapezoid((v - z) ** 2, s) + mu * np.trapezoid(np.gradient(np.gradient(v, s), s)[2:-2] ** 2, s[2:-2])
+    assert energy(f) < energy(NW.knot_fit(xy, z, 81, 0.7 * mu)) and energy(f) < energy(NW.knot_fit(xy, z, 81, 1.4 * mu))
+
+
+def test_states_of_other_depth_law_archived(tmp_path, monkeypatch):
+    """netzwerke_diffusion.archive_other_law: a state folder without (or with another) depth_law.json is moved whole to the archive
+    and a folder with the current law starts; a folder of the current law stays."""
+    import sys as _sys
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.setattr(_sys, "path", [str(scripts / "netzwerke"), str(scripts / "diffusion"), *_sys.path])
+    import netzwerke_diffusion as ND
+    monkeypatch.setattr(ND, "ROOT", tmp_path / "Zustaende")
+    law = {"law": "gauss_ladder", "width_nm": 70.0}
+    monkeypatch.setattr(ND, "law_record", lambda image: dict(law))
+    d = tmp_path / "Zustaende" / "gauss" / "x"
+    (d / "lam1.000000").mkdir(parents=True)
+    (d / "lam1.000000" / "state.json").write_text("{}", encoding="utf-8")
+    assert ND.archive_other_law(d, "x") is True
+    assert len(list((tmp_path / "Zustaende_Alt_Tiefengesetz").glob("*/gauss/x/lam1.000000/state.json"))) == 1
+    assert [p.name for p in d.iterdir()] == ["depth_law.json"]
+    assert ND.archive_other_law(d, "x") is False
+    law["width_nm"] = 71.0
+    assert ND.law_current(d, "x") is False
+
+
+def test_tiefe_v1_v3_known_answer():
+    """scripts/auswertung_dez/tiefe_v1_v3_stuetzstellen: a line offset by 5 nm and tilted by 0.3 nm/nm gives exactly these parts (tilt RMS =
+    0.3 L / sqrt(12)), offset^2 + tilt^2 + shape^2 = mean(dt^2), inclinations 0 and atan 0.3; two crossing fibrils: every point is matched
+    to its own fibril also at the crossing, one crossing is found and a swapped order is reported as swapped."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "auswertung_dez"))
+    import tiefe_v1_v3_stuetzstellen as TV
+    s = np.linspace(0.0, 100.0, 2001)
+    p = TV.split_dt(s, np.full_like(s, 20.0), 25.0 + 0.3 * (s - 50.0))
+    assert p["offset_nm"] == pytest.approx(5.0) and p["tilt_nm"] == pytest.approx(30.0 / np.sqrt(12.0), rel=1e-3)
+    assert p["shape_nm"] < 1e-9 and p["incl_v1_deg"] == pytest.approx(0.0, abs=1e-9)
+    assert p["incl_v3_deg"] == pytest.approx(np.degrees(np.arctan(0.3)))
+    q = TV.split_dt(s, np.zeros_like(s), 3.0 + 0.1 * s + 4.0 * np.sin(s / 7.0))
+    assert q["offset_nm"] ** 2 + q["tilt_nm"] ** 2 + q["shape_nm"] ** 2 == pytest.approx(q["dt_rms_nm"] ** 2)
+    a, b = np.array([[0.0, 50.0], [100.0, 50.0]]), np.array([[50.0, 0.0], [50.0, 100.0]])
+
+    def net(za, zb, shift=0.0):
+        return TV.sample([np.column_stack([a + shift, [za, za]]), np.column_stack([b + shift, [zb, zb]])])
+    V1, V3 = net(10.0, 40.0, 1.0), net(30.0, 22.0)
+    m = TV.match(V1, V3)
+    assert np.all(m >= 0) and np.array_equal(V1["line"][m], V3["line"])
+    X = TV.crossings(V1, V3, m)
+    assert len(X) == 1 and X.dz_v1_nm[0] == pytest.approx(-30.0) and X.dz_v3_nm[0] == pytest.approx(8.0)
+    assert np.hypot(X.x_nm[0] - 50.0, X.y_nm[0] - 50.0) <= 1.0
+
+
+def test_crossing_order_image_known_answer():
+    """recon/crossing_order.image_order on a synthetic image: fibril a (axis brightness 0.8) crosses b (0.4) at right angles, a on top or b
+    on top: the drawn order is found with a ratio far above the threshold; two fibrils of equal brightness and an L-shaped junction
+    (no arm beyond the other line) are not judged as a clear crossing."""
+    from hydrosim.recon import crossing_order as CO
+    px, sig = 0.5, 4.2
+    yy, xx = np.mgrid[0:240, 0:240] * px
+    t = np.arange(10.0, 110.0, 0.5)
+    a, b = np.column_stack([t, np.full_like(t, 60.0)]), np.column_stack([np.full_like(t, 60.0), t])
+
+    def draw(Ia, Ib, a_top):
+        A, B = Ia * np.exp(-0.5 * ((yy - 60) / sig) ** 2), Ib * np.exp(-0.5 * ((xx - 60) / sig) ** 2)
+        oa, ob = np.abs(yy - 60) <= 8, np.abs(xx - 60) <= 8
+        return np.where(oa & (a_top | ~ob), A, np.where(ob, B, 0.0))
+    X = CO.x_crossings([a, b], 5.0)
+    assert len(X) == 1 and X[0][:2] == (0, 1)
+    for a_top in (True, False):
+        r = CO.image_order(1000.0 * draw(0.8, 0.4, a_top), [a, b], px, 1000.0, X, sig, 5.0, 10.0)[0]
+        print(f"\na on top {a_top}: upper {r['upper']}, ratio {r['ratio']:.1f}, axis {r['Ia']:.3f} {r['Ib']:.3f}")
+        assert r["upper"] == (0 if a_top else 1) and r["ratio"] > 5
+        assert r["Ia"] > 1.5 * r["Ib"]                       # 0.8 and 0.4; the hidden one is read low next to the dark rim
+    noise = np.random.default_rng(0).normal(0, 0.05, xx.shape)
+    flat = 0.5 * np.exp(-0.5 * (np.minimum(np.abs(yy - 60), np.abs(xx - 60)) / sig) ** 2) + noise       # symmetric: no order visible
+    assert CO.image_order(flat, [a, b], px, 1.0, X, sig, 5.0, 10.0)[0]["ratio"] < 1.5
+    assert CO.x_crossings([a, b[t <= 60.0]], 5.0) == []
+
+
+def test_crossing_order_fit_depths_known_answer():
+    """recon/crossing_order.fit_depths: without conditions equal to netzwerke.knot_fit with bend = Lp x noise; two equal straight lines at
+    20 and 14 nm with the condition that the first is on top by 10 nm end at 12 and 22 nm (least squares: same mean, equal shares); a
+    condition that already holds changes nothing; contradicting conditions stay finite; z >= 0."""
+    from hydrosim.recon import crossing_order as CO, netzwerke as NW
+    s = np.arange(0.0, 100.5, 0.5)
+    a, b = np.column_stack([s, np.full_like(s, 50.0)]), np.column_stack([np.full_like(s, 50.0), s])
+    wave = 30.0 + 0.1 * s + 5.0 * np.sin(s / 9.0)
+    z = CO.fit_depths([a, b], [wave, wave], [6, 6], 900.0, 63.0, [], 10.0)
+    assert z[0] == pytest.approx(NW.knot_fit(a, wave, 6, 63.0 * 900.0), abs=1e-6)
+    za, zb = np.full_like(s, 20.0), np.full_like(s, 14.0)
+    z = CO.fit_depths([a, b], [za, zb], [2, 2], 100.0, 63.0, [(0, 100, 1, 100)], 10.0)
+    assert z[0] == pytest.approx(np.full_like(s, 12.0), abs=0.05) and z[1] == pytest.approx(np.full_like(s, 22.0), abs=0.05)
+    z = CO.fit_depths([a, b], [zb, za + 10], [2, 2], 100.0, 63.0, [(0, 100, 1, 100)], 10.0)
+    assert z[0] == pytest.approx(zb, abs=1e-6) and z[1] == pytest.approx(za + 10, abs=1e-6)
+    z = CO.fit_depths([a, b], [za, zb], [2, 2], 100.0, 63.0, [(0, 100, 1, 100), (1, 100, 0, 100)], 10.0)
+    assert np.all(np.isfinite(z)) and z[0][100] == pytest.approx(17.0, abs=0.1) and z[1][100] == pytest.approx(17.0, abs=0.1)
+    z = CO.fit_depths([a, b], [np.full_like(s, 2.0), np.full_like(s, 1.0)], [2, 2], 100.0, 63.0, [(0, 100, 1, 100)], 10.0)
+    assert z[0].min() >= 0 and z[1][100] - z[0][100] == pytest.approx(10.0, abs=0.2)       # slack 0.1 nm per condition
+
+
+def test_state_dir_v3_42mg_known_answer():
+    """hydrosim.recon.netzwerke.state_dir (2026-12-22): the 20 mg/mL networks (NET_IMAGES) and the 42 mg/mL networks of NET_IMAGES_42 have
+    V3 states in NET_STATE_OUT/<RECON_PIPELINE>/<image>/lam<lambda>; a 42 mg/mL image outside NET_IMAGES_42 still reads the frozen V1
+    archive TORCH_SIM_ARCHIVE/Zustaende (never written)."""
+    from pathlib import Path
+    from hydrosim import config as C
+    from hydrosim.recon import netzwerke as NW
+    im20, im42 = C.NET_IMAGES[0], C.NET_IMAGES_42[0]
+    other = next(i for i in C.GD_RECON_IMAGES_42 if i not in C.NET_IMAGES_42)
+    assert NW.state_dir(im20, 1.1) == Path(C.NET_STATE_OUT) / C.RECON_PIPELINE / im20 / "lam1.100000"
+    assert NW.state_dir(im42, 1.0) == Path(C.NET_STATE_OUT) / C.RECON_PIPELINE / im42 / "lam1.000000"
+    assert NW.state_pipeline(im42) == C.RECON_PIPELINE
+    assert NW.state_dir(other, 1.0) == Path(C.TORCH_SIM_ARCHIVE) / "Zustaende" / other / "lam1.000000"
+    assert NW.state_pipeline(other) == "torch"

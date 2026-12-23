@@ -227,7 +227,7 @@ def main():
               f"{s['gauss']['median_nm']:.1f} nm, Spearman {comp['spearman']:.2f}", flush=True)
     figure_all(all_z, all_D, OUT / "tiefenverteilung_alle")
     (OUT / "ansicht_3d.json").write_text(json.dumps({"date": "2026-12-11", "tube_radius_nm": C.OCC_TUBE_RADIUS_NM,
-                                                      "depth_law_gauss": C.NET_DEPTH_LAW, "images": res}, indent=1, default=float),
+                                                      "depth_law_gauss": {im: NW.depth_law(im) for im in C.NET_IMAGES}, "images": res}, indent=1, default=float),
                                          encoding="utf-8")
     write_html(page_imgs, res, OUT / "tiefenverteilung_alle.png")
     print(OUT, PAGE)

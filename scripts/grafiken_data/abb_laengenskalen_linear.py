@@ -9,11 +9,13 @@ Both figures use the same axes geometry in inches (LEFT_IN, MAIN_W_IN, GAP_IN, L
 the stretching figure has no Lyo values and leaves the place of the Lyo segment free.
 
 Reads only (nothing is recomputed): GD_OUT/03_Laengenskalen/tab_laengenskalen.csv (tab_laengenskalen.py) and
-abb_laengenskalen_streckung_daten.csv (abb_laengenskalen_streckung.py); run those first. The ratio Lyo / native median in the note is the
+abb_laengenskalen_streckung.csv (abb_laengenskalen_streckung.py); run those first. The ratio Lyo / native median in the note is the
 one of tab_laengenskalen.plot (mean of the Lyo rows over the median of the native values).
 Output GD_OUT/03_Laengenskalen: abb_laengenskalen_linear.pdf (full width, height as abb_laengenskalen),
 abb_laengenskalen_streckung_linear.pdf (full width, height as abb_laengenskalen_streckung), plot data as CSV
-(abb_laengenskalen_linear_plotdaten.csv, abb_laengenskalen_streckung_linear_plotdaten.csv; tables only as CSV, user 2026-12-10).
+(abb_laengenskalen_linear.csv, abb_laengenskalen_streckung_linear.csv, same stem as the figures; tables only as CSV, user 2026-12-10).
+
+FRAP rows are left out of the figures (LEFT_OUT, user 2026-12-23); tab_laengenskalen.csv keeps them.
 
 Run from file: scripts/grafiken_data/abb_laengenskalen_linear.py
 """
@@ -37,15 +39,16 @@ XLIM_MAIN_NM = (0.0, 200.0)          # decided by user, 2026-12-10 ("von 0 - 200
 XLIM_LYO_NM = (4000.0, 10000.0)      # PROPOSED, not approved: holds the Lyo range 4.8-9.3 µm of tab_laengenskalen.csv
 MAIN_MAJOR_NM, MAIN_MINOR_NM = 50.0, 25.0
 LYO_MAJOR_NM, LYO_MINOR_NM = 3000.0, 1000.0   # labels 6000 and 9000, clear of the 200 at the break
-LEFT_IN, MAIN_W_IN, GAP_IN, LYO_W_IN = 1.30, 3.80, 0.10, 0.85   # axes geometry, identical in both figures
+LEFT_IN, MAIN_W_IN, GAP_IN, LYO_W_IN = 1.50, 3.60, 0.10, 0.85   # axes geometry, identical in both figures (left 1.50 in since 2026-12-22: FRAP label was clipped)
 BOTTOM_IN, TOP_IN = 0.45, 0.34       # space for the x label and for the legend above the axes
 HEIGHT_MAIN_IN, HEIGHT_STRETCH_IN = TL.HEIGHT_IN, 3.6   # as abb_laengenskalen and abb_laengenskalen_streckung
 GROUP_LABEL_X_NM = 197.0             # group names right-aligned at the right end of the 0-200 nm segment
 BREAK_SIZE = 0.012                   # size of the break marks (figure fraction)
+LEFT_OUT = ("FRAP",)                 # decided by user, 2026-12-23 ("FRAP aus der Längenskala rauslassen"): rows whose Method starts so are not drawn
 
 
 def stretch_rows(df):
-    """Row label and marker kind of the rows of abb_laengenskalen_streckung_daten.csv, as abb_laengenskalen_streckung builds them."""
+    """Row label and marker kind of the rows of abb_laengenskalen_streckung.csv, as abb_laengenskalen_streckung builds them."""
     df = df.copy()
     rows, kinds = [], []
     for r in df.itertuples(index=False):
@@ -155,19 +158,20 @@ def main():
     print("Length-scale figures on a linear, broken x axis")
     f = K.folder("scales")
     tab = pd.read_csv(f / "tab_laengenskalen.csv", encoding="utf-8-sig")
+    tab = tab[~tab["Method"].str.startswith(LEFT_OUT)].reset_index(drop=True)   # user 2026-12-23: no FRAP in the figures
     d = TL.with_rows(tab)
     nat = tab.loc[tab["Group"] == "Native", "Value (nm)"]
     lyo = d[d["Group"] == "Lyo"]
     fac = lyo["Value (nm)"].mean() / nat.median()
     p1 = broken_plot(d, f / "abb_laengenskalen_linear", HEIGHT_MAIN_IN, True,
                      note=(4.0, ("Lyo", lyo["Row"].iloc[0]), rf"×{fac:.0f} vs. native median $\rightarrow$"))
-    p1.to_csv(f / "abb_laengenskalen_linear_plotdaten.csv", index=False, encoding="utf-8-sig")
+    p1.to_csv(f / "abb_laengenskalen_linear.csv", index=False, encoding="utf-8-sig")
 
-    st = stretch_rows(pd.read_csv(f / "abb_laengenskalen_streckung_daten.csv", encoding="utf-8-sig"))
+    st = stretch_rows(pd.read_csv(f / "abb_laengenskalen_streckung.csv", encoding="utf-8-sig"))
     spt = st[st["Method"].str.startswith("SPT")].iloc[0]
     p2 = broken_plot(st, f / "abb_laengenskalen_streckung_linear", HEIGHT_STRETCH_IN, False,
                      ref=(float(spt["Value (nm)"]), r"SPT Amsden $\xi$"))
-    p2.to_csv(f / "abb_laengenskalen_streckung_linear_plotdaten.csv", index=False, encoding="utf-8-sig")
+    p2.to_csv(f / "abb_laengenskalen_streckung_linear.csv", index=False, encoding="utf-8-sig")
     print(f"  rows: {len(p1)} (main, {int((p1['segment'] == 'Lyo').sum())} on the Lyo segment), {len(p2)} (stretching)")
     print(f"  Lyo / native median: {fac:.0f}x; SPT xi in the stretching figure: {spt['Value (nm)']:.1f} nm")
 

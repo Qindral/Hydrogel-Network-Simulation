@@ -168,7 +168,7 @@ def main():
                 "42 mg/mL: nur Cavity, ohne Diffusion. Faktoren: " + "; ".join(
                     f"{k.replace('Amsden ξ (simulated diffusion)', 'Amsden-ξ')} ×{v:.2f}" for k, v in st3.get("ratio_expanded_over_native", {}).items())
                 + f" (gestreckt / nativ). SPT-Amsden-ξ {st3.get('spt_xi_nm', float('nan')):.1f} nm als gepunktete Linie.",
-                ["03_Laengenskalen/abb_laengenskalen_streckung.pdf", "abb_laengenskalen_streckung_daten.csv"]),
+                ["03_Laengenskalen/abb_laengenskalen_streckung.pdf", "abb_laengenskalen_streckung.csv"]),
         section("rek3", f"Rekonstruktion 3 · Amsden-Fit der {C.GD_DIFF_SIM_LABEL}, λ = 1 und 1,2",
                 "Simulierte Diffusion im unveränderten und im um 20 % gestreckten Netzwerk neben SPT, in einem Graphen.",
                 preview(K.folder("recon") / "abb_rek3_amsden_lambda.pdf", "rek3"),

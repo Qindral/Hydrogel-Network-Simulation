@@ -84,6 +84,7 @@ def locate():
 def reconstruct():
     import torch
     import occlusion_batch as OB
+    from hydrosim.recon import netzwerke as NW
     OUT.mkdir(parents=True, exist_ok=True)
     if (OUT / "rods_z.json").exists():
         d = json.loads((OUT / "rods_z.json").read_text(encoding="utf-8"))
@@ -97,10 +98,10 @@ def reconstruct():
     log(f"crop at x {x0}, y {y0} px of {C.NET_EXAMPLE_PARENT.name}, {w} x {h} px = {w * px:.0f} x {h * px:.0f} nm, {len(keep)} lines ({src})")
     dev = C.ROD_DEVICE if torch.cuda.is_available() else "cpu"
     R = OB.fit_image(sub, keep, px, noise, dev, log)
-    xyz = OB.depth_lines(sub, R["rods"], px, R["i_max"])
+    xyz = OB.depth_lines(sub, R["rods"], px, R["i_max"], NW.depth_law(Path(C.NET_EXAMPLE_PARENT).stem))
     meta = {"parent": C.NET_EXAMPLE_PARENT.name, "crop_origin_px": [x0, y0], "crop_px": [w, h], "pixel_nm": px, "n_rods": R["n_rods"],
             "n_joins": R["n_joins"], "chi2_per_pix": R["chi2_per_pix"], "i_max": R["i_max"], "centre_lines": src,
-            "depth": "occlusion_batch.depth_lines (C.NET_DEPTH_LAW)"}
+            "depth": "occlusion_batch.depth_lines (netzwerke.depth_law)", "depth_law": NW.depth_law(Path(C.NET_EXAMPLE_PARENT).stem)}
     np.save(OUT / "observed.npy", sub.astype(np.float32))
     np.save(OUT / "rendered.npy", R["sim"].astype(np.float32))
     (OUT / "rods_z.json").write_text(json.dumps({"meta": meta, "xyz_nm": [np.round(q, 2).tolist() for q in xyz]}), encoding="utf-8")
@@ -391,6 +392,8 @@ def png_uri(name):
 
 
 def write_html(meta, xyz):
+    from hydrosim.recon import netzwerke as NW
+    law = meta.get("depth_law") or NW.depth_law_global()      # reconstructions cached before 2026-12-21 hold no law: the global one
     z = np.concatenate([q[:, 2] for q in xyz])
     secs = "".join(f'<h2>{t}</h2><div class="fig"><img src="{png_uri(n)}" alt="{t}"></div><p class="note">{d} '
                    f'<a href="../Netzwerke_Torch_Gauss/{OUT.name}/{n}.pdf">PDF</a></p>' for n, t, d in VARIANTS)
@@ -405,8 +408,8 @@ h1,h2{{font-family:'Barlow Condensed',sans-serif;font-weight:600}}h1{{font-size:
 ({meta['crop_px'][0] * meta['pixel_nm']:.0f} × {meta['crop_px'][1] * meta['pixel_nm']:.0f} nm, {meta['pixel_nm']:.3f} nm/px) aus
 <code>{meta['parent']}</code> bei x {meta['crop_origin_px'][0]}, y {meta['crop_origin_px'][1]} px (Vorlagenvergleich, exakte Kopie).
 Gauss Simulation wie <code>occlusion_batch.py</code>: automatische Mittellinien des Originalbilds, Glocken-Fit ({meta['n_rods']} Fibrillenstücke,
-χ²/Pixel {meta['chi2_per_pix']:.2f}), Tiefe aus der Helligkeit mit dem Gauß-Tiefengesetz (I/I<sub>max</sub> = {C.NET_DEPTH_LAW['I0']} exp(−(z/{C.NET_DEPTH_LAW['width_nm']} nm)²),
-I<sub>min</sub> {C.NET_DEPTH_LAW['I_min']}), 2–6 Stützpunkte je Linie. {len(xyz)} 3D-Linien im Feld, Tiefe 0–{np.max(z):.0f} nm (Median {np.median(z):.0f} nm).
+χ²/Pixel {meta['chi2_per_pix']:.2f}), Tiefe aus der Helligkeit mit dem Gauß-Tiefengesetz (I/I<sub>max</sub> = {law['I0']} exp(−(z/{law['width_nm']} nm)²),
+I<sub>min</sub> {law['I_min']}), 2–6 Stützpunkte je Linie. {len(xyz)} 3D-Linien im Feld, Tiefe 0–{np.max(z):.0f} nm (Median {np.median(z):.0f} nm).
 Röhren mit r = {R_T:g} nm. Skript <code>scripts/netzwerke/beispiel_render_2d.py</code>.</p>
 {secs}
 </body></html>"""

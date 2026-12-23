@@ -12,12 +12,16 @@ evaluation over all tracers).
 
 New version (user, 2026-12-10, docs/task_netzwerke_torch_gauss.md: the scripts run only on the new reconstructions; Gauss
 Simulation the standard, Torch Simulation = V1):
-Networks: 20 mg/mL = C.NET_IMAGES (< 2 nm/px) of the pipeline C.RECON_PIPELINE; 42 mg/mL = GD_RECON_IMAGES_42 with pixel size
-<= GD_MAX_PIXEL_NM (user, 2026-12-10, "2 nm auch für die anderen": without 100kx_001 / 100kx_007, 2.7 nm/px), reconstructed only with
-V1 (Torch Simulation, frozen archive TORCH_SIM_ARCHIVE). States GD_RECON_LAMBDAS (periodic mirror box of sem013_expanded_diffusion,
+Networks: 20 mg/mL = C.NET_IMAGES (< 2 nm/px) of the pipeline C.RECON_PIPELINE; 42 mg/mL = C.NET_IMAGES_CPD_42 (V3 since 2026-12-22;
+before: V1 archive of GD_RECON_IMAGES_42). States NET_LAMBDAS_PAAR (1.0 / 1.1 since 2026-12-22) (periodic mirror box of sem013_expanded_diffusion,
 isotropic expansion D13_VARIANT, fibril diameter D13_FIBRIL_D_NM kept), found with hydrosim.recon.netzwerke.state_dir (20 mg/mL: built by
-scripts/netzwerke/netzwerke_diffusion.py; 42 mg/mL: archived V1 states), read with the helpers of abb_rek2_porenkennwerte_3d.py.
+scripts/netzwerke/netzwerke_diffusion.py; 42 mg/mL: same script, --nur-zustaende, only NET_LAMBDAS_42_SHOWN = lambda 1 listed), read with the helpers of abb_rek2_porenkennwerte_3d.py.
 Per network and lambda:
+  d_edm       HyPoPy EDM pore size in 3D of the reconstructed network with walls (poren_3d_waende_lambda.csv of
+              scripts/auswertung_dez/poren_3d_waende.py, same lambda; user 2026-12-22: "Alle Cavity werte sollen mit Hypopy berechnet
+              werden (d_EDM)"; "es sollen einfach über die rekonstruierten Netzwerke die Cavity ausgewertet werden") - the pore size of the
+              figures and tables since 2026-12-22
+  d_edm_box   the same measure in the periodic box of the state (abb_rek2 pore_net, cached; kept for comparison, not shown)
   cavity      local thickness mean, volume weighted (largest sphere that contains the point; geometry.cavity_lt_mean_nm of the state)
   throat      median of the throats of the SNOW pore network (largest sphere passing from one pore into the next, number weighted;
               abb_rek2 pore_net on the GD_PORE_GRID_NM grid, cached)
@@ -56,14 +60,14 @@ import abb_rek2_porenkennwerte_3d as R2  # noqa: E402
 from hydrosim.recon import netzwerke as NW  # noqa: E402
 
 C = K.C
-QUANTITIES = {"cavity_nm": "Cavity (local thickness mean, volume weighted)", "throat_nm": "Throat (median of the pore-network throats)",
+QUANTITIES = {"d_edm_nm": "HyPoPy d_EDM in 3D (periodic box)", "throat_nm": "Throat (median of the pore-network throats)",
               "percolation_throat_nm": "Percolation throat (mean x, y, z)",
               "pore_bodies_nm": "Pore bodies (median)", "phi": "Fibril volume fraction"}
 
 
 def networks():
     return ([(20, i) for i in [C.D13_IMAGE] + [i for i in C.NET_IMAGES if i != C.D13_IMAGE]]
-            + [(42, i) for i in K.cpd_images_within_limit(C.GD_RECON_IMAGES_42)])
+            + [(42, i) for i in C.NET_IMAGES_CPD_42])        # V3 states of the 42 mg/mL networks (2026-12-22; before V1 archive)
 
 
 def image_info(image):
@@ -99,11 +103,21 @@ def amsden_fit(points):
     return t, xi, xe
 
 
+def walled_edm():
+    """d_EDM,3D with walls of the reconstructed networks per (image, lambda): poren_3d_waende_lambda.csv (scripts/auswertung_dez/
+    poren_3d_waende.py, run it first)."""
+    import tab_laengenskalen as TL
+    p = TL.PORES_3D.with_name("poren_3d_waende_lambda.csv")
+    t = pd.read_csv(p, encoding="utf-8-sig", comment="#")
+    return {(r.image, round(float(r["lambda"]), 6)): float(r.d_EDM_3D_nm) for _, r in t.iterrows()}
+
+
 def collect():
     rows, missing, no_xi, pts = [], [], [], {}
+    edm = walled_edm()
     for conc, image in networks():
         signal, px = image_info(image)
-        for lam in C.GD_RECON_LAMBDAS:
+        for lam in (C.NET_LAMBDAS_PAAR if conc == 20 else C.NET_LAMBDAS_42_SHOWN):   # user 2026-12-22: two lambdas; 42 mg/mL lambda 1 only
             if not (R2.state_dir(image, lam) / "state.json").exists():
                 missing.append((image, lam))
                 continue
@@ -116,11 +130,11 @@ def collect():
             elif mp_ is not None:
                 pts[(image, lam)] = mp_
             r = {"concentration_mg_ml": conc, "image": image, "lambda": float(lam), "signal": signal, "pixel_nm": px,
-                 "cavity_nm": st["geometry"]["cavity_lt_mean_nm"], "throat_nm": float(np.median(pn["throat_d"])),
+                 "d_edm_nm": edm[(image, round(float(lam), 6))], "d_edm_box_nm": float(pn["d_edm"]), "cavity_nm": st["geometry"]["cavity_lt_mean_nm"], "throat_nm": float(np.median(pn["throat_d"])),
                  "diffusing_sizes": np.nan if mp_ is None else len(mp_), "percolation_throat_nm": st["throat_nm"],
                  "pore_bodies_nm": float(np.median(pn["pore_d"])), "phi": st["phi"]}
             rows.append(r)
-            print(f"  {conc} mg/mL {image} ({signal}, {px:.2f} nm/px), lambda {lam:g}: cavity {r['cavity_nm']:.1f}, throat "
+            print(f"  {conc} mg/mL {image} ({signal}, {px:.2f} nm/px), lambda {lam:g}: d_EDM {r['d_edm_nm']:.1f}, cavity {r['cavity_nm']:.1f}, throat "
                   f"{r['throat_nm']:.1f}, diffusing sizes {r['diffusing_sizes']}, phi {r['phi']:.4f}")
     return pd.DataFrame(rows), missing, no_xi, pts
 
@@ -151,7 +165,7 @@ def summary(df, pts):
 
 
 def main():
-    print(f"3D key values: 20 mg/mL {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]}, 42 mg/mL Torch Simulation (V1 archive), native and expanded")
+    print(f"3D key values: 20 mg/mL {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]}, 42 mg/mL {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]}, native and expanded")
     df, missing, no_xi, pts = collect()
     if missing:
         print(f"  WARNING: {len(missing)} states missing (scripts/netzwerke/netzwerke_diffusion.py): " + ", ".join(f"{i} λ{l:g}" for i, l in missing))
@@ -160,8 +174,8 @@ def main():
               "Amsden fit): " + ", ".join(f"{i} λ{l:g}" for i, l in no_xi))
     sm, means = summary(df, pts)
     f = K.folder("scales")
-    notes = [f"20 mg/mL: {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]} (images {', '.join(C.NET_IMAGES)}); 42 mg/mL: Torch Simulation (V1, archive). "
-             f"States lambda = {', '.join(f'{l:g}' for l in C.GD_RECON_LAMBDAS)} of the periodic boxes (sem013_expanded_diffusion, "
+    notes = [f"20 mg/mL: {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]} (images {', '.join(C.NET_IMAGES)}); 42 mg/mL: {C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]} (images {', '.join(C.NET_IMAGES_CPD_42)}). "
+             f"States lambda = {', '.join(f'{l:g}' for l in C.NET_LAMBDAS_PAAR)} of the periodic boxes (sem013_expanded_diffusion, "
              f"variant {C.D13_VARIANT}, fibril diameter {C.D13_FIBRIL_D_NM:g} nm kept). Cavity = local thickness mean (volume weighted), "
              f"throat = median of the SNOW pore-network throats ({C.GD_PORE_GRID_NM:g} nm grid), mesh size = Amsden xi (the user's _fit_xi, "
              f"r_f = {C.GD_AMSDEN_RF_NM:g} nm) of the simulated long-time D_eff/D0 of all tracers of {C.GD_LONG_T_SIM_S:g} s BD runs "
@@ -175,10 +189,10 @@ def main():
                      + ", ".join(f"{i} λ{l:g}" for i, l in no_xi))
     K.write_data(df, f / "tab_3d_kennwerte_netzwerke", "3D key values per reconstructed network and expansion", notes)
     K.write_data(sm, f / "tab_3d_kennwerte", "3D key values per concentration and expansion (all networks, BSE and SE images)", notes)
-    K.write_data(means, f / "tab_3d_amsden", "Mean simulated D_eff/D0 of the 0.3 s runs (20 mg/mL) and the Amsden fit", notes)
-    K.sidecar(f / "tab_3d_kennwerte", {"missing": missing, "missing_xi": no_xi, "lambdas": list(C.GD_RECON_LAMBDAS),
+    K.write_data(means, f / "tab_3d_amsden", f"Mean simulated D_eff/D0 of the {C.GD_LONG_T_SIM_S:g} s runs (20 mg/mL) and the Amsden fit", notes)
+    K.sidecar(f / "tab_3d_kennwerte", {"missing": missing, "missing_xi": no_xi, "lambdas": list(C.NET_LAMBDAS_PAAR),
                                        "summary": sm.to_dict(orient="records")})
-    show = sm[(sm["images"] == "all") & sm["quantity"].isin(["cavity_nm", "throat_nm", "amsden_xi_nm"])]
+    show = sm[(sm["images"] == "all") & sm["quantity"].isin(["d_edm_nm", "pore_bodies_nm", "phi", "amsden_xi_nm"])]
     print(show[["concentration_mg_ml", "lambda", "quantity", "n", "mean", "sd", "min", "max"]].round(2).to_string(index=False))
 
 

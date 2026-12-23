@@ -794,7 +794,8 @@ GD_RECON_IMAGES_42 = ("42mg_50nm_100kx_001", "42mg_50nm_100kx_007", "42mg_50nm_2
                                              # (RECON_BATCH_OUT); only the native state (lambda 1, no diffusion), GD_RECON_CACHE/<image>/
                                              # Also lambda 1.3 (user, 2026-12-08: mesh size and cavity "nativen Zustand und ... im
                                              # 30%igen ... auch für die 42 Milligramm/mL"): rechne_rekonstruktionen.py, no diffusion
-GD_LONG_T_SIM_S = 0.4                        # decided by user, 2026-12-18 ("Außerdem soll die Simulation lang genug gehen mit 0.4 s soll
+GD_LONG_T_SIM_S = 0.25                       # decided by user, 2026-12-22 ("Expansion und BD starten aber nur bis 0.25 s rechnen und mit 2000
+                                             # Tracern"); before 0.4 s, decided by user, 2026-12-18 ("Außerdem soll die Simulation lang genug gehen mit 0.4 s soll
                                              # es optimiert werden"): simulated time of every tracer of the long BD (netzwerke_diffusion.py);
                                              # before 0.3 s (user, 2026-12-09: "Simmuliere für mindestens 2 sec für jeden Track ansonsten ist
                                              # nicht auszuschließen, dass sie confined sind"; then "erstmal ... für 0.3 sekunden"); the 0.3 s
@@ -802,7 +803,7 @@ GD_LONG_T_SIM_S = 0.4                        # decided by user, 2026-12-18 ("Au�
 GD_LONG_SIGMA_NM = 0.6                       # proposed 2026-12-09 and accepted by user (question with sigma 0.6 nm, 2048 tracers): BD step
                                              # near walls; 013 native, 30 and 44 nm at equal time: D/D0 0.141 / 0.144 / 0.140 and 0.0076 /
                                              # 0.0082 / 0.0074 for sigma 0.2 / 0.4 / 0.6 (7x faster than 0.2)
-GD_LONG_N_TRACERS = 4864                     # PROPOSED 2026-12-18, not approved (user, 2026-12-18: "mit 0.4 s soll es optimiert werden"):
+GD_LONG_N_TRACERS = 2000                     # decided by user, 2026-12-22 ("mit 2000 Tracern"); before 4864, proposed 2026-12-18, accepted by user, 2026-12-21 ("tracerzahlen können angepasst werden"; 2026-12-18: "mit 0.4 s soll es optimiert werden"):
                                              # 38 SMs x 128 threads of the RTX 3060 Ti; measured 013 lambda 1, 12 nm, 6e6 steps: 24.1 s
                                              # against 23.3 s with 2048 (two processes at once: 44 s each, no gain), so 2.4x the tracers
                                              # at the same runtime. Before 2048 (proposed 2026-12-09 and accepted by user; "fewer do not
@@ -875,7 +876,7 @@ NET_EMP_DEPTH = {"smooth_nm": 5.0, "cross_nm": 8.0}   # PROPOSED, not approved; 
                                              # lower fibril interpolated; a, b fitted to the V1 depth of NET_IMAGES
                                              # (scripts/grafiken_methoden/tiefenmodell_empirisch.py); leave-one-image-out RMS barely
                                              # depends on smooth_nm 2.5-10 (9.5-9.8 nm) and cross_nm 0/8 (+-0.2 nm)
-NET_DEPTH_LAW = {"law": "gauss", "I0": 0.8785, "width_nm": 63.97, "I_min": 0.02}   # depth law of the Gauss Simulation
+NET_DEPTH_LAW = {"law": "gauss_ladder", "I0": 0.8785, "width_nm": 63.97, "I_min": 0.02}   # depth law of the Gauss Simulation
                                              # (netzwerke.gauss_depth / gauss_network). "law": "gauss" decided by user, 2026-12-10
                                              # ("dieses Gauß-Tiefenmodell soll nun der neue Standard werden"; before: "log",
                                              # z = a - lam ln s with OCC_Z_MAP). I / i_max = I0 exp(-(z / width)^2) with I the observed
@@ -886,6 +887,10 @@ NET_DEPTH_LAW = {"law": "gauss", "I0": 0.8785, "width_nm": 63.97, "I_min": 0.02}
                                              # D = 83.53 nm = mean visible depth of the V1 batch of NET_IMAGES (one D for all images decided by
                                              # user, 2026-12-10: "eine Tiefe für alle Bilder"; so the law needs no V1); I_min = 0.02 (PROPOSED, not approved:
                                              # as the s floor of OCC_Z_MAP; z(I_min) = 124 nm)
+                                             # "law": "gauss_ladder" decided by user, 2026-12-21 ("D je Bild aus dem Ladder-Fit mit 10 nm
+                                             # Fibrillendicke. und dazu eine bestrafung der Bigesteifigkeit"): I0 and I_min as above, but
+                                             # width = NET_DEPTH_WIDTH_PER_D x D of the image and a bending penalty (NET_DEPTH_BEND);
+                                             # width_nm above belongs to "gauss" (one D for all images, no penalty, 2026-12-10 - 2026-12-21)
 NET_DEPTH_KNOTS_BY_LENGTH_NM = ((25.0, 2), (50.0, 3), (75.0, 4), (100.0, 5), (np.inf, 6))   # points per centre line (part inside the
                                              # field) of the Gauss Simulation depth: 2-6 by length decided by user, 2026-12-10 ("ja ich
                                              # würde je nach fibrillenlänge 2-6 punkte machen"; before the same day: 4 for every line,
@@ -947,3 +952,51 @@ NET_LONG_START_ALL_PORES = True              # decided by user, 2026-12-18 ("die
                                              # particle centre fits anywhere (F > a + 2 sigma, diffusion._place), whether or not a periodically
                                              # percolating pore cluster exists or a tracer starts in it; D/D0 = all tracers. False = rule
                                              # of 2026-12-09 (no percolating cluster or no tracer in it -> status "stuck", not simulated)
+NET_DEPTH_WIDTH_PER_D = 0.7659               # from scripts/grafiken_methoden/tiefenmodell_empirisch.py (width / D of NET_DEPTH_LAW, 2026-12-10)
+NET_DEPTH_THICKNESS_NM = 9.0                 # decided by user, 2026-12-22 ("D mit 9 nm wie in V1": "ja beides"; 2026-12-21 to 2026-12-22: 10 nm,
+                                             # "mit 10 nm Fibrillendicke"; the tubes of the 3D model and the BD stay 10 nm, D13_FIBRIL_D_NM): fibril thickness that sets the length scale of
+                                             # the crossing (ladder) fit; D of an image = visible depth of its V1 crossing fit x this /
+                                             # thickness assumed in that fit (exact, the fit is scale invariant); netzwerke.ladder_depth
+NET_DEPTH_CLIP_TO_D = True                   # decided by user, 2026-12-22 ("Schichtdicke gleich D" and depth limited to D, "ja beides"): depth of
+                                             # the gauss_ladder law limited to 0..D of the image (target z of the law and the fitted z),
+                                             # slab depth = D, as V1; False = slab depth NET_SLAB_QUANTILE of z (law reaches 1.49 D)
+NET_DEPTH_BEND = {"Lp_nm": 63.0, "noise_per_D2_nm": 0.216}   # penalty of bending in z decided by user, 2026-12-21; values accepted by user,
+                                             # 2026-12-22 ("Strafe passt"). Knot depths minimise int (z - z_law)^2 ds / (2 S) + Lp/2 int z''^2 ds (bending
+                                             # energy / kT of a worm-like chain), S = noise_per_D2_nm x D^2 = noise density of the
+                                             # brightness depth; only Lp x S acts. Lp_nm: MSED 2D, pooled Gauss, long top fibrils
+                                             # (Persistenzlaenge; from x, y only, so independent of the depth law). noise_per_D2_nm: measured,
+                                             # z_law - z_V1 on 983 matched 60 nm parts of NET_IMAGES minus a straight line (SD 0.0885 D,
+                                             # Gaussian correlation 11 nm, S = sd^2 corr sqrt(2 pi)); 17 x the first value of the same day
+                                             # (0.0127, bending in z = in the image plane), which the user found too weak ("Lp strafe war mir
+                                             # nicht stark genug"). RMS from a straight line in 30 nm: 0.36 nm (image plane 1.07 nm)
+NET_CROSS_ORDER = {"arm_nm": 5.0, "clear_nm": 10.0, "radius_nm": 5.0, "ratio_min": 1.5, "gap_nm": 10.0}   # order of the fibrils at X crossings
+                                             # from the SEM image as a condition of the depth fit: decided by user, 2026-12-21; values PROPOSED,
+                                             # not approved (recon/crossing_order.py). arm_nm: both lines go on this far (= x_crossings of
+                                             # the crossing fit); clear_nm: axis brightness taken where the other fibril is further away
+                                             # (opacity 0 of the bell); radius_nm: OCC_TUBE_RADIUS_NM; ratio_min: squared error of the worse
+                                             # / better order (V1 gives the same order at 76 % of the crossings with ratio 1.5-2, 98 %
+                                             # above 5, 46-64 % below 1.5); gap_nm: axis distance of crossing fibrils = NET_DEPTH_THICKNESS_NM
+NET_LADDER_OUT = NET_OUT / "Ladder_Fit_Einzelbilder"   # PROPOSED: crossing fits of single images that the frozen V1 archive does not hold (20mg_150nm_80kx_004,
+                                             # computed 2026-12-21 with recon/pipeline.run_image, only for its visible depth)
+NET_IMAGES_CPD_NEU = ("20mg_100nm_80kx_005", "20mg_100nm_80kx_008", "20mg_100nm_80kx_009", "20mg_100nm_80kx_010", "20mg_100nm_80kx_012",
+                      "20mg_50nm_350kx_008", "20mg_50nm_350kx_012", "20mg_50nm_500kx_010", "20mg_50nm_500kx_014",
+                      "42mg_100nm_200kx_005", "42mg_50nm_200kx_005")
+                                             # decided by user, 2026-12-22 ("nun möchte ich, dass alle Bilder CPD (20 und 42) rekonstruiert
+                                             # werden"): the CPD images of the HyPoPy fields of GD_HYPOPY_RUN with QC "ok" and pixel size
+                                             # <= GD_MAX_PIXEL_NM (figure 4.19, abb_sem4_abb41_3d.py) that NET_IMAGES / NET_IMAGES_42 do not
+                                             # hold; read from SEM_DATA_ROOT (not in OCC_BATCH_DIR). Crossing (ladder) fit in NET_LADDER_OUT,
+                                             # Gauss Simulation in GAUSS_SIM_OUT (scripts/auswertung_dez/rekonstruktion_alle_cpd.py). Run stopped by
+                                             # the user on 2026-12-22 ("ich möchte nur V3"); ladder fits of 80kx_005/008/009/010 are in NET_LADDER_OUT
+NET_IMAGES_CPD_20 = NET_IMAGES                # decided by user, 2026-12-22 ("okay machen wir 1. - 3. machen wir ein ander mal"): the analysis
+                                             # (Lp, fibril length, pore size, appendix) uses the reconstructed CPD images only; the 11 images
+                                             # of NET_IMAGES_CPD_NEU have no reconstruction (no V1 run; option 3 = ladder fit per image + V3 later)
+NET_IMAGES_CPD_42 = NET_IMAGES_42            # decided by user, 2026-12-22: the same for 42 mg/mL
+LP_POOL_EXCLUDE = ("42mg_100nm_200kx_006",)  # decided by user, 2026-12-22 (asked whether this image, Lp 3D 250 nm, should stay: "nein"):
+                                             # left out of the pooled MSED Lp fit; its own Lp stays in abb_rek1_netzwerk_bilder.csv
+NET_LAMBDAS_PAAR = (1.0, 1.2)                # user, 2026-12-22 ("nach erstellen aller figure die BD Symulationen, dann bei geeigneten 2 Lambdas
+                                             # durchgeführt werden. für alle solute sizes"): lambda 1 (unchanged) and the computed lambda next to
+                                             # the joint lambda* = 1.176 (1.132-1.220) from lambda_spt_abgleich.csv (35 / 50 nm, 9 networks),
+                                             # depth model with NET_DEPTH_THICKNESS_NM 9 and NET_DEPTH_CLIP_TO_D (2026-12-22);
+                                             # before that depth change: (1.0, 1.1), lambda* 1.086 (1.047-1.121)
+NET_LAMBDAS_42_SHOWN = (1.0,)                # decided by user, 2026-12-22 ("kein 42 mg mit lambda > 1 in den Bildern oder Tabellen ... das nur
+                                             # für 20 mg/mL"): lambdas of the 42 mg/mL networks in figures and tables (states may exist)

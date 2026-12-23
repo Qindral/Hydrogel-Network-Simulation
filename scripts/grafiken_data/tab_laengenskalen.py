@@ -11,11 +11,12 @@ Every value is read from an existing result (read-only), nothing is fitted anew 
                      probe diameter GD_FRAP_PROBE_D_NM (user, 2026-12-08), gel concentration GD_FRAP_CONC_MG_ML = 25 mg/mL
                      (user, 2026-12-10, as the Abb27 caption; FRAP measurements.csv lists 20 mg/mL)
   xi_rheo            RHEO_DIR/table4_mesh_size.csv (affine mesh size, pooled < 10 d, range = 95 % CI)
-  rheology pores     RHEO_DIR/table3d_pore_size_combined.csv: cavity and throat diameter of the lattice models (value = simple cubic,
+  rheology pores     RHEO_DIR/table3d_pore_size_combined.csv: cavity diameter (throat left out, user 2026-12-22) of the lattice models (value = simple cubic,
                      range = smallest to largest of the three lattices)
   CPD 2D             d_EDM of abb_sem2_verhaeltnis.csv (current HyPoPy, edge-corrected; value = mean of both thresholds, range =
                      restrictive to loose); run abb_sem2_porengroessen_20_42.py first
-  3D (CPD structure) tab_3d_kennwerte.csv: cavity, throat and mesh size (Amsden xi of the simulated long-time diffusion, r_f =
+  3D (CPD structure) pore size = HyPoPy d_EDM in 3D with walls of poren_3d_waende.csv (figure 4.22; user 2026-12-22, before: cavity)
+                     and, from tab_3d_kennwerte.csv, the mesh size (throat left out, user 2026-12-22) (Amsden xi of the simulated long-time diffusion, r_f =
                      GD_AMSDEN_RF_NM, as the SPT xi; user 2026-12-08, no longer L_V^-1/2) of the native networks (lambda = 1) of all reconstructions,
                      20 mg/mL (C.NET_IMAGES, pipeline C.RECON_PIPELINE) and 42 mg/mL (GD_RECON_IMAGES_42 <= GD_MAX_PIXEL_NM, V1 archive),
                      BSE and SE images separately (SIGNALS; user, 2026-12-10: "BSE - SE getrennt auswerten"); value = mean over the
@@ -27,7 +28,7 @@ User, 2026-12-08: in 3D only cavity and throat ("Neck und Pore Bodies ... benöt
 SEM images left out ("unwichtig, Local Thickness in 2D und 3D mit reinzunehmen"); 42 mg/mL shown as well.
 Kinds: "diameter" = pore diameter, "mesh size" = fibril spacing (affine, rheology), "Amsden xi" = mesh parameter of the obstruction
 model, a radius-like length (it stands next to the particle radius in the model).
-Output GD_OUT/03_Laengenskalen: tab_laengenskalen.csv | .tex, abb_laengenskalen.pdf (log axis, full width), sidecar .json.
+Output GD_OUT/03_Laengenskalen: tab_laengenskalen.csv | .tex, abb_laengenskalen.pdf + abb_laengenskalen.csv (log axis, full width), sidecar .json.
 
 Run from file: scripts/grafiken_data/tab_laengenskalen.py
 """
@@ -54,36 +55,54 @@ def amsden():
     return TA.user_amsden()
 
 
+SPT_FRAP_DEZ = (Path(r"E:\PhD Data Analysis\SPT 2025 II\Visualizations\PhD Dis Bilder\Experiments and Results - Data\Auswertung_Dez")
+                / "Amsden_SPT_FRAP" / "abb_amsden_spt_frap_daten.csv")   # current SPT and FRAP points of the Data chapter (2026-12-17)
+
+
 def spt_measured():
-    """SPT D_eff/D0 of the particles in the fit of the SPT chapter (GD_SPT_SIZE_DATA): DLS diameter, D_eff/D0, error."""
-    t = pd.read_csv(C.GD_SPT_SIZE_DATA, encoding="utf-8-sig")
-    t = t[(t["method"] == "SPT") & t["in_fit"].astype(bool)].sort_values("diameter_nm")
-    return tuple(t[c].to_numpy(float) for c in ("diameter_nm", "deff_over_d0", "deff_over_d0_err"))
+    """SPT D_eff/D0 of the Data chapter (user 2026-12-22: "ja" to taking the values of the SPT chapter): the two points of
+    C.GD_SPT_FIGURE_PKL (scripts/auswertung_dez/_spt_pkl.table, as figures 4.7 and amsden_3d): DLS diameter, D_eff/D0, error.
+    Before 2026-12-22: GD_SPT_SIZE_DATA (xi 22.0 nm)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "auswertung_dez"))
+    import _spt_pkl as SP
+    t = SP.table()
+    return tuple(t[c].to_numpy(float) for c in ("dls_diameter_nm", "deff_over_d0", "deff_over_d0_err")), SP.amsden_fit(t)
+
+
+def frap_measured():
+    """FRAP D_eff/D0 of the Data chapter (150 kDa dextran, 25 mg/mL, Kang 2012 analysis, 11 QC-passed measurements; SPT_FRAP_DEZ row
+    "FRAP"): mean and the 95 % CI of the mean (t distribution, n - 1 degrees of freedom). Before 2026-12-22: frap_deff_d0_vs_depth.json
+    (0.902)."""
+    from scipy import stats
+    t = pd.read_csv(SPT_FRAP_DEZ, encoding="utf-8-sig")
+    r = t[t["method"].astype(str).str.startswith("FRAP")].iloc[0]
+    m, sd, n = float(r["deff_over_d0"]), float(r["deff_over_d0_err"]), int(r["n_files"])
+    h = stats.t.ppf(0.975, n - 1) * sd / np.sqrt(n)
+    return np.array([m, m - h, min(m + h, 1.0 - 1e-9)]), n
 
 
 def native_rows():
-    d, y, e = spt_measured()
+    (d, y, e), fit = spt_measured()
     rf = C.GD_AMSDEN_RF_NM
     A = amsden()
     r_s = d / 2
-    xi, xi_err = A._fit_xi(r_s, y, e, rf)
+    xi, xi_err = fit["xi_nm"], fit["xi_err_nm"]
     xi1 = np.asarray(A._xi_single_point(r_s, y, rf), float)
     rows = [("Native", "SPT (35 + 50 nm), Amsden fit", "Amsden ξ", "Amsden xi", "native", 20, xi, xi1.min(), xi1.max(),
-             "single-point ξ of the two particles", f"{C.GD_SPT_SIZE_DATA.name} (SPT chapter), _fit_xi with r_f = {rf:g} nm "
+             "single-point ξ of the two particles", f"spt_figure_data.pkl (SPT chapter, figure 4.7 fit), r_f = {fit['r_f_nm']:g} nm "
              f"(ξ ± {xi_err:.1f} nm)")]
-    frap = json.loads(FRAP_RESULT.read_text(encoding="utf-8"))["groups"]["Hydrogel"]
-    y = np.array([frap["mean"], *frap["CI95"]])
+    y, n_frap = frap_measured()
     d_probe = C.GD_FRAP_PROBE_D_NM
     xf = np.asarray(A._xi_single_point(np.full(3, d_probe / 2), y, rf), float)
     rows.append(("Native", f"FRAP (150 kDa dextran, d = {d_probe:g} nm), Amsden single point", "Amsden ξ", "Amsden xi", "native",
-                 C.GD_FRAP_CONC_MG_ML, xf[0], min(xf[1:]), max(xf[1:]), "95 % CI of D_eff/D0",
-                 f"{FRAP_RESULT.name} (D_eff/D0 {y[0]:.3f}), r_f = {rf:g} nm"))
+                 C.GD_FRAP_CONC_MG_ML, xf[0], min(xf[1:]), max(xf[1:]), f"95 % CI of the mean D_eff/D0 ({n_frap} measurements)",
+                 f"Auswertung_Dez/Amsden_SPT_FRAP (D_eff/D0 {y[0]:.3f}), r_f = {rf:g} nm"))
     rh = pd.read_csv(RHEO_DIR / "table4_mesh_size.csv", encoding="utf-8-sig")
     p = rh[rh["level"].astype(str).str.startswith("pooled")].iloc[0]
     rows.append(("Native", "Rheology, affine network", "ξ_rheo", "mesh size", "native", 20, p["xi_affine_nm"], p["95 % CI low (nm)"],
                  p["95 % CI high (nm)"], "95 % CI (pooled < 10 d)", "Rheology/table4_mesh_size.csv"))
     pc = pd.read_csv(RHEO_DIR / "table3d_pore_size_combined.csv", encoding="utf-8-sig").set_index("lattice")
-    for col, q in (("cavity diameter (nm)", "Cavity"), ("throat diameter (nm)", "Throat")):
+    for col, q in (("cavity diameter (nm)", "Cavity"),):       # throat left out (user, 2026-12-22: "für die Längenskalen ist Throat nicht mehr wichtig")
         rows.append(("Native", "Rheology, lattice models", f"{q} (from G')", "diameter", "native", 20, pc.loc["simple cubic", col],
                      pc[col].min(), pc[col].max(), "diamond / simple cubic / bcc lattice", "Rheology/table3d_pore_size_combined.csv"))
     return rows
@@ -101,8 +120,29 @@ def cpd_rows():
     return rows
 
 
-RECON_QUANTITIES = (("cavity_nm", "Cavity", "diameter"), ("throat_nm", "Throat", "diameter"),
-                    ("amsden_xi_nm", "Amsden ξ (simulated diffusion)", "Amsden xi"))
+RECON_QUANTITIES = (("amsden_xi_nm", "Amsden ξ (simulated diffusion)", "Amsden xi"),)   # throat left out (user, 2026-12-22: "Der Wert
+                    # kommt raus"); the 3D pore size is the HyPoPy d_EDM of the reconstruction (pore_rows), not the cavity (user 2026-12-22)
+PORES_3D = (Path(r"E:\PhD Data Analysis\SPT 2025 II\Visualizations\PhD Dis Bilder\Experiments and Results - Data\Auswertung_Dez")
+            / "Netzwerke_3D" / "Poren_Waende" / "poren_3d_waende.csv")   # scripts/auswertung_dez/poren_3d_waende.py (figure 4.22)
+D_EDM_3D_LABEL = "d_EDM (3D)"
+
+
+def pore_rows():
+    """3D pore size of the reconstructions (user, 2026-12-22: "Alle Cavity werte sollen mit Hypopy berechnet werden (d_EDM)"):
+    HyPoPy d_EDM in 3D with walls, central column (poren_3d_waende.csv, the values of figure 4.22), mean over the networks per
+    concentration and image signal, range = smallest to largest."""
+    from hydrosim.recon import netzwerke as NW
+    t = pd.read_csv(PORES_3D, encoding="utf-8-sig")
+    t["signal"] = [NW.v1_summary(i).get("signal") for i in t["image"]]
+    rows = []
+    for c in (20, 42):
+        for sig in SIGNALS:
+            v = t[(t["conc_mg_ml"] == c) & (t["signal"] == sig)]["d_EDM_3D_nm"]
+            if v.empty:
+                continue
+            rows.append(("3D", recon_method(sig, len(v)), D_EDM_3D_LABEL, "diameter", "dried (CPD)", c, float(v.mean()), float(v.min()),
+                         float(v.max()), f"smallest to largest of {len(v)} reconstructions", "Auswertung_Dez/Netzwerke_3D/Poren_Waende/poren_3d_waende"))
+    return rows
 
 
 def range_meaning(quantity, n):
@@ -248,22 +288,24 @@ def plot(df, f):
     fac = lyo["Value (nm)"].mean() / nat.median()
     scale_plot(d, f / "abb_laengenskalen", HEIGHT_IN,
                note=(lyo["Value (nm)"].mean() / 1.6, ("Lyo", lyo["Row"].iloc[0]), f"×{fac:.0f} vs. native median"))
+    d.to_csv(f / "abb_laengenskalen.csv", index=False, encoding="utf-8-sig")   # same stem as the figure (user rule 2026-12-22)
+    print(f"  data   {f / 'abb_laengenskalen.csv'}")
     return fac
 
 
 def main():
     print("Length-scale table: native and dried length scales")
     nat = native_rows()
-    df = pd.DataFrame(nat + cpd_rows() + recon_rows() + lyo_rows(), columns=COLUMNS)
+    df = pd.DataFrame(nat + cpd_rows() + pore_rows() + recon_rows() + lyo_rows(), columns=COLUMNS)
     df["Concentration (mg/mL)"] = df["Concentration (mg/mL)"].astype(int)
     f = K.folder("scales")
     fac = plot(df, f)
     K.write_data(df, f / "tab_laengenskalen", "Length scales of the gel (20 and 42 mg/mL): native methods and dried preparations",
                  ["Amsden xi is a radius-like model parameter (next to the particle radius in exp(-pi ((r_s + r_f) / (xi + 2 r_f))^2)); "
                   "diameters and mesh sizes are not directly comparable with it.",
-                  "CPD 2D and Lyo d_EDM: HyPoPy with edge correction (user, 2026-12-08). 3D: cavity = local thickness mean (volume "
-                  "weighted), throat = median of the pore-network throats, Amsden ξ = fit of the simulated long-time D/D0 "
-                  "of the particles 3-70 nm, 0.3 s, all tracers, 5 networks (tab_3d_kennwerte).",
+                  "CPD 2D and Lyo d_EDM: HyPoPy with edge correction (user, 2026-12-08). 3D: pore size = HyPoPy d_EDM in 3D with walls "
+                  "(poren_3d_waende, figure 4.22), Amsden ξ = fit of the simulated long-time D/D0 "
+                  f"of the particles 12-70 nm, {C.GD_LONG_T_SIM_S:g} s, all tracers, 9 networks (tab_3d_kennwerte).",
                   f"Amsden r_f = {C.GD_AMSDEN_RF_NM:g} nm (user, 2026-12-09); FRAP probe d = {C.GD_FRAP_PROBE_D_NM:g} nm, gel "
                   f"{C.GD_FRAP_CONC_MG_ML} mg/mL (user, 2026-12-10). 3D rows per image signal (BSE / SE, user 2026-12-10). "
                   "Sources in tab_laengenskalen.py."])

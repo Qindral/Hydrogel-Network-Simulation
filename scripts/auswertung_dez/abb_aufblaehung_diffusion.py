@@ -22,8 +22,8 @@ dashed line with band = SPT).
 Variant: D13_IMAGE alone (the crop of figure 4.24; the version of the first 2026-12-17 run).
 
 Output AUSWERTUNG_DEZ/Diffusion_3D (file name of the original figure for LaTeX, user 2026-12-17): abb_aufblaehung_diffusion.pdf
-(pooled), _daten.csv (pooled), _alle_netze.csv (every network), _caption.txt; variant abb_aufblaehung_diffusion_013.pdf with
-_013_daten.csv and _013_caption.txt.
+(pooled), abb_aufblaehung_diffusion.csv (pooled points + SPT values), _alle_netze.csv (every network), _caption.txt; variant abb_aufblaehung_diffusion_013.pdf with
+_013.csv and _013_caption.txt.
 
 Run from file: scripts/auswertung_dez/abb_aufblaehung_diffusion.py
 """
@@ -40,7 +40,6 @@ import _dez as Z  # noqa: E402
 from hydrosim.recon import netzwerke as NW  # noqa: E402
 
 C, PL, plt = Z.C, Z.PL, Z.plt
-SIZES_ALL = tuple(float(d) for d in C.NET_PARTICLES_NM)
 SHOWN = (35.0, 50.0)                    # simulated sizes of the SPT particles (DLS 34.8 / 50.5 nm)
 MARKER = {35.0: "o", 50.0: "s"}
 YTOP = 0.32                             # set by Claude: linear y axis 0 ... YTOP (data <= 0.25, SPT band <= 0.18)
@@ -63,8 +62,10 @@ def rows_of(image):
         d = NW.state_dir(image, lam)
         st = json.loads((d / "state.json").read_text(encoding="utf-8"))
         raw = {s: (json.loads((d / f"lang_d{s:g}.json").read_text(encoding="utf-8")) if (d / f"lang_d{s:g}.json").exists() else None)
-               for s in SIZES_ALL}
-        sp = NW.series_points(raw, SIZES_ALL)
+               for s in SHOWN}
+        # stop rule over the shown sizes only (user 2026-12-22: BD "erst mit den beiden 35 und 50 nm partikeln"); a smaller stuck
+        # particle would make 35 nm stuck as well, so the result for 35 / 50 nm does not depend on the other sizes
+        sp = NW.series_points(raw, SHOWN)
         if sp is None:
             raise FileNotFoundError(f"{d}: size series incomplete")
         for s in SHOWN:
@@ -149,12 +150,12 @@ def main():
     plot(pool, m, out / "abb_aufblaehung_diffusion")
     caption(pool, m, out / "abb_aufblaehung_diffusion", f"the {len(C.NET_IMAGES)} reconstructed networks of C.NET_IMAGES "
             "(20 mg/mL, < 2 nm/px), pooled")
-    Z.write_data(pool, out / "abb_aufblaehung_diffusion_daten")
+    Z.write_data(pool.assign(spt_json=json.dumps(m)), out / "abb_aufblaehung_diffusion")   # same-stem CSV (user rule 2026-12-22)
     Z.write_data(allr, out / "abb_aufblaehung_diffusion_alle_netze")
     d13 = allr[allr["image"] == C.D13_IMAGE].reset_index(drop=True)          # variant: the crop of figure 4.24 alone
     plot(d13, m, out / "abb_aufblaehung_diffusion_013")
     caption(d13, m, out / "abb_aufblaehung_diffusion_013", f"{C.D13_IMAGE} (crop of figure 4.24)")
-    Z.write_data(d13, out / "abb_aufblaehung_diffusion_013_daten")
+    Z.write_data(d13.assign(spt_json=json.dumps(m)), out / "abb_aufblaehung_diffusion_013")
     print(pool[["lambda", "diameter_nm", "D_eff_over_D0", "se", "networks_stuck", "trapped_fraction"]].round(4).to_string(index=False))
 
 

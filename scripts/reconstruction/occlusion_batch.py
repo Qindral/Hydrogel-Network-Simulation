@@ -9,14 +9,14 @@ derived files (_Excample, _Ladder). Read-only.
 Per image (same settings as the 013 fit, config OCC_*):
   1 centre lines: the automatic lines of the batch run (cache/centrelines.pkl of the V1 batch, rods >= RECON_FULL_MIN_LENGTH_NM; read
     from the frozen Torch Simulation archive TORCH_SIM_ARCHIVE/Bilder/<image> when it holds the image, user 2026-12-10, else from
-    RECON_BATCH_OUT/<image>),
+    the crossing fit of the image in NET_LADDER_OUT/<image> (images outside the archive, 2026-12-22), else RECON_BATCH_OUT/<image>),
     detector noise from its noise.pkl; missing -> extracted here with centerlines.extract (cached in the output folder);
   2 field: the central OCC_BATCH_FIELD_NM of the image (the size of image 013, so that every image gives the same physical field);
   3 I_max of the image: largest mean over OCC_BATCH_IMAX_AVG_NM of the smoothed image along the centre lines;
   4 rods joined (OCC_JOIN_*), knots every OCC_KNOT_SPACING_NM, s, rigid XY translation (<= OCC_SHIFT_MAX_NM) and background >= 0
     fitted (occlusion_full.fit_alpha, soft order OCC_BETAS, L-BFGS on ROD_DEVICE);
   5 depth from the observed brightness at the centre line with the Gaussian law of the Gauss Simulation (netzwerke.gauss_depth,
-    C.NET_DEPTH_LAW, decided by user 2026-12-10; before: z = a - lam ln s, OCC_Z_MAP), fitted with 2-6 points per
+    C.NET_DEPTH_LAW; since 2026-12-21 D per image and bending penalty, netzwerke.depth_law, needs the V1 fit of the image; before 2026-12-10: z = a - lam ln s, OCC_Z_MAP), fitted with 2-6 points per
     line by its length (C.NET_DEPTH_KNOTS_BY_LENGTH_NM, netzwerke.knot_fit; user 2026-12-10: "je nach fibrillenlänge 2-6 punkte");
   6 volumetric network: tubes of radius OCC_TUBE_RADIUS_NM around the centre lines in the central pore window (RECON_PORES_WINDOW_NM,
     whole field height), distance field on a grid RECON_PORES_H_NM (pores3d.slab_field); solid voxels written as a TIFF stack.
@@ -54,10 +54,12 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 from hydrosim import config as C
 from hydrosim import hypopy_bridge as HB
 from hydrosim import plotting as PL
+from hydrosim.recon import netzwerke as NW
 from hydrosim.recon import occlusion_full as OF
 from hydrosim.recon import pipeline as PP
 from hydrosim.recon import pores3d as P3
@@ -81,6 +83,8 @@ def centre_lines(path, img, px, log):
     from hydrosim.recon import centerlines as CL
     from hydrosim.reference import noise_model
     cache = Path(C.TORCH_SIM_ARCHIVE) / "Bilder" / path.stem / "cache"
+    if not (cache / "centrelines.pkl").exists():                    # images outside the V1 archive: crossing fit of NET_LADDER_OUT
+        cache = Path(C.NET_LADDER_OUT) / path.stem / "cache"        # (same recon/pipeline lines; 2026-12-22)
     if not (cache / "centrelines.pkl").exists():
         cache = Path(C.RECON_BATCH_OUT) / path.stem / "cache"
     if (cache / "centrelines.pkl").exists() and (cache / "noise.pkl").exists():
@@ -165,19 +169,45 @@ def fit_image(sub, lines, px, noise, dev, log):
             "bg_pct": np.percentile(G, [5, 50, 95]).tolist()}
 
 
-def depth_lines(observed, rods, px, i_max):
+def depth_lines(observed, rods, px, i_max, law):
     """3D centre lines in field nm with the depth law of the Gauss Simulation: brightness of the observed field image along every
-    centre line (netzwerke.brightness_along, only the parts inside the field), z = netzwerke.gauss_depth (C.NET_DEPTH_LAW) fitted
-    with 2-6 points per line by its length (C.NET_DEPTH_KNOTS_BY_LENGTH_NM, netzwerke.gauss_lines), exactly as netzwerke.gauss_network."""
-    from hydrosim.recon import netzwerke as NW
+    centre line (netzwerke.brightness_along, only the parts inside the field), z = netzwerke.gauss_depth with law = netzwerke.depth_law(image),
+    fitted with 2-6 points per line by its length (C.NET_DEPTH_KNOTS_BY_LENGTH_NM, netzwerke.gauss_lines), exactly as netzwerke.gauss_network."""
     lines = NW.brightness_along(observed, [np.column_stack([r["x_nm"], r["y_nm"]]) for r in rods], px, i_max,
                                 C.NET_EMP_DEPTH["smooth_nm"], C.NET_EMP_DEPTH["cross_nm"])
-    return NW.gauss_lines(lines)
+    return NW.gauss_lines(lines, law) if law["law"] == "gauss" else NW.depth_network(observed, lines, px, i_max, law)[0]
 
 
-def pores(observed, rods, px, i_max, field_nm, out_dir, log):
+def order_fit(sub, R, px, noise, law, dev, log):
+    """Second fit with real occlusion (user, 2026-12-21, all reconstructions; recon/order_scene.py): order of the rods from their 3D depth
+    (depth_lines), brightness and background fitted again; replaces sim, res, chi2 and history of R, adds s_order per rod."""
+    from hydrosim.recon import order_scene as OS
+    xyz = depth_lines(sub, R["rods"], px, R["i_max"], law)
+    H, W = sub.shape[0] * px, sub.shape[1] * px
+    z_rods, k = [], 0
+    for r in R["rods"]:
+        q = np.column_stack([r["x_nm"], r["y_nm"]]).astype(float)
+        n = len(NW._clip_lines([q], 0.0, W - px, 0.0, H - px, min_pts=4, step=0.5))      # the parts of this rod in xyz (brightness_along)
+        if n:
+            P = np.vstack(xyz[k:k + n])
+            z_rods.append(P[cKDTree(P[:, :2]).query(q)[1], 2])
+        else:
+            z_rods.append(np.full(len(q), 1e4))                       # outside the field
+        k += n
+    if k != len(xyz):
+        raise ValueError(f"{k} rod parts, {len(xyz)} depth lines")
+    O = OS.render_ordered(sub, R["rods"], z_rods, px, noise, R["i_max"], dev, log)
+    for r, s in zip(R["rods"], O["s"]):
+        r["s_order"] = s
+    log(f"  real occlusion: {O['regions']} overlap regions ({O['turned']} turned against a cycle), chi2/pixel {O['chi2_per_pix']:.2f} "
+        f"(order by brightness {R['chi2_per_pix']:.2f})")
+    return {**R, "chi2_per_pix_brightness_order": R["chi2_per_pix"], "chi2_per_pix": O["chi2_per_pix"], "sim": O["sim"], "res": O["res"],
+            "hist": [*R["hist"], *O["hist"]], "xyz": xyz}
+
+
+def pores(observed, rods, px, i_max, law, field_nm, out_dir, log):
     """Volumetric network in the central pore window and HyPoPy cross-sections (depth_lines)."""
-    return pores_xyz(depth_lines(observed, rods, px, i_max), field_nm, out_dir, log)
+    return pores_xyz(depth_lines(observed, rods, px, i_max, law), field_nm, out_dir, log)
 
 
 def pores_xyz(xyz_field, field_nm, out_dir, log):
@@ -302,6 +332,8 @@ def main():
     ap.add_argument("--alle", action="store_true", help="all 20 mg/mL images, also those with pixel size >= 2 nm (not NET_IMAGES)")
     ap.add_argument("--pores-only", action="store_true",
                     help="keep the fit on disk (rods_z.json, rendered/observed.npy); redo 3D network, HyPoPy cuts and figures")
+    ap.add_argument("--nur-verdeckung", action="store_true",
+                    help="keep centre lines and i_max on disk; redo depth, fit with real occlusion, 3D network, HyPoPy cuts and figures")
     args = ap.parse_args()
     dev = C.ROD_DEVICE if torch.cuda.is_available() else "cpu"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -315,6 +347,8 @@ def main():
 
     meas = measured_hypopy()
     paths = [p for p in images(args.alle) if args.only is None or p.stem in args.only]
+    if args.only:                                                    # also images outside the default set (42 mg/mL)
+        paths += [p for p in (Path(C.OCC_BATCH_DIR) / f"{n}.tif" for n in args.only) if p not in paths and p.exists()]
     log(f"== {time.strftime('%Y-%m-%d %H:%M')}: {len(paths)} images, device {dev}")
     rows = []
     for path in paths:
@@ -324,7 +358,7 @@ def main():
         px = float(meta["pixel_nm"])
         od = OUT / path.stem
         od.mkdir(parents=True, exist_ok=True)
-        if args.pores_only:                                          # fit from disk; only 3D network, HyPoPy and figures again
+        if args.pores_only or args.nur_verdeckung:                                          # fit from disk; only 3D network, HyPoPy and figures again
             lines, noise, src = centre_lines(path, img.astype(float), px, log)
             sub = np.load(od / "observed.npy").astype(float)
             sim = np.load(od / "rendered.npy").astype(float)
@@ -334,28 +368,38 @@ def main():
             var = np.maximum(a_n + b_n * np.maximum(ndi.gaussian_filter(sub, 2.0), 0), floor)
             rz = json.loads((od / "rods_z.json").read_text(encoding="utf-8"))
             R = {"sim": sim, "res": (sub - sim) / np.sqrt(var), "hist": old["fit_history"],
-                 "rods": [{k: np.asarray(r[k], float) for k in ("x_nm", "y_nm", "s")} for r in rz["rods"]],
+                 "rods": [{k: np.asarray(r[k], float) for k in ("x_nm", "y_nm", "s", "s_order") if k in r} for r in rz["rods"]],
                  **{k: old[k] for k in ("i_max", "n_joins", "n_rods", "chi2_per_pix")}, "K": old["n_knots"],
                  "bg_pct": [None, old["bg_p50"], None]}
-            log(f"  pores only: fit of {od / 'rods_z.json'}")
+            R["chi2_per_pix_brightness_order"] = old.get("chi2_per_pix_brightness_order")
+            origin = rz["meta"]["field_origin_px"]
+            log(f"  fit of {od / 'rods_z.json'}")
+            if args.nur_verdeckung:
+                if old.get("chi2_per_pix_brightness_order") is not None:      # already ordered: compare with the first fit again
+                    R["chi2_per_pix"], R["hist"] = old["chi2_per_pix_brightness_order"], [h for h in R["hist"] if h["beta"] != 1.0]
+                R = order_fit(sub, R, px, noise, NW.depth_law(path.stem), dev, log)
         else:
             lines, noise, src = centre_lines(path, img.astype(float), px, log)
             sub, lines, origin = crop_field(img.astype(float), lines, px)
             log(f"  px {px:.4f} nm, field {sub.shape[1] * px:.0f} x {sub.shape[0] * px:.0f} nm, {len(lines)} lines ({src})")
-            R = fit_image(sub, lines, px, noise, dev, log)
+            R = order_fit(sub, fit_image(sub, lines, px, noise, dev, log), px, noise, NW.depth_law(path.stem), dev, log)
+        if not args.pores_only:
             np.save(od / "rendered.npy", R["sim"].astype(np.float32))
             np.save(od / "observed.npy", sub.astype(np.float32))
             rods_out = [{"x_nm": np.round(r["x_nm"], 2).tolist(), "y_nm": np.round(r["y_nm"], 2).tolist(),
-                         "s": np.round(r["s"], 4).tolist()} for r in R["rods"]]
+                         "s": np.round(r["s"], 4).tolist(), "s_order": np.round(r["s_order"], 4).tolist()} for r in R["rods"]]
             (od / "rods_z.json").write_text(json.dumps({"meta": {
                 "image": path.stem, "pixel_nm": px, "field_origin_px": origin, "field_nm": [sub.shape[1] * px, sub.shape[0] * px],
                 "z": "netzwerke.gauss_network (C.NET_DEPTH_LAW, from observed.npy)", "tube_radius_nm": C.OCC_TUBE_RADIUS_NM,
+                "s": "first fit (order by brightness)", "s_order": "fit with real occlusion (rendered.npy)",
                 "note": "rod parts outside 0..field_nm lie beyond the image; their s is not determined by data"},
                 "rods": rods_out}), encoding="utf-8")
-        P, ex, xyz = pores(sub, R["rods"], px, R["i_max"], (sub.shape[1] * px, sub.shape[0] * px), od, log)
+        field = (sub.shape[1] * px, sub.shape[0] * px)
+        P, ex, xyz = (pores_xyz(R["xyz"], field, od, log) if "xyz" in R else
+                      pores(sub, R["rods"], px, R["i_max"], NW.depth_law(path.stem), field, od, log))
         m = meas.get(path.stem, {})
         row = {"image": path.stem, "pixel_nm": px, "n_rods": R["n_rods"], "n_joins": R["n_joins"], "n_knots": R["K"],
-               "i_max": R["i_max"], "chi2_per_pix": R["chi2_per_pix"], "bg_p50": R["bg_pct"][1],
+               "i_max": R["i_max"], "chi2_per_pix": R["chi2_per_pix"], "chi2_per_pix_brightness_order": R["chi2_per_pix_brightness_order"], "bg_p50": R["bg_pct"][1],
                "window_x_nm": P["window_nm"][0], "window_y_nm": P["window_nm"][1], "slab_depth_nm": P["window_nm"][2],
                "solid_fraction": P["solid_fraction"],
                "lt3d_all": P["cuts"]["all"]["lt_mean_nm"], "edm3d_all": P["cuts"]["all"]["edm_nm"],

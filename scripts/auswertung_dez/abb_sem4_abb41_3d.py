@@ -7,7 +7,7 @@ SEM data exactly as the original (functions imported, nothing recomputed differe
 above GD_MAX_PIXEL_NM left out, d_EDM = 6 <E> with HyPoPy's edge correction per image with the run's thresholds (per_image), field
 value = mean over its images, d_nm = mean of both thresholds. Local thickness removed from figure and tables.
 3D simulation ("neue 3D-Simulation": the Gauss Simulation = C.RECON_PIPELINE, label C.GD_DIFF_SIM_LABEL), lambda 1, of every network
-of C.NET_IMAGES (20 mg/mL) and C.NET_IMAGES_42 (42 mg/mL; user, 2026-12-17: "simuliere mit 42 Milligramm in 3D ... fig 4.22 Auch hier
+of C.NET_IMAGES_CPD_20 (20 mg/mL) and C.NET_IMAGES_CPD_42 (42 mg/mL; every reconstructed CPD image since 2026-12-22; user, 2026-12-17: "simuliere mit 42 Milligramm in 3D ... fig 4.22 Auch hier
 immer mit Wänden"). Quantity (user, 2026-12-17: "An sich soll nur Durchmesser EDM3D angenommen werden"; "natürlich mit Wänden ... zu
 allen Seiten"): HyPoPy's EDM pore size in 3D, d_EDM,3D (factor C.HYPOPY_3D_EDM_FACTOR), of the whole reconstructed field with walls on
 all six faces, measured in the central 300 nm column over the whole depth - read from poren_3d_waende.csv of
@@ -18,7 +18,7 @@ Figure: re-implementation of HyPoPy's Abb41 layout (as the original, broken y ax
 2026-12-17 (_dez.py): 0.85 text width (11.05 cm), no text but the legend, legend without frame.
 
 Output AUSWERTUNG_DEZ/SEM (file names of the original figure for LaTeX, user 2026-12-17): abb_sem4_abb41_randkorrektur.pdf,
-abb_sem4_abb41_randkorrektur_felder.csv (per field), _netzwerke.csv (per network), _kennwerte.csv (mean +- SD per case), _caption.txt.
+abb_sem4_abb41_randkorrektur.csv (every point shown + case mean ± SD; user 2026-12-22), _felder.csv (per field), _netzwerke.csv (per network), _kennwerte.csv (mean +- SD per case), _caption.txt.
 
 Run from file: scripts/auswertung_dez/abb_sem4_abb41_3d.py
 """
@@ -67,7 +67,7 @@ def sim_networks():
     if not f.exists():
         raise FileNotFoundError(f"{f}: run scripts/auswertung_dez/poren_3d_waende.py first")
     sim = pd.read_csv(f, encoding="utf-8-sig")
-    want = set(C.NET_IMAGES) | set(C.NET_IMAGES_42)
+    want = set(C.NET_IMAGES_CPD_20) | set(C.NET_IMAGES_CPD_42)          # every reconstructed CPD image (user, 2026-12-22)
     if set(sim["image"]) != want:
         raise ValueError(f"{f}: networks {sorted(set(sim['image']) ^ want)} missing or extra; rerun poren_3d_waende.py")
     sim["case"] = sim["conc_mg_ml"].map(SIM_CASES)
@@ -157,6 +157,12 @@ def main():
     Z.write_data(fields[cols], out / f"{STEM}_felder")
     Z.write_data(sim, out / f"{STEM}_netzwerke")
     Z.write_data(st, out / f"{STEM}_kennwerte")
+    pts = pd.concat([fields[fields.QC == "ok"][["Gruppe", "Feld", "Bilder", "d_lose_nm", "d_restriktiv_nm", "d_nm"]]
+                     .rename(columns={"Gruppe": "case"}).assign(source="SEM (HyPoPy 2D, edge-corrected)"),
+                     sim[["case", "image", "conc_mg_ml", "d_EDM_3D_nm", "solid_fraction", "depth_nm"]].assign(source="3D simulation")],
+                    ignore_index=True)
+    st_cols = st.rename(columns=lambda c_: f"case_{c_}" if c_ != "case" else c_)
+    Z.write_data(pts.merge(st_cols, on="case", how="left"), out / STEM)      # user, 2026-12-22: CSV of the same name beside every figure
     Z.write_caption(out / STEM, "Pore size of lyophilised and critical point dried gels and of the 3D simulation", [
         "SEM: HyPoPy pore diameter d_EDM = 6 <E> with HyPoPy's edge correction per image field (fields with QC ok, CPD images "
         f"<= {C.GD_MAX_PIXEL_NM:g} nm/px); triangles up / down = loose / restrictive threshold of the field, joined by a line; "

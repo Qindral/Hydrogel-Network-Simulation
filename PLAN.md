@@ -1,5 +1,136 @@
 # PLAN — Hydrogel-Network-Simulation
 
+## A37. Tiefenmodell wie V1, d_EDM statt Kavität, Anhang 2×2, Bildunterschriften (2026-12-22)
+
+**Stand 19:30:** BD V3 (neues Tiefenmodell) fertig: λ* gemeinsam 1,176 (1,132–1,220) → `NET_LAMBDAS_PAAR = (1.0, 1.2)`; V1-Referenz
+λ* 1,256 (1,215–1,30) in `Vergleich/v1_v3_bd_referenz_lambda.csv`. d_EDM,3D mit Wänden jetzt auch für λ 1,2 (`poren_3d_waende_lambda*.csv`,
+Test erweitert); `tab_3d_kennwerte` d_edm_nm = rekonstruierte Netze (Box-Wert als d_edm_box_nm). 4.19, 4.22, 4.23, Amsden 3D in Overleaf
+getauscht (nur PDFs/PNGs). **Offen:** `abb_laengenskalen_linear.py` bricht ab, FRAP-ξ 110 nm (76–384) liegt außerhalb 0–200 nm (User).
+
+Auftrag (Nutzer): „1. ja 2. ja beides“ (Längenskalen mit SPT-Kapitelwerten; V3-Tiefe: D mit 9 nm wie V1 und Tiefe bis D, Schicht = D);
+„Alle Cavity werte sollen mit Hypopy berechnet werden (d_EDM)“; Anhang „immer 4 pro Bild: A) SEM B) gerendertes SEM C) Draufsicht
+D) Seitenansicht. Caption zeigt Cavity“; Regeln für Bildunterschriften: keine Dateinamen, keine Pixel-Details, Einheiten mit „/“;
+„richtig war die Daten im Text anzupassen - aber keine neuen Captions zu schreiben“.
+
+- [x] config: NET_DEPTH_THICKNESS_NM 9,0; NET_DEPTH_CLIP_TO_D = True (depth_law z_max_nm = D, gauss_depth/gauss_network kappen, Schicht = D);
+      Test test_depth_clip_to_d_known_answer. 013: Schicht 82,6 nm = D_V1.
+- [x] netzwerke_diffusion.archive_other_law: zweiter Gesetzwechsel am selben Tag → Archiv <Datum>_<HHMM>.
+- [x] d_EDM: tab_3d_kennwerte (d_edm_nm, Kavität entfernt), abb_rek2 pore_net (d_EDM, Cache mit state-Fingerabdruck), tab_laengenskalen
+      (3D = d_EDM,3D aus poren_3d_waende; SPT ξ 20,1 und FRAP 0,961 aus dem SPT-Kapitel), Streckung (d_EDM), abb_rek1 Panel D (d_EDM-Verteilung).
+- [x] Anhang neu (A SEM, B gerendert, C Draufsicht, D Seite; d_EDM in der Unterschrift); alte Seiten in Appendix/Rekonstruktion_alt_2026-12-22_vor_Tiefe_bis_D.
+- [x] `scripts/netzwerke/v1_v3_bd_referenz.py`: Referenztabelle V1/V3 (Nutzer: „speichere sie als referenz ab“).
+- [ ] Kette scratchpad kette_v3d.sh: V3 BD 35/50 bei λ 1–1,3 → 4.23 → λ* → BD aller Größen bei λ 1 und dem λ nächst λ* → 42 mg Zustände λ 1.
+- [ ] Danach: NET_LAMBDAS_PAAR, alle Abbildungen und Tabellen neu; in Overleaf NUR Bilder tauschen (Nutzer 2026-12-22: „nur die Bilder einspeisen
+      nicht mehr text und captions ändern, alles daten für die Caption in ein csv speichern“) – Werte in CSV, kein Text/Caption/Tabelle.
+- [ ] Offen: Rheologie-„Cavity“ (Gittermodelle) ist kein HyPoPy-Wert; Einheiten mit ^-1 außerhalb meiner Bildunterschriften (SPT-Teil).
+
+## A36. Alle CPD-Bilder rekonstruiert; Lp, Länge, Poren; Abbildungen 2×2 und 2×1 (2026-12-22)
+
+Auftrag (Nutzer): „Strafe passt - nun möchte ich, dass alle Bilder CPD (20 und 42) rekonstruiert werden. dann soll die analyse mit
+Persistence length und Länge fibrillen ausgeführt werden. und die Porengröße bestimmt. Dann sollen die neuen Daten erstellt und damit die
+figures geupdated werden“; 4.19 → 2×2 (A SEM, B Draufsicht, C Seite, D Cavity Distribution), neue 2×1 (A Fibrillenlänge, B Lp); Kameras
+Data_Chapter_Draufsicht.json / Data_Chapter_seite.json (013, Ausschnitt 575 × 453 nm).
+
+- [x] Biegestrafe vom Nutzer bestätigt („Strafe passt“): NET_DEPTH_BEND als angenommen markiert.
+- [x] Deutung der Nummern: Die Nutzerliste zählt 4.19 = abb_sem4_abb41, 4.20 = abb_rek1_netzwerk, 4.21 = abb_rek2. Die 2×2 ersetzt abb_rek1_netzwerk
+      (4.20) und übernimmt die Kavitäten (4.21) als D; 4.19 (Porengröße) bleibt und wird mit den neuen Daten neu gebaut. Rückfrage im Bericht.
+- [x] `abb_rek1_netzwerk_einzeln.py` neu: 2×2 (`_A.png` SEM, `_B.png`/`_C.png` _three-Renderer mit den Nutzerkameras, `_three.fit_rect` für
+      rechteckige Panels, Test test_fit_rect_known_answer; `_D.pdf` Kavitäten = 3D Local Thickness des ganzen Felds mit Wänden, im Ausschnitt
+      gezählt, 2-nm-Gitter) und 2×1 (Länge, Lp MSED je Konzentration). Alte Dateien in `Rekonstruktion_3D/_alt_2026-12-22/`.
+- [x] 12 bisherige Netze: Kavitäten Ausschnitt Mittel 49 nm (alt 75 nm im periodischen 300-nm-Fenster); Länge Median 20 mg 41, 42 mg 37 nm;
+      Lp 2D/3D 20 mg 63/121 nm, 42 mg 80/174 nm; d_EDM,3D mit Wänden 20 mg 82 ± 18 (alt 76 ± 8), 42 mg 141 ± 26 nm (alt 87 ± 7).
+- [ ] SPÄTER (Nutzer 2026-12-22: „okay machen wir 1. - 3. machen wir ein ander mal“): 11 weitere CPD-Bilder (C.NET_IMAGES_CPD_NEU) brauchen
+      erst einen Ladder-Fit (V1-Pipeline, ~10 min je Bild), dann V3. `rekonstruktion_alle_cpd.py` liegt bereit; Ladder-Fits von 80kx_005/008/009/010
+      liegen in NET_LADDER_OUT. Lauf auf Wunsch des Nutzers gestoppt („ich möchte nur V3 - stoppe die V1 wieder“). Bis dahin
+      NET_IMAGES_CPD_20 = NET_IMAGES, NET_IMAGES_CPD_42 = NET_IMAGES_42 (12 Netze).
+- [x] Option 1 mit den 12 Netzen: 4.19, 2×2, 2×1, Anhang neu gebaut; Bilder nach Overleaf_Clone/Pictures/Data/Reconstruction (und SEM/4.19);
+      Data.tex: 4.19-Werte, Abbildungsblock 2×2 + 2×1 (fig:res:recon_network, fig:res:recon_fibrils; abb_rek2 entfernt), Volumenanteil-Absatz,
+      Tabelle tab:res:recon3d und tab:res:length_scales_all (3D-Zeilen), Verweis tab:res:recon_summary → tab:res:recon3d.
+- [x] Nutzer 2026-12-22: „die the 23 % / 4 % scale factors habe ich geraten … vollziehe das rechnerisch nach“: `volumenanteil_skalierung.py`
+      (Test test_volumenanteil_skalierung_known_answer): λ = (φ_rek/φ_nat)^(1/3), φ_nat = c/ρ (ρ 1,35). 20 mg: φ 0,073 ± 0,017 → λ 1,70
+      (1,47–1,85), linear 41 %, Volumen 80 %; 42 mg: φ 0,029 ± 0,006 → λ 0,98 (0,92–1,05), keine Schrumpfung. Einschränkungen im Data.tex-Text.
+- [x] Nutzer 2026-12-22: Anhang „E:\…\Appendix\Rekonstruktion“, SEM neben Draufsicht halb groß, Seitenbild darunter größer, Cavity Size:
+      `anhang_rekonstruktionen.py` (je Bild Ordner mit _A_sem, _B_draufsicht, _C_seite, _D_kavitaet + CSV, Übersicht .csv und .tex).
+- [x] BD (Nutzer 2026-12-22: „nur bis 0.25 s rechnen und mit 2000 Tracern“; „erst mit den beiden 35 und 50 nm partikeln auf 9 netze und den
+      lambda 1 und 1.3 , 1.2 und 1.1“): GD_LONG_T_SIM_S 0,25, GD_LONG_N_TRACERS 2000; `netzwerke_diffusion.py --groessen 35 50 --lambdas 1.0 1.3
+      1.2 1.1` läuft (~5 min je Netz und λ). Danach 42-mg-Zustände (`--nur-zustaende`), Längenskalen + Streckung, 4.22/4.23 und die
+      Diffusionswerte in Data.tex (λ*, Amsden ξ, Tabelle λ = 1,2).
+- [ ] Nicht neu gebaut (lesen die Diffusionszustände, altes Tiefengesetz): lp_laengen_hypopy_lambda.py, abb_rek2_kavitaet_ausschnitt.py,
+      netzwerke_bilder_3d.py; Simulation weiter angehalten.
+- [x] Nutzer 2026-12-22 (2): „Zu den gespeicherten Bildern … immer noch eine CSV … mit den entsprechenden Daten und Resultaten“; Länge, Lp,
+      Porengröße „mit dem Faktor 0,5 Line-Width“, „zu klein skaliert“; Fibrillenlänge nur 20 mg/mL. Umgesetzt: CSV gleichen Namens je
+      Panel (_A–_D, _fibrillenlaenge, _persistenzlaenge; 4.19 abb_sem4_abb41_randkorrektur.csv), alle Panels 6,5 cm (_dez WIDTH_CM["0.5"]),
+      Länge nur 20 mg/mL (42 mg in _bilder.csv). Lauf nach Ende der Rekonstruktion.
+- [x] Nutzer 2026-12-22 (3): „es scheint so als ob es für ein 3x3 panel ist“; Porengröße = Kavitäten-Panel. Textbreite laut Settings.tex 13,0 cm
+      (innen 2,5, außen 5,5 cm), die Panels waren 1:1 (6,37 cm, 9/8 pt). Jetzt in Styleguide-„half“ 7,8 cm gezeichnet (_dez
+      WIDTH_CM["styleguide_half"]), in LaTeX mit 0,5\linewidth → Druck 0,83-fach (Beschriftung 7,5 pt, Ticks 6,6 pt).
+- [x] Nutzer 2026-12-22 (Antworten): „3. ja“ → Data.tex-Satz zu den größeren 42-mg-Poren (tiefe sichtbare Tiefe); „4. nein“ →
+      C.LP_POOL_EXCLUDE = 42mg_100nm_200kx_006 aus dem gepoolten Lp-Fit (42 mg: 2D 71 ± 7, 3D 148 ± 13 nm, 34 Fibrillen), 2×1 neu, Data.tex.
+      „1. ja aber anders sortiert“ → Reihenfolge offen (Rückfrage). „5. was sind die neuen besseren lambdas“ → nach BD beantworten.
+- [x] Nutzer 2026-12-22: „für die Längenskalen ist Throat nicht mehr wichtig. Der Wert kommt raus.“ → tab_laengenskalen.py ohne Throat
+      (Rheologie und 3D); Data.tex: Zeile Rheology throat in tab:res:length_scales_all und „triangles: throat“ entfernt. Abbildung folgt nach der BD.
+- [x] Nutzer 2026-12-22: „ja, die Throat-Zeilen auch raus“ → Data.tex tab:res:recon3d ohne Throat-Zeilen.
+- [x] Nutzer 2026-12-22: „nach erstellen aller figure die BD Symulationen, dann bei geeigneten 2 Lambdas durchgeführt werden. für alle
+      solute sizes“. Kette (scratchpad kette_bd2.sh): nach der BD 35/50 → abb_aufblaehung_diffusion + lambda_spt_abgleich → λ = 1 und das
+      gerechnete λ am nächsten zu λ* (gemeinsam) → netzwerke_diffusion.py alle NET_PARTICLES_NM → 42-mg-Zustände (--nur-zustaende).
+      Danach: abb_amsden_3d, tab_3d_kennwerte, Längenskalen, Streckung (mit dem gewählten λ statt 1,3), Data.tex.
+      Stand: BD 35/50 fertig (36 Läufe). 4.23 neu (35 nm 0,091/0,147/0,214/0,282; 50 nm 0,041/0,072/0,111/0,158), λ* 35 nm 1,108,
+      50 nm 1,053, gemeinsam 1,086 (1,047–1,121) → C.NET_LAMBDAS_PAAR = (1,0, 1,1). Data.tex 4.23 und λ-Sätze aktualisiert.
+      abb_aufblaehung_diffusion: Stopregel nur über 35/50; CSV gleichen Namens. NW.state_dir: NET_IMAGES_42 lesen V3-Zustände
+      (Test test_state_dir_v3_42mg_known_answer). tab_3d_kennwerte, Streckung, Amsden 3D auf NET_LAMBDAS_PAAR umgestellt. 
+      Erledigt 2026-12-22 07:40: BD 12–70 nm bei λ 1,0/1,1 (9 Netze) + 42-mg-Zustände. Amsden ξ (9 Netze) 13,7 ± 0,5 / 17,2 ± 0,5 nm;
+      013 allein 16,3 / 20,5 nm (SPT 20,1). Box-Kavität 75/90 nm (20 mg), 132/155 nm (42 mg); Porenkörper 37/43 nm. Abbildungen
+      amsden_3d, Längenskalen, Streckung neu, in Overleaf, Data.tex (tab:res:recon3d Spalte λ 1,1 + Box-Zeilen, amsden_3d, Längenskalen
+      Abb.+Tabelle) aktualisiert. CSV jetzt gleichnamig (Streckung, linear, Längenskalen, amsden_3d; alte *_daten/_plotdaten gelöscht).
+- [ ] Nutzer 2026-12-22: „Simuliere alle V1 Netze das BD für 35 und 50 nm für Lambda 1, 1.2, 1.3 und speichere sie als referenz ab.“
+      Läuft (scratchpad kette_v1.sh): netzwerke_diffusion.py --pipeline torch --groessen 35 50 --lambdas 1.0 1.2 1.3, erst 9 × 20 mg,
+      dann 3 × 42 mg. Archiv TORCH_SIM_ARCHIVE bleibt unberührt (nur gelesen); Ergebnisse in NET_STATE_OUT/torch/<Bild>/lam*/,
+      alte 0,3-s-Läufe dort nach alt_0.3s_perkolation/ verschoben. Danach: Referenztabelle V1 vs. V3 (λ*, φ, D/D0).
+      Hintergrund: λ aus Volumenanteil 1,70 vs. λ* BD 1,09 – Nutzer: „muss ähnlich sein“; Vorschlag hydratisierte Fibrillen (φ_nat) offen.
+- [x] 2026-12-22 Nutzer: gerenderte SEM-Bilder in den Anhang (anhang_rekonstruktionen.py, Panel E_gerendert, Graustufen von A,
+      Korrelation 0,58–0,79); V1-Renderbilder aller 16 Archivbilder exportiert (v1_renderbilder.py → Python Scripts and Simm/V1_renderer),
+      dazu V1-3D-Modelle (Draufsicht/Seite, Renderer und Kameras des V3-Anhangs, V3-Feld). Streckung in Overleaf jetzt linear (Nutzer).
+- [x] 2026-12-22 Nutzer: „kein 42 mg mit lambda > 1 in den Bildern oder Tabellen“ → C.NET_LAMBDAS_42_SHOWN = (1,0,); tab_3d_kennwerte,
+      Streckung neu, Data.tex-Bildunterschrift angepasst. Längenskalen „All methods“ wieder linear mit gebrochener Achse
+      (abb_laengenskalen_linear.pdf in Overleaf eingebunden; linker Rand 1,50 in, FRAP-Beschriftung war abgeschnitten).
+- [ ] Offen (Nutzer): Längenskalen-Abbildungen lesen SPT ξ 22,0 nm (abb_spt7-Daten) und FRAP D/D0 0,902 (ξ 64 nm); Data.tex nennt
+      20,1 nm und 0,96 (ξ 110 nm). Kavität in den Abbildungen = periodische Box (71–88 nm), in tab:res:length_scales_all = ganzes Feld (45 nm).
+- Hinweis: test_scripts_are_real_implementations_without_forwarding_layers schlägt wegen des nicht registrierten
+  `scripts/auswertung_dez/meth_glocken_renderer.py` (2026-12-21 19:16, andere Aufgabe) fehl; nicht von hier angefasst.
+
+## A35. Tiefenmodell V3: D je Bild aus dem Ladder-Fit, Biegestrafe (2026-12-21)
+
+Auftrag (Nutzer): „D je Bild aus dem Ladder-Fit mit 10 nm Fibrillendicke. und dazu eine bestrafung der Bigesteifigkeit.“
+
+- [x] `NET_DEPTH_LAW["law"] = "gauss_ladder"`: `netzwerke.depth_law(image)`, Breite 0,7659·D, D = sichtbare Tiefe des V1-Kreuzungsfits ×
+      10/9 (`ladder_depth`); ohne V1-Fit Fehler, kein Ersatzwert (20mg_150nm_80kx_004). "gauss" (ein D, ohne Strafe) bleibt aufrufbar.
+- [x] Biegestrafe in `knot_fit` (Lp/2 ∫z''² ds gegen das Helligkeitsrauschen). `NET_DEPTH_BEND` PROPOSED: Lp 63 nm (MSED 2D), Rauschdichte
+      0,0127·D², geeicht auf gleiche Krümmung in z wie in der Bildebene (1,07 nm RMS je 30 nm; ohne Strafe 1,84; V1 2,06).
+      Mittlere |z − z_V1| (V1 auf 10 nm skaliert) über 9 Bilder: 12,9 → 8,5 nm; Median 0,0 nm.
+      Lp MSED gepoolt mit dem neuen Gesetz: 2D 63 (unverändert), 3D 94 (91–98) statt 80 nm; 3D hängt jetzt von der Strafe ab.
+      Tabelle und Skripte: `Methodenteil_Bilder/tiefenmodell_ladder_biegung/`.
+- [x] Ladder/013 (`meth_sem_ladder.py`) damit neu erzeugt. Tests test_depth_law_ladder_and_bending_known_answer, test_states_of_other_depth_law_archived.
+- [x] `netzwerke_diffusion.py`: depth_law.json je Bildordner; Zustände eines anderen Gesetzes werden beim nächsten Lauf nach
+      `Zustaende_Alt_Tiefengesetz/` verschoben. Bis dahin liegen dort die alten Zustände (altes Gesetz).
+- [x] Nutzer 2026-12-21 („echt überlappung … auch seitlich von der fibrillenmitte“): `_glocke_tiefe.py` ohne weiches Überblenden: je
+      Überlappungsgebiet eine feste Reihenfolge aus der 3D-Tiefe, obere Fibrille deckt über die ganze Breite; Zyklen: das Gebiet mit dem
+      kleinsten Tiefenabstand gibt nach. OCC_FIG_ORDER_SOFT_NM entfernt. corr(A, B) Ladder 0,848, 013 0,807 (vorher 0,867 / 0,827).
+- [x] Vergleich V1/V3 je Stützstelle: `tiefe_v1_v3_stuetzstellen.py` → `Auswertung_Dez/Tiefe_V1_V3` (|t1 − t2| Median 7,3 nm, Mittel 9,9;
+      Anteile Versatz 47 %, Neigung 25 %, Form 28 %; Reihenfolge an 1937 Kreuzungen 77 % gleich, ab 10 nm Abstand 84 %).
+- [x] Nutzer 2026-12-21 („1. ja 2. bei allen, tracerzahlen können angepasst werden, simm noch nicht starten. Lp strafe war mir nicht stark
+      genug. sonderbilder auch rendern“; die Punkte oben mit Rauschdichte 0,0127 und _glocke_tiefe.py sind damit überholt):
+      – Strafe 17-fach: `NET_DEPTH_BEND` Rauschdichte 0,216·D² (gemessener Tiefenfehler gegen V1); Krümmung in z 0,36 nm je 30 nm.
+      – Reihenfolge an X-Kreuzungen aus dem SEM-Bild (`recon/crossing_order.py`, `NET_CROSS_ORDER` PROPOSED): beide Reihenfolgen
+        vorhergesagt, Fehlerverhältnis ≥ 1,5 = klar → Bedingung im gemeinsamen Tiefenfit aller Linien, Achsabstand ≥ 10 nm
+        (`netzwerke.depth_network`). V1 stimmt bei Verhältnis > 5 zu 98 % zu, unter 1,25 zu etwa 50 %.
+      – Echte Verdeckung für alle Gauss-Rekonstruktionen (`recon/order_scene.py`, `occlusion_batch.order_fit`, `--nur-verdeckung`): 12 Bilder
+        neu gefittet; alte Fassung in `Alt_Gauss_Reihenfolge_Helligkeit_2026-12-21/`. Feld „s“ = erster Fit, „s_order“ = mit Verdeckung.
+      – 20mg_150nm_80kx_004: Ladder-Fit erstmals gerechnet (`Ladder_Fit_Einzelbilder/`, D 103 nm, 95 % 77–242, SE-Bild), neu gerendert,
+        alte Dateien in dessen `alt_2026-12-21/`. 42mg_100nm_200kx_006 neu gerendert (D 257 nm, unsicher).
+      – Tracer 4864 angenommen; Ladder/013 und Tiefe_V1_V3 neu. pytest gesamt bestanden.
+- [ ] Offen: Freigabe der Simulation (alle Zustände λ 1–1,3 neu). Danach Poren 3D, Lp 3D, Netzwerkbilder, 4.22, 4.27, 4.28 mit dem neuen
+      Modell neu bauen (bisherige Dateien: altes Gesetz; Neubau vorher mischt beide).
+
 ## A34. Dissertationsbilder Dezember: Änderungen 4.18–4.28, 3D-Perspektive, Figure-Regeln (2026-12-17)
 
 Auftrag (Nutzer, 2026-12-17): je Figure-Nummer das erzeugende Skript finden, Änderungen umsetzen, neue Fassung in einem neuen Ordner,
@@ -80,8 +211,21 @@ Ausgabe `...\Experiments and Results - Data\Auswertung_Dez`, Skripte `scripts/au
       Größen ohne periodisch durchgehenden Cluster bzw. ohne Tracer darin (Status „stuck“, nicht gezählt). Jetzt
       C.NET_LONG_START_ALL_PORES = True (netzwerke_diffusion.start_rule, Test test_long_run_start_rule_closed_pockets_only),
       GD_LONG_T_SIM_S 0,4 s, GD_LONG_N_TRACERS 4864 (PROPOSED: gleiche Laufzeit wie 2048, gemessen). Alte 0,3-s-Läufe →
-      lam*/alt_0.3s_perkolation/ (archive_stale). Lauf Gauss, 9 Netze × λ 1–1,3 gestartet 2026-12-18 ~00:50 (~9 h); danach 4.22, 4.27,
+      lam*/alt_0.3s_perkolation/ (archive_stale). Lauf Gauss, 9 Netze × λ 1–1,3 gestartet 2026-12-18 ~00:50 (~9 h), nach 4 Größen mit der Sitzung abgebrochen,
+      am 2026-12-21 abgekoppelt fortgesetzt; danach 4.22, 4.27,
       4.28, lambda_spt_abgleich, diffusion_deff_d0_lambda neu bauen.
+- [x] Nutzer 2026-12-21: meth_sem_ladder Panel C als zwei quadratische Bilder (0,5 linewidth) mit dem three.js-Renderer von
+      34_rek1_perspektive.html (`_three.py`, Headless-Chrome), viridis umgekehrt (hell bei z = 0), geschlossene Rohre mit Kappen,
+      Kameras aus seitenansicht.json / draufsicht.json (für 013 gespeichert, auf den Ladder-Kasten übertragen).
+- [x] Nutzer 2026-12-21 (2. Runde): meth_sem_ladder B und C waren V1 (Torch, Rekonstruktion_Batch); jetzt Glockenrenderer (Gauss
+      Simulation V3); altes B = meth_sem_ladder_B_rekonstruktion_v1.png. Rohre 10 nm, flache Enden mit scharfen Kanten
+      (_three.flat_tube, Test), Schatten auf Fibrillen und Kastenboden. Ausschnitt 013 ebenso: meth_sem_013_*.
+- [ ] Diffusion 0,4 s am 2026-12-21 auf Wunsch des Nutzers ANGEHALTEN (013 λ 1 fertig, 500kx_009 λ 1 begonnen); erst nach Freigabe
+      fortsetzen. Offen: 4864 oder 2048 Tracer; Methods.tex noch nicht ändern (Nutzer: „3.4. noch nicht“).
+- [x] Nutzer 2026-12-21: nur für meth_sem_ladder / meth_sem_013 Bild B neu gefittet mit Verdeckungsreihenfolge aus der glatten 3D-Tiefe,
+      weich über 3 nm (am selben Tag durch harte Verdeckung ersetzt, A35) (`_glocke_tiefe.py`, Test); gespeicherte V3-Rekonstruktionen unverändert.
+- [ ] Befund z-Kurvigkeit V1/V3 (350kx_011, 013): Stärke in 350kx_011 1,6-fach, fast ganz durch D = 83,5 statt 55,5 nm; Form der Bögen
+      stimmt nur schwach überein (r 0,35 / 0,45 in 30-nm-Fenstern). Offen beim Nutzer: D je Bild oder global.
 
 ## A33. Persistenzlänge 2D/3D der langen, obenliegenden Fibrillen; Bild 150nm_80kx_004 (2026-12-15)
 

@@ -4,7 +4,7 @@
 nativen zustand, dann für L = 1.1 1.2 und 1.3 es sollen die Partikelgrößen (3, 6, 12, 24, 35, 50, 70, 80 ) genutzt werden - natürlich
 abbrechen, wenn ein partikel stecken bleibt (deff/D0 = 0.001)").
 
-Pipelines (C.RECON_PIPELINE_NAMES): gauss = Gauss Simulation (V3, standard; depth from the Gaussian brightness law C.NET_DEPTH_LAW since
+Pipelines (C.RECON_PIPELINE_NAMES): gauss = Gauss Simulation (V3, standard; depth from the Gaussian brightness law C.NET_DEPTH_LAW (depth_law.json in the image folder; folders of another law are archived, archive_other_law) since
 2026-12-10, fitted with 2-6 points per fibril by length (NET_DEPTH_KNOTS_BY_LENGTH_NM); the states of the log law before are in NET_OUT/Alt_Log_Tiefengesetz_2026-12-10,
 the partial states of the Gaussian law without the point fit in NET_OUT/Alt_Gauss_ohne_Knotenfit_2026-12-10), torch = Torch Simulation (V1, read from the frozen
 archive C.TORCH_SIM_ARCHIVE only). Images C.NET_IMAGES, lambdas C.NET_LAMBDAS, particles C.NET_PARTICLES_NM
@@ -16,7 +16,7 @@ folder in this process):
            torch also uses the V1 expansion cache of the image (OUTPUT_ROOT/expansion/tasks), gauss never (other beads);
   state    S.build_state: central window D13_WINDOW_NM x full slab depth, periodic mirror box, distance field, phi, length density, 3D
            cavity (geometry.summary), throat, HyPoPy cross-sections of the box (hypopy_bridge.cross_sections: LT and EDM) -> state.json;
-  BD       GD_LONG_T_SIM_S per tracer (0.4 s since 2026-12-18), GD_LONG_SIGMA_NM, GD_LONG_N_TRACERS, D/D0 = MSD slope of the last
+  BD       GD_LONG_T_SIM_S per tracer (0.25 s and 2000 tracers since 2026-12-22; 0.4 s from 2026-12-18), GD_LONG_SIGMA_NM, GD_LONG_N_TRACERS, D/D0 = MSD slope of the last
            75 % of all tracers x F_hydro (Brinkman), as
            scripts/grafiken_data/rechne_diffusion_lang.long_run (re-implemented here: that script belongs to the V1-only workflow);
            seed D13_SEED + 100 round(1e4 lambda) + 10 (200 + round(d)) (the rule of the V1 runs, so archived V1 runs stay valid).
@@ -41,8 +41,10 @@ D13_FIBRIL_D_NM / 2, lambdas C.NET_RF_VARIANT_LAMBDAS, output C.NET_RF_VARIANT_O
 expansion graph are those of the standard run, so the expanded bead positions (expansion/X_lam*.npy) are copied from
 C.NET_STATE_OUT/gauss/<image>/expansion when present: both radii then see the same configuration.
 
+--nur-zustaende (2026-12-22): states only, no BD (the 42 mg/mL networks for the cavity of the expanded state; user 2026-12-22: BD only
+for the 20 mg/mL networks).
 Run from file: scripts/netzwerke/netzwerke_diffusion.py [--pipeline gauss|torch|beide] [--bilder NAME ...] [--lambdas 1.0 1.3]
-               [--rf-variante]
+               [--rf-variante] [--nur-zustaende] [--groessen 35 50]
 """
 import argparse
 import json
@@ -66,6 +68,38 @@ ROOT = Path(C.NET_STATE_OUT)            # C.NET_RF_VARIANT_OUT with --rf-variant
 
 def state_dir(pipeline, image):
     return ROOT / pipeline / image
+
+
+def law_record(image):
+    """Depth law the network of an image is built with (JSON-ready); the states do not hold it in their parameters."""
+    from hydrosim.recon import netzwerke as NW
+    return json.loads(json.dumps(NW.depth_law(image)))
+
+
+def law_current(d, image):
+    """True if the state folder d was built with the current depth law (depth_law.json; folders before 2026-12-21 have none)."""
+    f = Path(d) / "depth_law.json"
+    return f.exists() and json.loads(f.read_text(encoding="utf-8")) == law_record(image)
+
+
+def archive_other_law(d, image):
+    """Move a state folder of another depth law (states, expansion and runs) to <root>_Alt_Tiefengesetz/<date>/<pipeline>/<image>
+    (nothing is deleted; <date>_<HHMM> if that exists) and start a folder with the current law; True if moved."""
+    d = Path(d)
+    if law_current(d, image):
+        return False
+    moved = d.exists() and any(d.iterdir())
+    if moved:
+        dest = ROOT.parent / f"{ROOT.name}_Alt_Tiefengesetz" / time.strftime("%Y-%m-%d") / d.parent.name / d.name
+        if dest.exists():                           # second law change on one day: date and time
+            dest = ROOT.parent / f"{ROOT.name}_Alt_Tiefengesetz" / time.strftime("%Y-%m-%d_%H%M") / d.parent.name / d.name
+        if dest.exists():
+            raise FileExistsError(f"{dest} exists already; not overwritten")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(d), str(dest))
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "depth_law.json").write_text(json.dumps(law_record(image), indent=1), encoding="utf-8")
+    return moved
 
 
 def seed_expansion(pipeline, image, out):
@@ -201,10 +235,15 @@ def prepare(S, pipeline, image):
     from hydrosim.recon import netzwerke as NW
     C.D13_IMAGE = image
     S.OUT = state_dir(pipeline, image)
+    if pipeline == "gauss" and archive_other_law(S.OUT, image):
+        S.log(f"  [gauss] {image}: states of another depth law moved to {ROOT.name}_Alt_Tiefengesetz")
     S.OUT.mkdir(parents=True, exist_ok=True)
     net = NW.network(image, pipeline)
     G, bounds = NW.graph(net)
     if ROOT != Path(C.NET_STATE_OUT):
+        std = Path(C.NET_STATE_OUT) / pipeline / image
+        if pipeline == "gauss" and std.exists() and not law_current(std, image):
+            raise RuntimeError(f"{std} was built with another depth law: run the standard series first (same expansion for both radii)")
         n = seed_expansion(pipeline, image, S.OUT)
         if n:
             S.log(f"  [{pipeline}] {image}: {n} expansion files of the standard run copied into {S.OUT}")
@@ -226,7 +265,12 @@ def main():
                     help="default C.NET_LAMBDAS (C.NET_RF_VARIANT_LAMBDAS with --rf-variante), in the order 1.0, 1.3, 1.1, 1.2")
     ap.add_argument("--rf-variante", action="store_true",
                     help="fibril radius C.NET_RF_VARIANT_NM, Gauss Simulation only, output C.NET_RF_VARIANT_OUT")
+    ap.add_argument("--groessen", nargs="*", type=float, default=None,
+                    help="particle diameters (nm) to run, default C.NET_PARTICLES_NM (user 2026-12-22: first only 35 and 50)")
+    ap.add_argument("--nur-zustaende", action="store_true",
+                    help="build the states (expansion, distance field, cavity, HyPoPy cuts) without any BD run (42 mg/mL networks)")
     args = ap.parse_args()
+    sizes = tuple(args.groessen) if args.groessen else tuple(C.NET_PARTICLES_NM)
     global ROOT
     d0_fibril = C.D13_FIBRIL_D_NM
     if args.rf_variante:
@@ -251,13 +295,17 @@ def main():
                 for image in args.bilder:
                     G, T, bounds, cache = prepare(S, pipe, image)
                     S.log(f"=== netzwerke_diffusion [{C.RECON_PIPELINE_NAMES[pipe]}] {image}, lambda {lam:g}, particles "
-                          f"{list(C.NET_PARTICLES_NM)} ===")
+                          f"{list(sizes)} ===")
                     net, F, st = S.build_state(G, T, lam, bounds, cache)
-                    old = [p_ for p_ in (S.sdir(lam) / f"lang_d{float(d):g}.json" for d in C.NET_PARTICLES_NM)
+                    if args.nur_zustaende:
+                        S.log(f"=== [{pipe}] {image}, lambda {lam:g}: state only (--nur-zustaende) ===")
+                        del net, F
+                        continue
+                    old = [p_ for p_ in (S.sdir(lam) / f"lang_d{float(d):g}.json" for d in sizes)
                            if p_.exists() and archive_stale(p_, json.loads(p_.read_text(encoding="utf-8")))]
                     if old:                     # all sizes at once: also those beyond a new stop are not left stale
                         S.log(f"  [{pipe}] {image}, lambda {lam:g}: {len(old)} runs of another time / start rule / tracer number archived")
-                    for d in C.NET_PARTICLES_NM:
+                    for d in sizes:
                         row = long_run(S, net, F, st, lam, float(d), pipe)
                         if stuck(row):
                             S.log(f"  [{pipe}] stuck at {d:g} nm ({row['status']}"

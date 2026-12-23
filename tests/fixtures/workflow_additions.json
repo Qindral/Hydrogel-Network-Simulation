@@ -55,11 +55,17 @@
     "scripts/auswertung_dez/lp_laengen_hypopy_lambda.py",
     "scripts/auswertung_dez/meth_sem_konturen.py",
     "scripts/auswertung_dez/meth_sem_ladder.py",
+    "scripts/auswertung_dez/tiefe_v1_v3_stuetzstellen.py",
     "scripts/auswertung_dez/diffusion_deff_d0_lambda.py",
     "scripts/auswertung_dez/lambda_spt_abgleich.py",
     "scripts/auswertung_dez/rekonstruktion_42mg.py",
+    "scripts/auswertung_dez/anhang_rekonstruktionen.py",
+    "scripts/auswertung_dez/rekonstruktion_alle_cpd.py",
+    "scripts/auswertung_dez/volumenanteil_skalierung.py",
     "scripts/auswertung_dez/poren_3d_waende.py",
-    "scripts/auswertung_dez/render_blender.py"
+    "scripts/auswertung_dez/render_blender.py",
+    "scripts/auswertung_dez/v1_renderbilder.py",
+    "scripts/netzwerke/v1_v3_bd_referenz.py"
   ],
   "library_modules": [
     "src/hydrosim/registration.py",
@@ -71,7 +77,9 @@
     "src/hydrosim/pores3d.py",
     "src/hydrosim/tube_render.py",
     "src/hydrosim/persistenz.py",
-    "src/hydrosim/emsd_fit.py"
+    "src/hydrosim/emsd_fit.py",
+    "src/hydrosim/recon/crossing_order.py",
+    "src/hydrosim/recon/order_scene.py"
   ],
   "config": {
     "original_raw_statements": 358,
@@ -225,7 +233,19 @@
       "BD_EMSD_SPT_LIKE_WINDOW_S",
       "NET_IMAGES_42",
       "GD_SPT_FIGURE_PKL",
-      "NET_LONG_START_ALL_PORES"
+      "NET_LONG_START_ALL_PORES",
+      "NET_DEPTH_WIDTH_PER_D",
+      "NET_DEPTH_THICKNESS_NM",
+      "NET_DEPTH_CLIP_TO_D",
+      "NET_DEPTH_BEND",
+      "NET_CROSS_ORDER",
+      "NET_LADDER_OUT",
+      "NET_IMAGES_CPD_NEU",
+      "NET_IMAGES_CPD_20",
+      "NET_IMAGES_CPD_42",
+      "LP_POOL_EXCLUDE",
+      "NET_LAMBDAS_PAAR",
+      "NET_LAMBDAS_42_SHOWN"
     ]
   },
   "test_validation_functions": [
@@ -264,7 +284,18 @@
     "test_emsd_power_fit_known_answer",
     "test_lambda_spt_abgleich_known_answer",
     "test_poren_3d_waende_known_answer",
-    "test_long_run_start_rule_closed_pockets_only"
+    "test_long_run_start_rule_closed_pockets_only",
+    "test_flat_tube_known_answer",
+    "test_fit_rect_known_answer",
+    "test_volumenanteil_skalierung_known_answer",
+    "test_state_dir_v3_42mg_known_answer",
+    "test_depth_order_scene_known_answer",
+    "test_depth_law_ladder_and_bending_known_answer",
+    "test_states_of_other_depth_law_archived",
+    "test_tiefe_v1_v3_known_answer",
+    "test_crossing_order_image_known_answer",
+    "test_crossing_order_fit_depths_known_answer",
+    "test_depth_clip_to_d_known_answer"
   ],
   "dates": [
     "2026-11-20",

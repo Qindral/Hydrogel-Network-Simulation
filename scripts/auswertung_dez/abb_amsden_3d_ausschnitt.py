@@ -20,7 +20,7 @@ sizes that are not stuck, weighted with the errors. Colours: native = category A
 abb_rek3_diffusion_lambda.py). Figure rules of 2026-12-17: legend "Native (xi = ...)", no other text.
 
 Output AUSWERTUNG_DEZ/Diffusion_3D (file names of the original figure for LaTeX, user 2026-12-17): abb_amsden_3d.pdf,
-abb_amsden_3d_daten.csv (simulation and SPT rows), abb_amsden_3d_caption.txt.
+abb_amsden_3d.csv (same stem as the figure; simulation and SPT rows), abb_amsden_3d_caption.txt.
 
 Run from file: scripts/auswertung_dez/abb_amsden_3d_ausschnitt.py
 """
@@ -38,10 +38,10 @@ import _spt_pkl as SP  # noqa: E402
 from hydrosim.recon import netzwerke as NW  # noqa: E402
 
 C, PL, plt = Z.C, Z.PL, Z.plt
-LAMS = (1.0, 1.2)                                         # user, 2026-12-17: "+ Expansion 20 %"
-LAM_COLOR = {1.0: PL.CAT_A, 1.2: ("#E2583A", "#B23E26")}  # as abb_rek3_diffusion_lambda.py
-LAM_MARKER = {1.0: "o", 1.2: "s"}
-LAM_LABEL = {1.0: "Native", 1.2: "Expanded 20 %"}
+LAMS = C.NET_LAMBDAS_PAAR                                 # user, 2026-12-22: two suitable lambdas, all sizes (before 1.0 / 1.2, 2026-12-17)
+LAM_COLOR = {LAMS[0]: PL.CAT_A, LAMS[1]: ("#E2583A", "#B23E26")}  # as abb_rek3_diffusion_lambda.py
+LAM_MARKER = {LAMS[0]: "o", LAMS[1]: "s"}
+LAM_LABEL = {LAMS[0]: "Native", LAMS[1]: f"Expanded {100 * (LAMS[1] - 1):.0f} %"}
 SIZES = tuple(float(d) for d in C.NET_PARTICLES_NM)
 XLIN = (0.0, 75.0)                                        # as the original
 
@@ -110,16 +110,16 @@ def main():
     rows = []
     for lam, r in data.items():
         for s in SIZES:
-            raw = r["raw"][s]
+            raw = r["raw"][s] or {}                       # no run: the size after a stuck one (series_points, stuck rule)
             rows.append({"image": C.D13_IMAGE, "lambda": lam, "diameter_nm": s, "D_eff_over_D0": r["points"][s][0],
-                         "se": r["points"][s][1], "stuck": r["points"][s][2], "steric": raw["steric"], "F_hydro": raw["F_hydro"],
-                         "fraction_percolating": raw["fraction_percolating"], "tracers": raw["n_tracers"], "t_sim_s": raw["t_sim_s"],
+                         "se": r["points"][s][1], "stuck": r["points"][s][2], "steric": raw.get("steric"), "F_hydro": raw.get("F_hydro"),
+                         "fraction_percolating": raw.get("fraction_percolating"), "tracers": raw.get("n_tracers"), "t_sim_s": raw.get("t_sim_s"),
                          "phi": r["state"]["phi"], "xi_amsden_nm": r["xi"][0], "xi_err_nm": r["xi"][1], "r_f_nm": C.GD_AMSDEN_RF_NM})
     t, xi_spt, xi_spt_err, rf_spt = sp
     rows += [{"image": "SPT (measured, 20 mg/mL)", "lambda": np.nan, "diameter_nm": r.dls_diameter_nm, "D_eff_over_D0": r.deff_over_d0,
               "se": r.deff_over_d0_err, "xi_amsden_nm": xi_spt, "xi_err_nm": xi_spt_err, "r_f_nm": rf_spt,
               "source": f"{C.GD_SPT_FIGURE_PKL} (created {r.pkl_created})"} for r in t.itertuples()]
-    Z.write_data(pd.DataFrame(rows), out / "abb_amsden_3d_daten")
+    Z.write_data(pd.DataFrame(rows), out / "abb_amsden_3d")
     Z.write_caption(out / "abb_amsden_3d", "Diffusion in the reconstructed 3D network: Amsden fit, native and expanded", [
         f"3D simulation ({C.RECON_PIPELINE_NAMES[C.RECON_PIPELINE]}) of the crop of figure 4.24 ({C.D13_IMAGE}, 300 x 300 nm window "
         f"x slab depth, periodic mirror box, fibril diameter {C.D13_FIBRIL_D_NM:g} nm).",
@@ -128,7 +128,8 @@ def main():
         f"(xi + 2 r_f))^2), r_f = {C.GD_AMSDEN_RF_NM:g} nm.",
         *[f"{LAM_LABEL[lam]} (lambda {lam:g}): xi = {r['xi'][0]:.1f} ± {r['xi'][1]:.1f} nm, fibril volume fraction "
           f"{r['state']['phi']:.4f}." for lam, r in data.items()],
-        "Expanded = isotropic expansion of the reconstructed network by 20 % (lambda 1.2), fibril diameter kept (model assumption).",
+        f"Expanded = isotropic expansion of the reconstructed network by {100 * (LAMS[1] - 1):.0f} % (lambda {LAMS[1]:g}, next computed "
+        "lambda to lambda* of lambda_spt_abgleich), fibril diameter kept (model assumption).",
         "SPT (pink stars): measured D_eff/D0 in the native 20 mg/mL gel at the DLS diameters "
         + ", ".join(f"{r.dls_diameter_nm:.1f} nm: {r.deff_over_d0:.3f} ± {r.deff_over_d0_err:.3f}" for r in t.itertuples())
         + f" (error bars not shown); pink dashed: their Amsden fit, xi = {xi_spt:.1f} ± {xi_spt_err:.1f} nm, r_f = {rf_spt:g} nm "

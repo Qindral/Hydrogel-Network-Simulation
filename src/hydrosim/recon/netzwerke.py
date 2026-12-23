@@ -12,10 +12,14 @@ Pipelines (C.RECON_PIPELINE_NAMES; default C.RECON_PIPELINE = "gauss"):
          slab depth = visible depth D_vis; as scripts/expansion/expansion_network.image_curves, which reads RECON_BATCH_OUT instead.
   gauss  V3, the occlusion renderer with the bell fitted to V1 (scripts/reconstruction/occlusion_batch.py -> C.GAUSS_SIM_OUT/<image>/
          rods_z.json): rods after joining (OCC_JOIN_*) = fibrils, only their parts inside the image field (outside, s has no data).
-         Depth law C.NET_DEPTH_LAW (standard "gauss", user 2026-12-10): z = width sqrt(ln(I0 / I)) from the observed brightness I at
-         the centre line (centre_brightness, gauss_depth); "log" (before 2026-12-10, still used for comparisons): z = a - lam ln s
+         Depth law C.NET_DEPTH_LAW: z = width sqrt(ln(I0 / I)) from the observed brightness I at the centre line (centre_brightness,
+         gauss_depth). Standard "gauss_ladder" (user 2026-12-21): width = NET_DEPTH_WIDTH_PER_D x D, D = visible depth of the
+         crossing (ladder) fit of the same image in V1 for NET_DEPTH_THICKNESS_NM (ladder_depth), and a bending penalty on z along
+         each line (NET_DEPTH_BEND), all lines fitted together so that at every clear X crossing
+         the fibril that is on top in the SEM image lies above (depth_network, crossing_order.py, NET_CROSS_ORDER). "gauss" (2026-12-10 to 2026-12-21): one width for all images, no penalty; "log" (before 2026-12-10, still used for comparisons): z = a - lam ln s
          (OCC_Z_MAP, s clipped at 0.02; only for scripts/grafiken_methoden/tiefenmodell_empirisch.py). Slab depth = NET_SLAB_QUANTILE
-         of z. occlusion_batch.py uses the same Gaussian law (brightness_along, gauss_depth) for its 3D network and HyPoPy cuts.
+         of z; since 2026-12-22 (NET_DEPTH_CLIP_TO_D, user) gauss_ladder limits z to 0..D and the slab depth is D, as V1, and D uses
+         NET_DEPTH_THICKNESS_NM = 9 nm as the V1 fit. occlusion_batch.py uses the same law (brightness_along, depth_law, gauss_lines) for its 3D network and HyPoPy cuts.
 Network: rods and fibrils as N x 3 polylines (x, y in nm in image coordinates, depth in nm, larger = deeper), the slab W x H x D.
 
 Measures (network_measures), the same for both pipelines:
@@ -108,19 +112,51 @@ def z_of_s(s):
     return C.OCC_Z_MAP["a_nm"] - C.OCC_Z_MAP["lam_nm"] * np.log(np.clip(np.asarray(s, float), 0.02, 1.0))
 
 
+def ladder_depth(image, thickness=None):
+    """Visible depth D (nm) of an image from its crossing (ladder) fit (recon/scale.py, V1 archive), for this fibril thickness
+    (C.NET_DEPTH_THICKNESS_NM). The fit knows only ratios to the thickness, so D is proportional to it. Raises without a V1 fit."""
+    own = Path(C.NET_LADDER_OUT) / image / "summary.json"                # images that the V1 archive does not hold
+    s = json.loads((own if own.exists() else torch_dir(image) / "summary.json").read_text(encoding="utf-8"))
+    return float(s["visible_depth_nm"]) * (thickness or C.NET_DEPTH_THICKNESS_NM) / float(s.get("thickness_assumed_nm") or s["thickness_nm"])
+
+
+def depth_law_global():
+    """Gaussian law with one width for all images and without bending penalty (standard 2026-12-10 to 2026-12-21)."""
+    return {"law": "gauss", **{k: C.NET_DEPTH_LAW[k] for k in ("I0", "width_nm", "I_min")}, "bend_nm4": 0.0}
+
+
+def depth_law(image, name=None):
+    """Depth law of one image as gauss_lines needs it: I0, I_min, width_nm and the bending weight bend_nm4 = Lp S (NET_DEPTH_BEND);
+    name "gauss_ladder" (D from ladder_depth) or "gauss" (depth_law_global); default C.NET_DEPTH_LAW["law"]."""
+    name = name or C.NET_DEPTH_LAW["law"]
+    if name == "gauss":
+        return depth_law_global()
+    if name != "gauss_ladder":
+        raise ValueError(name)
+    D, b = ladder_depth(image), C.NET_DEPTH_BEND
+    S = b["noise_per_D2_nm"] * D ** 2
+    return {"law": name, "I0": C.NET_DEPTH_LAW["I0"], "I_min": C.NET_DEPTH_LAW["I_min"], "width_nm": C.NET_DEPTH_WIDTH_PER_D * D,
+            "D_nm": D, "thickness_nm": C.NET_DEPTH_THICKNESS_NM, **({"z_max_nm": D} if C.NET_DEPTH_CLIP_TO_D else {}), "noise_nm3": S, "cross_order": dict(C.NET_CROSS_ORDER), "bend_nm4": float(b["Lp_nm"] * S), **{f"bend_{k}": v for k, v in b.items()}}
+
+
 def gauss_depth(I, law=None):
     """Depth (nm) from the relative centre-line brightness under the Gaussian law: I = I0 exp(-(z / width)^2), solved
-    z = width sqrt(ln(I0 / I)), I clipped to I_min .. I0 (law = C.NET_DEPTH_LAW)."""
-    law = C.NET_DEPTH_LAW if law is None else law
+    z = width sqrt(ln(I0 / I)), I clipped to I_min .. I0 (law from depth_law; default depth_law_global); with "z_max_nm" in the law
+    (NET_DEPTH_CLIP_TO_D, user 2026-12-22) z is limited to z_max."""
+    law = depth_law_global() if law is None else law
     I = np.clip(np.asarray(I, float), law["I_min"], law["I0"])
-    return law["width_nm"] * np.sqrt(np.log(law["I0"] / I))
+    z = law["width_nm"] * np.sqrt(np.log(law["I0"] / I))
+    return np.minimum(z, law["z_max_nm"]) if "z_max_nm" in law else z
 
 
-def knot_fit(xy, z, n_knots):
+def knot_fit(xy, z, n_knots, bend_nm4=0.0):
     """Depth along one centre line fitted with n_knots points (user, 2026-12-10: "pro fibrille 4 Punkte fitten, damit sie runder
     werden"): knots equally spaced along the arc length (both ends included), z between them a natural cubic spline through the knot
     depths, the knot depths fitted to z by least squares; result clipped to z >= 0. Lines with fewer points than knots use one knot
-    per point; two knots give a straight line."""
+    per point; two knots give a straight line.
+    bend_nm4 = mu > 0 adds the bending penalty: int (z - z_law)^2 ds + mu int z''^2 ds is minimised over the knot depths (both
+    integrals over the arc length; z'' of the spline is linear between knots, its integral exact). Offset and slope are free, a wave
+    of length w is damped by 1 / (1 + mu (2 pi / w)^4)."""
     from scipy.interpolate import CubicSpline
     xy, z = np.asarray(xy, float), np.asarray(z, float)
     s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(xy[:, :2], axis=0), axis=1))])
@@ -128,8 +164,16 @@ def knot_fit(xy, z, n_knots):
     if k < 2 or s[-1] <= 0:
         return np.clip(np.full_like(z, z.mean()), 0.0, None)
     knots = np.linspace(0.0, s[-1], k)
-    B = np.column_stack([CubicSpline(knots, e, bc_type="natural")(s) for e in np.eye(k)])
-    c = np.linalg.lstsq(B, z, rcond=None)[0]
+    basis = [CubicSpline(knots, e, bc_type="natural") for e in np.eye(k)]
+    B, y = np.column_stack([f(s) for f in basis]), z
+    if bend_nm4 > 0 and k > 2:
+        w = np.sqrt(np.gradient(s))                                      # arc length per point
+        h = knots[1]
+        H = h / 6.0 * (np.diag(np.r_[2.0, np.full(k - 2, 4.0), 2.0]) + np.eye(k, k=1) + np.eye(k, k=-1))   # int of products of hat functions
+        P = np.linalg.cholesky(H).T @ np.column_stack([f(knots, 2) for f in basis])
+        B0, B, y = B, np.vstack([w[:, None] * B, np.sqrt(bend_nm4) * P]), np.r_[w * z, np.zeros(k)]
+        return np.clip(B0 @ np.linalg.lstsq(B, y, rcond=None)[0], 0.0, None)
+    c = np.linalg.lstsq(B, y, rcond=None)[0]
     return np.clip(B @ c, 0.0, None)
 
 
@@ -140,30 +184,60 @@ def knots_for_length(length_nm, rule=None):
     return next(int(n) for lim, n in rule if length_nm < lim)
 
 
-def gauss_lines(lines):
-    """3D centre lines of the standard depth law: z = gauss_depth(I) (C.NET_DEPTH_LAW), fitted per line with knots_for_length(L)
-    points (knot_fit, L = arc length of the line); lines = list of (xy, relative brightness) from brightness_along / centre_brightness."""
+def gauss_lines(lines, law):
+    """3D centre lines of the standard depth law: z = gauss_depth(I, law), fitted per line with knots_for_length(L) points and
+    the bending penalty of the law (law = depth_law(image); knot_fit, L = arc length of the line); lines = list of (xy, relative brightness) from brightness_along / centre_brightness."""
     out = []
     for q, I in lines:
         L = float(np.sum(np.linalg.norm(np.diff(np.asarray(q, float)[:, :2], axis=0), axis=1)))
-        out.append(np.column_stack([q, knot_fit(q, gauss_depth(I), knots_for_length(L))]))
+        out.append(np.column_stack([q, knot_fit(q, gauss_depth(I, law), knots_for_length(L), law["bend_nm4"])]))
     return out
 
 
-def gauss_network(image, depth_law=None):
-    """Network of the Gauss Simulation; depth_law "gauss" (default, C.NET_DEPTH_LAW["law"]) or "log" (OCC_Z_MAP, before 2026-12-10)."""
-    depth_law = depth_law or C.NET_DEPTH_LAW["law"]
-    if depth_law == "gauss":
+def depth_network(observed, lines, px, i_max, law):
+    """3D centre lines (as gauss_lines) of the law gauss_ladder: all lines of the image fitted together, with the order of the fibrils at
+    the clear X crossings of the SEM image as conditions (crossing_order.py). lines = brightness_along in field nm; returns the lines
+    and the crossings (list of dicts of image_order with "clear" and the resulting dz_nm = depth of a minus depth of b)."""
+    from . import crossing_order as CO
+    p = law["cross_order"]
+    F = [np.asarray(q, float)[:, :2] for q, _ in lines]
+    X = CO.image_order(observed, F, px, i_max, CO.x_crossings(F, p["arm_nm"]), C.OCC_GLOCKE_SIGMA_LAW["sigma0"], p["radius_nm"], p["clear_nm"])
+    cond = []
+    for r in X:
+        r["clear"] = bool(r["ratio"] >= p["ratio_min"])
+        if r["clear"]:
+            cond.append((r["a"], r["ia"], r["b"], r["ib"]) if r["upper"] == 0 else (r["b"], r["ib"], r["a"], r["ia"]))
+    n = [knots_for_length(float(np.sum(np.hypot(*np.diff(q, axis=0).T)))) for q in F]
+    z = CO.fit_depths(F, [gauss_depth(I, law) for _, I in lines], n, law["noise_nm3"], law["bend_Lp_nm"], cond, p["gap_nm"])
+    for r in X:
+        r["dz_nm"] = float(z[r["a"]][r["ia"]] - z[r["b"]][r["ib"]])
+    return [np.column_stack([q, v]) for q, v in zip(F, z)], X
+
+
+def gauss_network(image, law_name=None):
+    """Network of the Gauss Simulation; law_name "gauss_ladder" (C.NET_DEPTH_LAW["law"], default), "gauss" (one width, no
+    penalty) or "log" (OCC_Z_MAP, before 2026-12-10)."""
+    law_name = law_name or C.NET_DEPTH_LAW["law"]
+    if law_name != "log":
+        law = depth_law(image, law_name)
         lines, px, (W, H, origin) = centre_brightness(image, C.NET_EMP_DEPTH["smooth_nm"], C.NET_EMP_DEPTH["cross_nm"])
-        rods = gauss_lines(lines)
-        D = float(np.quantile(np.concatenate([q[:, 2] for q in rods]), C.NET_SLAB_QUANTILE))
+        if law["law"] == "gauss":
+            rods, X = gauss_lines(lines, law), []
+        else:
+            o = np.array([*origin, 0.0])
+            i_max = json.loads((gauss_dir(image) / "summary.json").read_text(encoding="utf-8"))["i_max"]
+            rods, X = depth_network(np.load(gauss_dir(image) / "observed.npy"), [(q - o[:2], I) for q, I in lines], px, i_max, law)
+            rods = [q + o for q in rods]
+        if "z_max_nm" in law:                       # user 2026-12-22: depth 0..D, slab depth = D (as V1)
+            rods = [np.column_stack([q[:, :2], np.clip(q[:, 2], 0.0, law["z_max_nm"])]) for q in rods]
+            D = float(law["z_max_nm"])
+        else:
+            D = float(np.quantile(np.concatenate([q[:, 2] for q in rods]), C.NET_SLAB_QUANTILE))
         summ = json.loads((gauss_dir(image) / "summary.json").read_text(encoding="utf-8"))
         return Network(image, "gauss", rods, rods, (W, H, D), px, origin,
                        {"source": str(gauss_dir(image)), "chi2_per_pix": summ.get("chi2_per_pix"), "i_max": summ.get("i_max"),
-                        "depth_law": "gauss", **C.NET_DEPTH_LAW, **C.NET_EMP_DEPTH,
+                        "depth_law": law["law"], **law, "crossings": X, **C.NET_EMP_DEPTH,
                         "knots_by_length_nm": [[float(a), int(b)] for a, b in C.NET_DEPTH_KNOTS_BY_LENGTH_NM]})
-    if depth_law != "log":
-        raise ValueError(depth_law)
     d = gauss_dir(image)
     rz = json.loads((d / "rods_z.json").read_text(encoding="utf-8"))
     meta = rz["meta"]
@@ -425,17 +499,23 @@ def amsden_curve(d_nm, xi, r_f_nm=None):
 
 
 # ── where the figure scripts find networks and states ──
+def has_v3_states(image):
+    """True for the networks whose states scripts/netzwerke/netzwerke_diffusion.py builds: C.NET_IMAGES (20 mg/mL, < 2 nm/px) and, since
+    2026-12-22 (states of the 42 mg/mL networks at the two chosen lambdas, user: "bei geeigneten 2 Lambdas"), C.NET_IMAGES_42."""
+    return image in C.NET_IMAGES or image in C.NET_IMAGES_42
+
+
 def state_pipeline(image, pipeline=None):
-    """Pipeline whose states an image has: C.NET_IMAGES (20 mg/mL, < 2 nm/px) the requested one (default C.RECON_PIPELINE); every other
-    image (42 mg/mL, 20 mg/mL coarser than 2 nm/px) was reconstructed only with V1, so "torch" (archive)."""
-    return (pipeline or C.RECON_PIPELINE) if image in C.NET_IMAGES else "torch"
+    """Pipeline whose states an image has: has_v3_states images the requested one (default C.RECON_PIPELINE); every other image
+    (42 mg/mL outside NET_IMAGES_42, 20 mg/mL coarser than 2 nm/px) was reconstructed only with V1, so "torch" (archive)."""
+    return (pipeline or C.RECON_PIPELINE) if has_v3_states(image) else "torch"
 
 
 def state_dir(image, lam=1.0, pipeline=None):
-    """Folder of the diffusion state of an image at lambda: C.NET_STATE_OUT/<pipeline>/<image>/lam<lambda> for the images of C.NET_IMAGES
+    """Folder of the diffusion state of an image at lambda: C.NET_STATE_OUT/<pipeline>/<image>/lam<lambda> for has_v3_states images
     (scripts/netzwerke/netzwerke_diffusion.py); the frozen V1 state TORCH_SIM_ARCHIVE/Zustaende/<image>/lam<lambda> for the others."""
     pipe = state_pipeline(image, pipeline)
-    if image in C.NET_IMAGES:
+    if has_v3_states(image):
         return Path(C.NET_STATE_OUT) / pipe / image / f"lam{lam:.6f}"
     return Path(C.TORCH_SIM_ARCHIVE) / "Zustaende" / image / f"lam{lam:.6f}"
 
