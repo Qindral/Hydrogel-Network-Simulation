@@ -78,7 +78,7 @@ ERR = dict(elinewidth=0.8, capsize=2.0, capthick=0.8)          # error bars 0.8 
 MARK = dict(ms=4.0, mew=0.6)                                    # marker 4 pt, edge 0.6 pt
 FIT_LW, DATA_LW, REF_LW = 1.5, 1.2, 1.2
 FIBRIL_COLOR = "#3B8C8C"                 # user's render template: "Fibrillen: (tube, dict(color='#3B8C8C'))"
-SPT_COLOR = ("#A34059", "#7E2945")       # decided by user, 2026-12-17: SPT pink (fill, edge / fit line), see module docstring "colours"
+SPT_COLOR = ("#D84A8C", "#8F2E4E")       # decided by user, 2026-12-17: SPT pink (fill, edge / fit line), see module docstring "colours"
 EDGE_PT = 0.8                            # user, 2026-12-17: 12 box edges black 0.8 pt
 EDGE_DEPTH_TOL = 0.004                   # set by Claude: edge point hidden if a surface is nearer by more than 0.4 % of the camera distance
 SHADOW_RES, SHADOW_RES_MAX = 2048, 8192  # set by Claude: shadow-map texels (VTK default 1024) for planes of 3 max(L), scaled with the plane size

@@ -25,10 +25,10 @@ from hydro_analysis.MSD_Trackmate.Validation_Claude.Correlations import SIZE_COL
 WIDTH = {"full": 6.30, "narrow": 4.72, "half": 3.07, "third": 2.01}
 RATIO = 1.42
 DASH_THEORY = (0, (4, 3))
-CAT_A = ("#3B8C8C", "#2A6666")          # muted category A
+CAT_A = ("#439E9E", "#2A6666")          # muted category A
 CAT_B = ("#D98C3D", "#A6672D")          # muted category B
-SINGLE = ("#3B6E8C", "#2A4F66")         # single series
-REFERENCE = ("#da00bd", "#9b5191")      # reference (measured) highlight, style guide "DLS reference" role
+SINGLE = ("#4B91B9", "#2A4F66")         # single series
+REFERENCE = ("#a53796", "#5f2257")      # reference (measured) highlight, style guide "DLS reference" role
 LOOSE_CONTOUR = "#ffd700"               # HyPoPy convention: loose threshold yellow
 STRICT_CONTOUR = "#00c4ff"              # HyPoPy convention: restrictive threshold blue
 STATE_COLORS = {"wet": CAT_A, "sem_fit": CAT_B}

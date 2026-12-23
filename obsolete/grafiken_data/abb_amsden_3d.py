@@ -34,8 +34,8 @@ import _common as K  # noqa: E402
 import tab_3d_kennwerte as T  # noqa: E402
 
 C, PL, plt = K.C, K.PL, K.plt
-SIM_COLOR = {1.0: K.DRIED, 1.3: ("#E2583A", "#B23E26")}   # expanded orange-red (user, 2026-12-09: "das Coloring mit den expanded soll Orange rot sein, der Fit die selbe Farbe wie beim nicht expanded")
-FIT_COLOR = "#8B1A1A"                        # dark red (user, 2026-12-09: "in dunkelrot den Amsden-Fit")
+SIM_COLOR = {1.0: K.DRIED, 1.3: ("#EE8641", "#B23E26")}   # expanded orange-red (user, 2026-12-09: "das Coloring mit den expanded soll Orange rot sein, der Fit die selbe Farbe wie beim nicht expanded")
+FIT_COLOR = "#BD3A12"                        # dark red (user, 2026-12-09: "in dunkelrot den Amsden-Fit")
 XLIN_MAX = 75.0                              # linear x axis 0-75 nm (largest particle 70 nm)
 XLOG = (1.0, 250.0)                          # user, 2026-12-09: "X-Achse in log skala (0,250)"; log axis cannot start at 0, 1 nm
 
